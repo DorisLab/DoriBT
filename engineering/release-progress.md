@@ -431,3 +431,19 @@ favicon 重新绘制为独立蓝白 BT 字标，采用并排字母、较粗笔�
 中文与 API 搜索，以及全部示例和教程片段。
 本轮上线采用 PR 合入 main、创建 `milestone/docs/0.6.2-2` 文档标签的流程；
 GitHub About／Topics 使用 `.github/repository-profile.json` 中的候选值。
+
+## 2026-12-01：GitHub 与中文手册首页视觉更新
+
+README 和手册首页共用蓝白 BT 字标与均线示例图。图中两条线取自
+[`examples/research.py`](../examples/research.py) 在默认参数下生成的 `report.json`，
+按 86 个合成交易日的实际日期与净值绘制。README 中的完整报告图是同一次
+`--plot` 导出的 `equity.png`。两个入口都将第一次回测置于首屏，README 保留可展开的完整示例。
+
+使用 GitHub Flavored Markdown 和 PyPI 的 readme-renderer 分别检查图片与折叠示例。
+在本机以 GitHub 仓库样式和实际构建的手册检查桌面、320 至 450 像素窄屏及深浅配色。
+实际打开 README 示例，从手机宽度的手册进入第一次回测并下载示例脚本。
+`scripts/check_docs.py --backend numba` 通过 30 页严格构建、站内资源、搜索与教程检查。
+基础 Python 质量入口通过，636 项通过、42 项原生用例跳过、479 项 Numba 用例排除。
+隔离安装的新 wheel 复现了 10,895 元期末权益。
+
+本次为本地候选。维护者确认后，通过常规 PR 合入主线，再发布文档里程碑更新 GitHub Pages。

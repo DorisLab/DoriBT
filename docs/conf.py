@@ -29,6 +29,8 @@ html_theme_options = {
 }
 html_show_sourcelink = False
 html_favicon = "_static/favicon.svg"
+html_static_path = ["_static"]
+html_css_files = ["home.css"]
 html_extra_path = ["llms.txt"]
 
 

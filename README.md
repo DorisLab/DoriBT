@@ -1,28 +1,28 @@
-# DoriBT：A 股与 ETF 的轻量高性能回测框架
+<picture>
+  <source media="(min-width: 0px)" srcset="docs/images/doribt-banner.svg">
+  <img src="https://raw.githubusercontent.com/DorisLab/DoriBT/main/docs/images/doribt-banner.svg" alt="DoriBT。均线示例在合成行情上的策略净值与 ALPHA 基准">
+</picture>
 
-**A 股／ETF 交易规则开箱即用，预计算回测接近向量化速度，每笔交易都有账可查。**
+<a name="doribta-股与-etf-的轻量高性能回测框架"></a>
 
-接入已有 CSV 或 DataFrame，写一个普通 Python 函数，就能研究 **A 股择时、ETF 轮动和 1／5 分钟做 T**。DoriBT 把历史规则、共享资金、成交成本和研究报告放进一个轻量 Python 包，让你从策略想法直接走到完整回测。
+# A 股与 ETF 回测
 
-[使用手册](https://dorislab.github.io/DoriBT/) · [安装](https://pypi.org/project/doribt/) · [为什么选择 DoriBT](https://dorislab.github.io/DoriBT/comparison.html) · [性能](https://dorislab.github.io/DoriBT/performance.html)
+用普通 Python 函数写策略，接入自己的 CSV 或 DataFrame。DoriBT 按历史交易规则撮合，在共享账户中记录现金、持仓、逐笔成交和费用，长历史可以用 Numba 加速回放。
 
-## 为什么选择 DoriBT
-
-- **A 股与 ETF 规则已经备好。** `china_rules` 按证券分类和历史日期提供 T+0／T+1、数量规则、印花税与过户费；账户处理涨跌停成交阻断、最低佣金、部分成交和分红送转。接入行情后，把精力放在策略上。
-- **把长历史变成快速迭代。** Numba 将预计算目标与撮合放入编译循环；2520 日 × 100 标的组合热回放只需 **0.147 秒**，适合反复比较参数、成本和仓位。
-- **轻量接入，完整交付。** 基础包只依赖 NumPy，策略写成普通函数，组合在同一个现金账户中运行。回测结束即可查看现金、持仓和逐笔交易，导出 CSV／JSON，按需生成图表。
-
-当前发行版 **0.6.2**，支持 **Python 3.13—3.15、Windows 和 Linux**。新环境推荐 Python 3.15。
+**[运行第一次回测 →](https://dorislab.github.io/DoriBT/guide/quickstart.html)**　·　[中文手册](https://dorislab.github.io/DoriBT/)　·　[PyPI](https://pypi.org/project/doribt/)
 
 ## 安装与第一次回测
 
+当前发行版 **0.6.2**，支持 Python 3.13—3.15、Windows 和 Linux。基础包只依赖 NumPy。
+
 ```sh
 python -m pip install "doribt==0.6.2"
-# 同时安装加速和图表：
-python -m pip install "doribt[numba,plot]==0.6.2"
 ```
 
-下面用三日人工行情完成一次买入持有回测。保存为 `quickstart.py`，运行 `python quickstart.py`，即可看到 **10895 元**期末权益：995 元现金，加上 900 份持仓 × 11 元收盘价。
+把下方示例保存为 `quickstart.py`，运行 `python quickstart.py`。从 10,000 元开始，以 10 元买入 900 份，支付 5 元佣金。最后一天收盘价为 11 元，账户中的 995 元现金和 9,900 元持仓合为 **10,895 元**。
+
+<details>
+<summary>展开完整 Python 代码</summary>
 
 ```python
 """安装 doribt 后即可运行；仅使用合成行情与公开 API。"""
@@ -64,15 +64,34 @@ print("期末权益：", result.equity[-1])  # 10895 元：剩余现金 995 + �
 print("总收益率：", result.report().stats["total_return"])
 ```
 
-[第一次回测](https://dorislab.github.io/DoriBT/guide/quickstart.html)逐步解释成交时点、最低佣金和收益。
+</details>
+
+需要 Numba 加速和图表时，安装 `python -m pip install "doribt[numba,plot]==0.6.2"`。[安装指南](https://dorislab.github.io/DoriBT/guide/install.html)
 
 ## 做一份完整研究
 
-- [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html)：比较动量，在共享账户中换仓。
-- [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html)：理解 T+0、T+1 和昨日底仓。
-- [数据到报告](https://dorislab.github.io/DoriBT/tutorials/data-to-report.html)：接入 CSV／DataFrame，分析并导出结果。
+| 想研究什么 | 从这里开始 |
+| --- | --- |
+| 多只 ETF 如何换仓 | [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html) · 比较动量，在共享账户中再平衡 |
+| 当日买入的份额能否卖出 | [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html) · 对照 T+0、T+1 与昨日底仓 |
+| 如何用自己的行情出报告 | [数据到报告](https://dorislab.github.io/DoriBT/tutorials/data-to-report.html) · 接入 CSV 或 DataFrame，导出指标和账本 |
 
-[接入行情](https://dorislab.github.io/DoriBT/guide/data.html) · [编写策略](https://dorislab.github.io/DoriBT/guide/strategies.html) · [分析与导出](https://dorislab.github.io/DoriBT/guide/reports.html) · [API](https://dorislab.github.io/DoriBT/api.html) · [全部示例](https://github.com/DorisLab/DoriBT/tree/main/examples)
+下图来自[项目自带的均线策略](https://github.com/DorisLab/DoriBT/blob/main/examples/research.py)。用合成行情运行一次，就能在同一张图上看策略、基准、累计超额收益和回撤。
+
+<picture>
+  <source media="(min-width: 0px)" srcset="docs/images/research-equity.png">
+  <img src="https://raw.githubusercontent.com/DorisLab/DoriBT/main/docs/images/research-equity.png" alt="官方均线示例导出的回测报告，上方为策略和基准净值，下方为累计超额收益与回撤">
+</picture>
+
+[分析与导出](https://dorislab.github.io/DoriBT/guide/reports.html) · [接入行情](https://dorislab.github.io/DoriBT/guide/data.html) · [编写策略](https://dorislab.github.io/DoriBT/guide/strategies.html) · [API](https://dorislab.github.io/DoriBT/api.html) · [全部示例](https://github.com/DorisLab/DoriBT/tree/main/examples)
+
+## 为什么选择 DoriBT
+
+- **A 股与 ETF 规则已经备好。** `china_rules` 按证券分类和历史日期提供 T+0／T+1、数量规则、印花税与过户费；账户处理涨跌停成交阻断、最低佣金、部分成交和分红送转。接入行情后，把精力放在策略上。
+- **把长历史变成快速迭代。** Numba 将预计算目标与撮合放入编译循环；2520 日 × 100 标的组合热回放只需 **0.147 秒**，适合反复比较参数、成本和仓位。
+- **轻量接入，完整交付。** 基础包只依赖 NumPy，策略写成普通函数，组合在同一个现金账户中运行。回测结束即可查看现金、持仓和逐笔交易，导出 CSV／JSON，按需生成图表。
+
+[框架介绍与适用场景](https://dorislab.github.io/DoriBT/comparison.html)
 
 ## 性能
 

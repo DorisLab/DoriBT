@@ -4,22 +4,29 @@ myst:
     description: "DoriBT：A 股与 ETF 的轻量高性能回测框架。历史交易规则开箱即用，Numba 快速回放，完整交易账本；接入自有行情，用普通 Python 函数研究策略。"
 ---
 
-# DoriBT：A 股与 ETF 轻量回测
+![DoriBT。均线示例在合成行情上的策略净值与 ALPHA 基准](images/doribt-banner.svg)
 
-**交易规则开箱即用，预计算回测接近向量化速度，每笔交易都有账可查。**
+(doribt-a-etf)=
+# A 股与 ETF 回测
 
-接入已有行情，用普通 Python 函数研究 A 股择时、ETF 轮动和分钟做 T。基础包只依赖 NumPy，加速和图表按需安装；从目标仓位到完整研究报告，都在自己的 Python 脚本中完成。
+把自己的行情交给 DoriBT，用普通 Python 函数研究 A 股择时、ETF 轮动或分钟做 T。历史交易规则随引擎生效，每笔成交和费用都能在账户里核对。
 
-**当前版本 0.6.2**，支持 Python 3.13—3.15、Windows 和 Linux。
+```{container} home-actions
+[运行第一次回测 →](guide/quickstart.md)　[安装指南](guide/install.md)
+```
+
+当前版本 **0.6.2**，支持 Python 3.13—3.15、Windows 和 Linux。基础包只依赖 NumPy。
 
 ## 从一个想法开始
 
-| 你想研究什么 | 从这里开始 |
-| --- | --- |
-| 先跑通一次回测 | [安装](guide/install.md) → [第一次回测](guide/quickstart.md) |
-| 在多个 ETF 之间轮动 | [ETF 轮动](tutorials/etf-rotation.md)：动量、共享现金与再平衡 |
-| 用底仓做分钟交易 | [分钟做 T](tutorials/intraday-t.md)：T+0、T+1 与可卖数量 |
-| 把已有行情变成研究报告 | [数据到报告](tutorials/data-to-report.md)：CSV、DataFrame、指标与导出 |
+```{container} home-guides
+- **[ETF 轮动](tutorials/etf-rotation.md)**
+  比较多只 ETF 的动量，在共享账户中换仓。
+- **[分钟做 T](tutorials/intraday-t.md)**
+  跟踪日内买卖和昨日底仓，核对可卖份额。
+- **[数据到报告](tutorials/data-to-report.md)**
+  接入 CSV 或 DataFrame，导出指标和逐笔账本。
+```
 
 ## 为什么用 DoriBT
 
