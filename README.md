@@ -1,3 +1,5 @@
+![DoriBT 飞镖横幅](docs/images/doribt-home-banner.png)
+
 # DoriBT：A 股与 ETF 的轻量高性能回测框架
 
 **A 股／ETF 交易规则开箱即用，预计算回测接近向量化速度，每笔交易都有账可查。**
