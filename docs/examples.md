@@ -1,12 +1,13 @@
 # 可运行示例
 
-先[安装包](guide/install.md)，下载仓库源码后，在仓库根目录执行下列命令。示例自带人工行情、日历和价格边界，安装后即可运行。
+先[安装包](guide/install.md)，下载仓库源码后，在仓库根目录执行下列命令。免费行情示例从腾讯下载中芯国际日线。其余示例使用人工行情或自行准备的 CSV，可离线运行。
 
 所有回测示例从顶层 `doribt` 导入，统一使用 `RunConfig`。Numba 示例加 `--backend numba`，并预先安装对应 extra。可单独下载脚本；带辅助模块的示例需同时下载依赖。
 
 | 场景 | 命令 | 阅读重点 |
 | --- | --- | --- |
-| 第一次回测 | `python examples/quickstart.py` | 三日输入、下一 bar 执行与费用 |
+| [快速回测示例](guide/quickstart.md) | `python examples/doridata_daily.py` | 腾讯日线、收盘信号、次日成交和逐笔费用，需要 `doribt[doridata]` |
+| 三日离线回测 | `python examples/quickstart.py` | 三日输入、下一 bar 执行与费用 |
 | CSV 行情 | `python examples/csv_backtest.py` | 先按[数据教程](guide/data.md)准备工作目录的 bars.csv |
 | 预计算均线 | `python examples/sma.py` | 不含未来信息的窗口、WeightTargets |
 | 非活动证券 | `python examples/inactive_weights.py --backend numba` | 上市前零目标、两种规则覆盖和实际编译计划 |

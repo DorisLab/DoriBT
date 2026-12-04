@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import date
 from functools import cached_property
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 from numpy.typing import NDArray
@@ -19,6 +20,9 @@ from doribt.market.clock import MinuteClock, timestamp
 from doribt.market.instruments import Instrument, TradingStatus
 from doribt.market.rules import RuleBook
 from doribt.validation import DateLike, day
+
+if TYPE_CHECKING:
+    from doridata import Client, Policy, SessionFacts
 
 
 @dataclass(frozen=True)
@@ -213,6 +217,39 @@ class MarketData:
             source,
             tuple(actions),
             tuple(adjustments),
+        )
+
+    @classmethod
+    def from_doridata(
+        cls,
+        facts: Iterable["SessionFacts"],
+        *,
+        calendar: Sequence[DateLike],
+        instruments: Sequence[Instrument],
+        rules: RuleBook,
+        client: "Client | None" = None,
+        policy: "Policy | None" = None,
+        facts_source: str = "",
+        actions: Sequence[CorporateAction] = (),
+        adjustments: Sequence[PriceAdjustment] = (),
+    ) -> "MarketData":
+        """用 DoriData 按交易日历下载 A 股和场内 ETF 的未复权日线。
+
+        facts 提供每只证券逐日的历史涨跌停价，并可补充来源缺少的交易状态。
+        policy 控制选源与交叉核验，facts_source 可记录补充事实的出处。
+        """
+        from doribt.market.doridata import fetch_daily_records
+
+        sessions = calendar_days(list(calendar))
+        rows, source = fetch_daily_records(sessions, instruments, facts, client, policy)
+        return cls.from_records(
+            rows,
+            calendar=sessions,
+            instruments=instruments,
+            rules=rules,
+            source=f"{source} | {facts_source}" if facts_source else source,
+            actions=actions,
+            adjustments=adjustments,
         )
 
     @classmethod

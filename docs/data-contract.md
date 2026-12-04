@@ -4,9 +4,11 @@
 
 ## 接入数据
 
-分钟入口为 `MarketData.from_minutes`：日期日历仍只含交易日，行提供带 +08:00 的 `timestamp` 及 `phase`，`frequency` 为 1min／5min。每个日期／证券必须覆盖完整时段网格，详见[分钟数据与时间契约](minute-execution.md)。以下日线契约适用于 from_records／from_csv。
+分钟入口为 `MarketData.from_minutes`：日期日历仍只含交易日，行提供带 +08:00 的 `timestamp` 及 `phase`，`frequency` 为 1min／5min。每个日期／证券必须覆盖完整时段网格，详见[分钟数据与时间契约](minute-execution.md)。以下日线契约适用于 `from_records`、`from_csv` 和可选的 `from_doridata`。
 
 `MarketData.from_records(rows, calendar=..., instruments=..., rules=..., source=..., actions=..., adjustments=...)` 接受字典行；`MarketData.from_csv(path, ...)` 接受相同字段的 UTF-8 CSV（允许 BOM）。构造后数据不可修改，行自动按交易日和声明的证券顺序排列。交易日、证券、规则和来源由数据提供层组织一次，策略只接收验证后的对象，不重复填写规则。
+
+`MarketData.from_doridata` 按独立日历逐证券下载未复权日线，将 OHLC 和成交量与 `SessionFacts` 中的逐日价格边界、交易状态合并后，经过同样的字段与历史规则检查。`data.source` 记录连接器版本和每只证券实际选用的来源，也可附加交易事实出处。[选源、交叉核价与示例](guide/data.md)
 
 完整人工数据示例见 [market_data.py](https://github.com/DorisLab/DoriBT/blob/main/examples/market_data.py)。沪深股票与 ETF 可通过 `china_rules` 使用历史预设；自定义规则通过 `RuleBook` 声明有效期、来源和版本。
 

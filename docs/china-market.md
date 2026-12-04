@@ -14,8 +14,8 @@ rules = china_rules(
 )
 ```
 
-把 `rules` 传入 `MarketData.from_records/from_csv/from_minutes`。证券名只是标识，
-不从代码前缀推断市场。分类须对应请求区间内的真实身份和资格；`Instrument.kind`
+把 `rules` 传给 `MarketData.from_doridata`、`from_records`、`from_csv` 或 `from_minutes`。
+证券代码用于标识标的，分类由调用方按回测期间的真实身份和资格指定。`Instrument.kind`
 与预设不一致会失败。混合包含科创板的长历史时，科创板规则从开市日期开始，之前的行情
 必须是 `unlisted`；提前声明为交易中会因缺少历史规则失败。
 
@@ -36,6 +36,9 @@ rules = china_rules(
 
 跨境 T+0 分类用于**当期具有当日回转资格**的 ETF，按基金历史元数据和适用名单选择。
 本矩阵提供普通沪深股票及表内 ETF 的现金账户规则。
+
+以分钟策略的卖出信号为例，当天新买的境内股票 ETF 份额下一交易日才可卖，昨天买入的底仓今天仍可卖。
+换成黄金 ETF 的分类后，当天新买的份额也可以在成交后卖出。同一段策略代码可以直接读取账户的可卖数量。[分钟做 T 示例](tutorials/intraday-t.md)
 
 不足正常最小卖出量的剩余持仓允许一次完整清仓；零股清仓按此账户规则执行。
 固定股数 `ctx.order` 越过上限拒绝，持续目标每个证券每天至多生成一张符合上限的子委托。

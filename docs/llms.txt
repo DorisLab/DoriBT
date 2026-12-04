@@ -1,16 +1,16 @@
 # DoriBT
 
-> A 股与 ETF 的轻量高性能回测框架。当前文档版本 0.6.2，支持 Python 3.13—3.15、Windows 和 Linux。
+> 面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟，以及 Windows 和 Linux 上的 Python 3.13–3.15。
 
-DoriBT 提供开箱即用的 A 股／ETF 历史交易规则、Numba 快速回放和完整交易账本。基础包只依赖 NumPy；接入自有行情，用普通 Python 函数或预计算目标研究日线及 1／5 分钟策略，直接分析并导出报告。
+基础包使用 CSV 或字典行接入自有数据。安装 `doribt[doridata]` 可从免费来源下载未复权日线。研究者提供交易日历、逐日事实和证券类别，策略用 Python 函数或预计算仓位表达交易，引擎按历史规则处理共享现金和持仓，并保留逐笔成交与运行记录。
 
 ## 开始使用
 
 - [文档首页](https://dorislab.github.io/DoriBT/)
 - [为什么选择 DoriBT](https://dorislab.github.io/DoriBT/comparison.html)
 - [安装](https://dorislab.github.io/DoriBT/guide/install.html)
-- [第一次回测](https://dorislab.github.io/DoriBT/guide/quickstart.html)
-- [接入行情](https://dorislab.github.io/DoriBT/guide/data.html)
+- [获取数据](https://dorislab.github.io/DoriBT/guide/data.html)
+- [快速回测示例](https://dorislab.github.io/DoriBT/guide/quickstart.html)
 - [编写策略](https://dorislab.github.io/DoriBT/guide/strategies.html)
 
 ## 完成一次研究

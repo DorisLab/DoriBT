@@ -1,5 +1,9 @@
 # 常见问题
 
+## 免费日线为什么没有取全
+
+先读错误中的证券、来源和首个缺失交易日，再检查所用交易日历及每只证券的 `SessionFacts`。新浪历史窗口有限，较早区间可显式指定腾讯等有覆盖的来源。选择 BaoStock 时需要安装 `doridata[baostock]`。配置了 `references` 时，候选行情与独立上游的价格也必须通过核验。[取数参数与交易事实](guide/data.md)
+
 ## 为什么没有成交
 
 先看 `result.orders` 的 `status`、`reason`、`remaining`，再根据 `order_id` 查 `fills`。常见原因：数量不合法、无可卖量、现金不足、停牌、零量、触及价格边界、滑点超出 bar 高低或参与率不足。

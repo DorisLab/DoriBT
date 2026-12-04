@@ -1,6 +1,30 @@
-# 接入行情
+# 获取数据
 
-准备**原始行情、交易日历、证券身份和历史规则**，即可把已有 CSV 或 DataFrame 接入 DoriBT。引擎会检查时间轴、字段与规则，然后交给策略和账户执行。
+回测需要未复权行情、独立交易日历、证券类别和历史规则。可以让 DoriData 下载股票、ETF 日线，也可以导入已有 CSV 或 DataFrame。两种入口都生成同一种 `MarketData` 对象，策略和账户使用相同的字段和单位。
+
+## 通过 DoriData 获取免费日线
+
+安装 `doribt[doridata]` 后，`MarketData.from_doridata` 可以按证券和日期取数。默认依次尝试 BaoStock、新浪、腾讯、东方财富。新浪、腾讯和东方财富可直接访问，使用 BaoStock 另需安装 `doridata[baostock]`。同一只证券的整个区间采用一个来源，最终选择可在 `data.source` 和回测运行记录中查看。
+
+下面是[快速回测示例](quickstart.md)中获取中芯国际日线的完整函数。行情来自腾讯，交易日与上市首五日的交易条件由调用方提供。
+
+```{literalinclude} ../../examples/doridata_daily.py
+:language: python
+:start-at: from datetime import date
+:end-before: def daily_reversal
+```
+
+### 更换证券或日期
+
+| 输入 | 如何准备 |
+| --- | --- |
+| `calendar` | 使用独立的交易所日历，列出区间内的交易日。这样即使供应商整天漏数也能发现。 |
+| `instruments` 和 `rules` | 声明证券代码、类别与市场规则。例如样本的 `688981.SH` 是科创板股票，分类为 `sse_star`。 |
+| `facts` | 每只证券、每个交易日填写一条 `SessionFacts`。提供当日上下限价，来源缺少交易状态时一并补充。只有当日确实无价格限制时才同时留空限价并设 `unrestricted=True`。 |
+| `actions` 和 `adjustments` | 样本涉及分红送转时传入公司行动。策略若需按当时可知信息读取复权窗口，另传调整因子。 |
+| `policy` 和 `facts_source` | `Policy(sources=("sina",), references=("tencent",))` 表示用新浪取数、腾讯独立核价。`facts_source` 可保存交易事实的公告或数据出处。 |
+
+缺日、来源失败或核价冲突时，连接器报告证券和具体原因。独立使用 DoriData 还能读取 QMT 分钟线、BaoStock 分红送转、Tushare 估值与财报，以及 Nasdaq 美国指数和 ETF 历史行情。DoriBT 的这个入口用于未复权日线，已有分钟行情通过 `MarketData.from_minutes` 接入。[DoriData 来源、字段与取数条件](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md) · [分钟行情](minutes.md)
 
 ## 日线 CSV
 
@@ -19,7 +43,7 @@ session,symbol,status,open,high,low,close,volume,upper_limit,lower_limit
 :language: python
 ```
 
-{download}`下载脚本 <../../examples/csv_backtest.py>`。结果同样应为 10895 元。接入自己的数据时，替换脚本中的交易所日历与证券配置；独立日历用于发现整日缺失的行情。
+{download}`下载脚本 <../../examples/csv_backtest.py>`。这组三日人工数据的期末权益为 10,895 元。接入自己的数据时，替换脚本中的交易所日历与证券配置；独立日历用于发现整日缺失的行情。
 
 ## 从 DataFrame 或数据服务转换
 
