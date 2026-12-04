@@ -37,7 +37,7 @@ def daily_reversal(ctx: Context) -> None:
     # 每天收盘后读取最近两个已完成的收盘价，首日保持空仓。
     close = ctx.history(SYMBOL, bars=2, field="close")
     if len(close) == 2:
-        # 目标是总持仓股数。引擎最早在下一交易日开盘调仓。
+        # 下跌时目标持有 200 股，收平或上涨时清仓。引擎最早在下一交易日开盘调仓。
         target = 200 if close[-1] < close[-2] else 0
         ctx.target_positions({SYMBOL: target})
 

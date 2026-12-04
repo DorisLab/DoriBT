@@ -36,7 +36,7 @@ def test_offline_quickstart_account():
     assert result.fills[0].fees == 5
 
 
-def test_readme_download_and_reversal_run_together(monkeypatch, tmp_path):
+def test_readme_and_manual_run_the_same_reversal(monkeypatch, tmp_path, capsys):
     days = tuple(date(2020, 7, d) for d in (16, 17, 20, 21, 22))
     # 使用人工价格，保留真实选源、日历核验、收盘决策和次日撮合。
     quotes = [(100, 100), (97, 92), (91, 94), (95, 93), (93, 95)]
@@ -64,3 +64,10 @@ def test_readme_download_and_reversal_run_together(monkeypatch, tmp_path):
     info = result.run_info.to_dict()
     assert "688981.SH=tencent" in info["data"]["source"]
     assert info["strategy"]["source_sha256"]
+
+    # 手册展示并提供下载的完整脚本应当得到与 README 相同的成交。
+    capsys.readouterr()
+    runpy.run_path(str(ROOT / "examples/doridata_daily.py"), run_name="__main__")
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[2:-1] == [f"{f.session} {f.quantity} {f.price} {f.fees}" for f in result.fills]
+    assert lines[-1] == f"期末权益（元） {result.equity[-1]}"

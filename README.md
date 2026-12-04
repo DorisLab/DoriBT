@@ -1,4 +1,4 @@
-[![DoriBT 飞镖横幅](docs/images/doribt-home-banner.png)](docs/images/doribt-home-banner.svg)
+[![DoriBT 飞镖横幅](https://raw.githubusercontent.com/DorisLab/DoriBT/main/docs/images/doribt-home-banner.png)](https://github.com/DorisLab/DoriBT/blob/main/docs/images/doribt-home-banner.svg)
 
 [![v0.6.2 测试](https://img.shields.io/badge/tests%20v0.6.2-1157%20passed-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/38366193173/job/115191798622 "v0.6.2 · Linux x86_64 · Python 3.13 · 原生扩展与 Numba") [![v0.6.2 测试覆盖率](https://img.shields.io/badge/coverage%20v0.6.2-94%25-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/38366193173/job/115191799048 "v0.6.2 · Linux · Python 3.13 · Numba · 含分支覆盖率") [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
 
@@ -10,24 +10,24 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 
 ## 为什么选择 DoriBT
 
-- **一行配置启用沪深历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，引擎就会按成交日处理申报数量、T+0／T+1 可卖量、印花税和过户费。策略只需表达买卖意图或目标仓位。[市场规则与适用范围](docs/china-market.md)
-- **快速回测多标的组合。** 在 100 只股票、2,520 个交易日的选股策略上，DoriBT 的 Numba 后端完成 20 组参数搜索的中位数为 **2.35 秒**。在七个参测框架中，只有 vectorbt 在单组热回测和整轮参数搜索上用时更短。[性能实测](#性能)
-- **从目标仓位追到实际成交。** 一次调仓只完成一部分时，可以沿目标、委托和成交记录查到成交数量、费用和受限原因。结果还保留行情指纹、策略参数和执行假设，便于复核两次回测的差异。[交易账本与运行记录](docs/results.md)
-- **复用已有的信号和仓位计算代码。** 选股模型算好的目标股数或权重矩阵可以直接回测。需要根据可用现金和持仓逐步决策时，可以写普通 Python 回调。两种入口使用同一套账户和撮合规则。[策略接口](docs/guide/strategies.md) · [预计算目标](docs/scheduled-execution.md)
+- **内置沪深历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，引擎就会按成交日处理申报数量、T+0／T+1 可卖量、印花税和过户费。策略只需表达买卖意图或目标仓位。[市场规则与适用范围](https://dorislab.github.io/DoriBT/china-market.html)
+- **速度快。** 单组热回测和整轮参数搜索上用时更短，在多个回测框架中名列前茅。[性能实测](#性能)
+- **成交可追溯。** 一次调仓实际买入多少、花了多少费用、剩余数量为什么没成交，都可以从目标、委托和逐笔成交记录中查到。运行记录保留行情指纹、策略参数和执行假设，便于复核结果。[交易账本与运行记录](https://dorislab.github.io/DoriBT/results.html)
+- **策略接入灵活。** 选股模型算好的目标股数或权重矩阵可以直接回测。策略需要根据可用现金、持仓或委托状态逐步决策时，可以写普通 Python 函数。两种写法共用同一套账户和撮合规则。[策略接口](https://dorislab.github.io/DoriBT/guide/strategies.html) · [预计算目标](https://dorislab.github.io/DoriBT/scheduled-execution.html)
 
 ## 安装
 
-支持 Python 3.13–3.15，Windows 和 Linux。使用本页的免费行情示例，在这份 README 所在的源码目录执行以下命令。
+支持 Python 3.13–3.15，Windows 和 Linux。运行下面的免费行情示例时，安装 DoriData 可选依赖。
 
 ```sh
-python -m pip install ".[doridata]"
+python -m pip install "doribt[doridata]"
 ```
 
-使用自有行情可以直接安装 PyPI 发行版 `python -m pip install doribt==0.6.2`，基础依赖只有 NumPy。DoriData 接口随当前源码提供。需要加速或绘图时，可以组合安装 `".[doridata,numba,plot]"`。
+使用已有行情时，`python -m pip install doribt` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]`。
 
 ## 获取数据
 
-下面用中芯国际（688981.SH）上市后的前五个交易日做一次回测。2020 年 7 月 16 日到 22 日跨过一个周末，便于看清周五收盘产生的信号在哪一天成交。[中芯国际上市公告书，第 3 页](https://star.sse.com.cn/disclosure/listedinfo/bulletin/star/c/688981_20200715_1.pdf#page=3)
+下面用中芯国际上市后的前五个交易日做一次回测。2020 年 7 月 16 日到 22 日跨过一个周末，便于看清周五收盘产生的信号在哪一天成交。[中芯国际上市公告书，第 3 页](https://star.sse.com.cn/disclosure/listedinfo/bulletin/star/c/688981_20200715_1.pdf#page=3)
 
 ```python
 from datetime import date
@@ -56,7 +56,7 @@ data = MarketData.from_doridata(
 )
 ```
 
-独立使用 DoriData 时，还可查询 QMT 分钟线、BaoStock 分红与除权事件、Tushare 估值与财报，以及 Nasdaq 美国指数和 ETF 历史行情。[DoriData 来源与数据集](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md) · [自备行情的字段与单位](docs/guide/data.md)
+独立使用 DoriData 时，还可查询 QMT 分钟线、BaoStock 分红与除权事件、Tushare 估值与财报，以及 Nasdaq 美国指数和 ETF 历史行情。[DoriData 来源与数据集](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md) · [自备行情的字段与单位](https://dorislab.github.io/DoriBT/guide/data.html)
 
 ## 快速回测示例
 
@@ -82,11 +82,11 @@ for fill in result.fills:
     print(fill.session, fill.quantity, fill.price, fill.fees)
 ```
 
-7 月 17 日（周五），收盘价从 82.92 元跌至 77.06 元。7 月 20 日（周一），策略以开盘价 77.19 元买入 200 股。当天收盘回升至 79.17 元，这 200 股在次日开盘以 78.30 元卖出。[完整脚本](examples/doridata_daily.py) · [ETF 轮动](docs/tutorials/etf-rotation.md) · [分钟做 T](docs/tutorials/intraday-t.md)
+7 月 17 日（周五），收盘价从 82.92 元跌至 77.06 元。7 月 20 日（周一），策略以开盘价 77.19 元买入 200 股。当天收盘回升至 79.17 元，这 200 股在次日开盘以 78.30 元卖出。[完整脚本](https://github.com/DorisLab/DoriBT/blob/main/examples/doridata_daily.py) · [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html) · [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html)
 
 ## 性能
 
-**反复运行同一份历史行情。** 在 1,633 个交易日、219 只证券的真实历史面板上，改变初始资金、成交量参与率和滑点，三种设置各回放 10 次。DoriBT 0.6.2 的 Numba 后端合计用时 **40.57 秒**，0.6.1 为 63.82 秒，每日账户与逐笔账本一致。这组计时包含目标转换、撮合和结果提取，行情准备另计。第一种设置下，空缓存首次回放为 18.24 秒，同进程预热后的中位数为 1.27 秒。[环境、逐轮结果与计时范围](engineering/benchmarks/release-0.6.2/README.md)
+**反复运行同一份历史行情。** 在 1,633 个交易日、219 只证券的真实历史面板上，改变初始资金、成交量参与率和滑点，三种设置各回放 10 次。DoriBT 0.6.2 的 Numba 后端合计用时 **40.57 秒**，0.6.1 为 63.82 秒，每日账户与逐笔账本一致。这组计时包含目标转换、撮合和结果提取，行情准备另计。第一种设置下，空缓存首次回放为 18.24 秒，同进程预热后的中位数为 1.27 秒。[环境、逐轮结果与计时范围](https://github.com/DorisLab/DoriBT/blob/main/engineering/benchmarks/release-0.6.2/README.md)
 
 **同一选股策略的参数搜索。** 在 2,520 个合成交易日、100 只股票上，每天按区间振幅选出前 10 只，只持有收盘价高于均线的股票。单组使用 20 日振幅和 50 日均线。整轮搜索遍历 5 个振幅窗口与 4 个均线窗口，每组重新计算信号、模拟成交，并取出成交明细、每日现金、持仓和权益。各框架使用 100 万元共享资金，按下一交易日开盘价成交，费用和滑点为零。
 
@@ -102,7 +102,7 @@ for fill in result.fills:
 
 单组列取自 12 月 1 日的热回测，七个框架均核对了 3,404 笔成交和每日账户。搜索列取自 12 月 4 日的三轮复测，各实现在同一逻辑 CPU 上串行运行，每组参数的目标、成交及每日现金、持仓和权益均已对齐。
 
-表中耗时均以行情已备好为起点。若每次都从内存行情重建 `MarketData`，12 月 1 日测得的 DoriBT Numba 单组中位数为 10.913 秒。反复试参时可以复用同一份行情和同一个 `Backtest` 实例。[逐轮耗时、环境与对账方式](engineering/benchmarks/selection-sweep-20261201.md) · [其他日线与分钟基准](docs/performance.md)
+表中耗时均以行情已备好为起点。若每次都从内存行情重建 `MarketData`，12 月 1 日测得的 DoriBT Numba 单组中位数为 10.913 秒。反复试参时可以复用同一份行情和同一个 `Backtest` 实例。[逐轮耗时、环境与对账方式](https://github.com/DorisLab/DoriBT/blob/main/engineering/benchmarks/selection-sweep-20261201.md) · [其他日线与分钟基准](https://dorislab.github.io/DoriBT/performance.html)
 
 ## 参与开发
 
@@ -115,6 +115,6 @@ uv sync --locked --extra numba
 uv run --no-sync python scripts/check.py --backend numba --audit
 ```
 
-[贡献说明](CONTRIBUTING.md) · [质量检查](docs/quality.md) · [问题反馈](https://github.com/DorisLab/DoriBT/issues)
+[贡献说明](https://github.com/DorisLab/DoriBT/blob/main/CONTRIBUTING.md) · [质量检查](https://github.com/DorisLab/DoriBT/blob/main/docs/quality.md) · [问题反馈](https://github.com/DorisLab/DoriBT/issues)
 
-采用 [Apache-2.0](LICENSE) 许可证。
+采用 [Apache-2.0](https://github.com/DorisLab/DoriBT/blob/main/LICENSE) 许可证。

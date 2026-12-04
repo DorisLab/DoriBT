@@ -1,41 +1,36 @@
 ---
 myst:
   html_meta:
-    description: "DoriBT：A 股与 ETF 的轻量高性能回测框架。历史交易规则开箱即用，Numba 快速回放，完整交易账本；接入自有行情，用普通 Python 函数研究策略。"
+    description: "DoriBT 中文手册。获取沪深股票与 ETF 免费日线，按历史规则回测组合策略，核对逐笔成交与账户权益。"
 ---
 
-# DoriBT：A 股与 ETF 轻量回测
+# DoriBT 用户手册
 
-**交易规则开箱即用，预计算回测接近向量化速度，每笔交易都有账可查。**
+DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟策略。多只证券共用一个现金账户，引擎按历史交易规则撮合，输出逐笔委托、成交和每根 K 线结束时的现金、持仓与权益。
 
-接入已有行情，用普通 Python 函数研究 A 股择时、ETF 轮动和分钟做 T。基础包只依赖 NumPy，加速和图表按需安装；从目标仓位到完整研究报告，都在自己的 Python 脚本中完成。
+## 运行第一个策略
 
-**当前版本 0.6.2**，支持 Python 3.13—3.15、Windows 和 Linux。
+[安装](guide/install.md) → [获取数据](guide/data.md) → [快速回测示例](guide/quickstart.md)
 
-## 从一个想法开始
+用 DoriData 取得中芯国际上市后五个交易日的免费日线，写一个在收盘下跌后买入的策略，再按次日开盘价和实际费用核对三笔成交。已有 CSV 或 DataFrame 的读者也可以直接使用自己的行情。
 
-| 你想研究什么 | 从这里开始 |
+## 按研究任务查阅
+
+| 研究任务 | 阅读入口 |
 | --- | --- |
-| 先跑通一次回测 | [安装](guide/install.md) → [第一次回测](guide/quickstart.md) |
-| 在多个 ETF 之间轮动 | [ETF 轮动](tutorials/etf-rotation.md)：动量、共享现金与再平衡 |
-| 用底仓做分钟交易 | [分钟做 T](tutorials/intraday-t.md)：T+0、T+1 与可卖数量 |
-| 把已有行情变成研究报告 | [数据到报告](tutorials/data-to-report.md)：CSV、DataFrame、指标与导出 |
-
-## 为什么用 DoriBT
-
-- **规则已经备好。** 按证券分类和历史日期选择 A 股／ETF 规则，T+0／T+1、数量、历史税费与分红送转进入账户执行。
-- **长历史也能快速试验。** 2520 日 × 100 标的组合的 Numba 热回放中位数为 **0.147 秒**；已有信号数组可直接运行。
-- **接入轻量，结果完整。** 策略写成普通函数，多标的共享现金；净值、持仓、订单、成交和费用一起返回，直接分析与导出。
-
-[进一步了解 DoriBT](comparison.md) · [查看性能](performance.md) · [运行完整示例](examples.md)
+| 判断证券适用的交易规则 | [沪深市场规则与覆盖区间](china-market.md)、[分红送转与税务](corporate-actions.md) |
+| 写多标的策略或复用已有信号 | [策略函数](guide/strategies.md)、[预计算目标股数与权重](scheduled-execution.md) |
+| 研究 ETF 轮动或分钟做 T | [ETF 轮动与共享现金](tutorials/etf-rotation.md)、[分钟做 T 与可卖数量](tutorials/intraday-t.md) |
+| 解释成交与收益 | [交易账本](results.md)、[从行情到研究报告](tutorials/data-to-report.md) |
+| 估计反复试参的时间 | [单组回测、20 组参数搜索与长历史回放](performance.md) |
 
 ```{toctree}
 :caption: 使用教程
 :maxdepth: 1
 
 安装 <guide/install>
-第一次回测 <guide/quickstart>
-接入行情 <guide/data>
+获取数据 <guide/data>
+快速回测示例 <guide/quickstart>
 编写策略 <guide/strategies>
 分钟回测 <guide/minutes>
 运行配置与参数 <guide/parameters>

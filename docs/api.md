@@ -64,6 +64,12 @@
 ## 行情与规则
 
 ```{eval-rst}
+.. automethod:: doribt.MarketData.from_doridata
+```
+
+安装 `doribt[doridata]` 后可下载并核验未复权日线。`facts` 提供每只证券逐日的涨跌停价和来源缺少的交易状态，`policy` 指定候选与独立核验来源。`facts_source` 会与实际行情源一起写入运行记录。`actions` 和 `adjustments` 分别接收公司行动与时点复权事实。[获取数据](guide/data.md)
+
+```{eval-rst}
 .. automethod:: doribt.MarketData.from_records
 ```
 

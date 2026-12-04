@@ -77,6 +77,7 @@ def check_search(site: Path) -> None:
     api = Page(site / "api.html")
     if (
         not {
+            "doribt.MarketData.from_doridata",
             "doribt.Backtest.run",
             "doribt.RunConfig",
             "doribt.Context.order",
