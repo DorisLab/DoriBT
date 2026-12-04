@@ -36,7 +36,7 @@ def test_offline_quickstart_account():
     assert result.fills[0].fees == 5
 
 
-def test_readme_download_and_reversal_run_together(monkeypatch):
+def test_readme_download_and_reversal_run_together(monkeypatch, tmp_path):
     days = tuple(date(2020, 7, d) for d in (16, 17, 20, 21, 22))
     # 使用人工价格，保留真实选源、日历核验、收盘决策和次日撮合。
     quotes = [(100, 100), (97, 92), (91, 94), (95, 93), (93, 95)]
@@ -52,12 +52,15 @@ def test_readme_download_and_reversal_run_together(monkeypatch):
     monkeypatch.setattr(connector, "Client", lambda: Client([Tencent()]))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     blocks = re.findall(r"^```python\n(.*?)\n```$", readme, flags=re.MULTILINE | re.DOTALL)
-    namespace = {}
-    exec(compile("\n\n".join(blocks), "README.md", "exec"), namespace)
-    result = namespace["result"]
+    # 与读者保存脚本的做法一致，运行记录可以从实际 Python 源码计算策略指纹。
+    script = tmp_path / "quick_reversal.py"
+    script.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+    result = runpy.run_path(str(script))["result"]
     assert [(f.session, f.quantity, f.price) for f in result.fills] == [
         (days[2], 200, 91),
         (days[3], -200, 95),
         (days[4], 200, 93),
     ]
-    assert "688981.SH=tencent" in result.run_info.to_dict()["data"]["source"]
+    info = result.run_info.to_dict()
+    assert "688981.SH=tencent" in info["data"]["source"]
+    assert info["strategy"]["source_sha256"]
