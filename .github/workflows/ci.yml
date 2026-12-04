@@ -105,7 +105,7 @@ jobs:
         run: |
           wheel=$(echo .quality/compat-dist/*.whl)
           uv run --isolated --no-project --python '${{ matrix.python }}' \
-            --with "$wheel" --with 'numpy==${{ matrix.numpy }}' --with 'numba==${{ matrix.numba }}' \
+            --with "${wheel}[doridata]" --with 'numpy==${{ matrix.numpy }}' --with 'numba==${{ matrix.numba }}' \
             --with 'pytest>=8,<10' --with 'hypothesis>=6,<7' --with 'matplotlib>=3.10,<4' \
             --with 'psutil>=7,<8' --with 'ruff>=0.11,<1' python -m pytest
 

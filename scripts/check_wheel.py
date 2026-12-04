@@ -31,6 +31,7 @@ backend = sys.argv[1]
 assert sys.flags.utf8_mode == 1, 'Isolated installation checks require explicit UTF-8 mode'
 assert 'numba' not in sys.modules, 'Importing DoriBT must not import Numba'
 assert 'matplotlib' not in sys.modules, 'Importing DoriBT must not import plotting dependencies'
+assert 'doridata' not in sys.modules, 'Importing DoriBT must not import its market data connector'
 installed = distribution('doribt')
 assert doribt.__version__ == installed.version, 'Package and distribution versions must agree'
 assert Path(doribt.__file__).samefile(installed.locate_file('doribt/__init__.py'))
@@ -153,6 +154,14 @@ if backend == 'numba':
     assert (output / 'equity.png').stat().st_size > 1000
 if backend == 'python':
     assert importlib.util.find_spec('matplotlib') is None
+    assert importlib.util.find_spec('doridata') is None
+    try:
+        MarketData.from_doridata([], calendar=sessions, instruments=data.instruments,
+                                 rules=data.rules)
+    except ImportError as error:
+        assert 'doribt[doridata]' in str(error)
+    else:
+        raise AssertionError('Missing DoriData dependency must be explicit')
     try:
         formal.plot()
     except ImportError as error:

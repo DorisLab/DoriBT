@@ -38,6 +38,7 @@ Repository = "https://github.com/DorisLab/DoriBT"
 Issues = "https://github.com/DorisLab/DoriBT/issues"
 
 [project.optional-dependencies]
+doridata = ["doridata>=0.5.2,<0.6"]
 numba = [
     "numba>=0.61,<0.69; python_version < '3.14'",
     "numba>=0.63,<0.69; python_version == '3.14'",
@@ -47,6 +48,7 @@ plot = ["matplotlib>=3.10,<4"]
 
 [dependency-groups]
 dev = [
+    "doribt[doridata]",
     "hypothesis>=6,<7",
     "matplotlib>=3.10,<4",
     "mypy>=1.15,<2",
@@ -93,6 +95,11 @@ strict = true
 module = ["numba", "numba.extending"]
 # Numba does not ship typing stubs. Only this optional library boundary is untyped.
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["doridata", "doridata.*"]
+# DoriData 0.5 提供内联类型，但发行包尚未声明 py.typed。
+follow_untyped_imports = true
 
 [tool.coverage.run]
 branch = true
