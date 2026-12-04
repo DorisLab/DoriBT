@@ -1,5 +1,7 @@
 ![DoriBT 飞镖横幅](docs/images/doribt-home-banner.png)
 
+[![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
+
 # DoriBT：A 股与 ETF 的轻量高性能回测框架
 
 **A 股／ETF 交易规则开箱即用，预计算回测接近向量化速度，每笔交易都有账可查。**
