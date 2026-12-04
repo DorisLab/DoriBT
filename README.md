@@ -1,6 +1,6 @@
-![DoriBT 飞镖横幅](docs/images/doribt-home-banner.png)
+[![DoriBT 飞镖横幅](docs/images/doribt-home-banner.png)](docs/images/doribt-home-banner.svg)
 
-[![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
+[![v0.6.2 测试](https://img.shields.io/badge/tests%20v0.6.2-1157%20passed-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/38366193173/job/115191798622 "v0.6.2 · Linux x86_64 · Python 3.13 · 原生扩展与 Numba") [![v0.6.2 测试覆盖率](https://img.shields.io/badge/coverage%20v0.6.2-94%25-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/38366193173/job/115191799048 "v0.6.2 · Linux · Python 3.13 · Numba · 含分支覆盖率") [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
 
 # DoriBT：A 股与 ETF 的轻量高性能回测框架
 
