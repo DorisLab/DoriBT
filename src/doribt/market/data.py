@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import date
 from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -125,7 +125,25 @@ class MarketData:
         for action in self.actions:
             if action.symbol not in self.symbols:
                 raise ValueError(f"unknown corporate-action symbol: {action.symbol}")
+            if action.successor is not None:
+                self._check_exchange(action)
             self._check_action_calendar(action)
+
+    def _check_exchange(self, action: CorporateAction) -> None:
+        kinds = {i.symbol: i.kind for i in self.instruments}
+        if kinds.get(action.successor or "") != "stock" or kinds[action.symbol] != "stock":
+            raise ValueError("exchange requires both predecessor and successor stocks")
+        for bar in self.bars:
+            if bar.session < day(action.ex_date):
+                continue
+            if bar.symbol == action.symbol and bar.status != TradingStatus.DELISTED:
+                raise ValueError("merger predecessor must be delisted from ex_date")
+            if (
+                bar.symbol == action.successor
+                and bar.session <= day(action.share_credit_date or action.ex_date)
+                and not bar.close
+            ):
+                raise ValueError("pending exchange requires a successor valuation")
 
     def _check_adjustments(self) -> None:
         ids = [item.action_id for item in self.adjustments]
@@ -142,7 +160,13 @@ class MarketData:
                 )
 
     def _check_action_calendar(self, action: CorporateAction) -> None:
-        for name in ("record_date", "ex_date", "share_credit_date", "share_listing_date"):
+        for name in (
+            "record_date",
+            "ex_date",
+            "registration_date",
+            "share_credit_date",
+            "share_listing_date",
+        ):
             raw = getattr(action, name)
             if raw is None:
                 continue
@@ -230,6 +254,7 @@ class MarketData:
         client: "Client | None" = None,
         policy: "Policy | None" = None,
         facts_source: str = "",
+        bj_code_mode: Literal["trading", "canonical"] = "trading",
         actions: Sequence[CorporateAction] = (),
         adjustments: Sequence[PriceAdjustment] = (),
     ) -> "MarketData":
@@ -241,7 +266,9 @@ class MarketData:
         from doribt.market.doridata import fetch_daily_records
 
         sessions = calendar_days(list(calendar))
-        rows, source = fetch_daily_records(sessions, instruments, facts, client, policy)
+        rows, source = fetch_daily_records(
+            sessions, instruments, facts, client, policy, bj_code_mode
+        )
         return cls.from_records(
             rows,
             calendar=sessions,
@@ -296,10 +323,10 @@ class MarketData:
             "calendar": [d.isoformat() for d in self.sessions],
             "instruments": [asdict(i) for i in self.instruments],
             "bars": [asdict(b) for b in self.bars],
-            "rules": [asdict(r) for r in self.rules.periods],
+            "rules": [r.to_dict() for r in self.rules.periods],
             "rule_provenance": self.rules.provenance(),
             "source": self.source,
-            "actions": [asdict(action) for action in self.actions],
+            "actions": [action.to_dict() for action in self.actions],
             "adjustments": [asdict(item) for item in self.adjustments],
             "clock": asdict(self.clock) if self.clock else None,
         }

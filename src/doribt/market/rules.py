@@ -2,7 +2,7 @@
 
 from bisect import bisect_right
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
 from types import MappingProxyType
@@ -25,10 +25,16 @@ class TradingRule:
     sell_minimum: int = 1
     order_maximum: int = 1_000_000_000
     instrument_kind: Literal["stock", "etf"] | None = None
+    daily_buy_limit: int = 0
 
     def __post_init__(self) -> None:
         tick = integer(self.price_tick, 10_000, "price_tick", 1, MAX_PRICE)
         object.__setattr__(self, "price_tick", Decimal(tick) / 10_000)
+        object.__setattr__(
+            self,
+            "daily_buy_limit",
+            integer(self.daily_buy_limit, 1, "daily_buy_limit", 0, 1_000_000_000),
+        )
         for name in ("buy_minimum", "buy_step", "sell_step", "sell_minimum", "order_maximum"):
             value = integer(getattr(self, name), 1, name, 1, 1_000_000_000)
             object.__setattr__(self, name, value)
@@ -58,6 +64,12 @@ class RulePeriod:
     source: str
     version: str
 
+    def to_dict(self) -> dict[str, object]:
+        payload = asdict(self)
+        if not self.rule.daily_buy_limit:
+            del payload["rule"]["daily_buy_limit"]
+        return payload
+
     def __post_init__(self) -> None:
         object.__setattr__(self, "start", day(self.start))
         object.__setattr__(self, "end", day(self.end))
@@ -76,6 +88,7 @@ class RuleBook:
     profiles: tuple[tuple[str, str], ...] = ()
     overrides: tuple[RuleOverride, ...] = field(init=False, default=())
     _base_periods: tuple[RulePeriod, ...] = field(init=False, default=(), repr=False, compare=False)
+    has_buy_limits: bool = field(init=False, default=False)
     _index: Mapping[str, tuple[RulePeriod, ...]] = field(init=False, repr=False, compare=False)
     _starts: Mapping[str, tuple[date, ...]] = field(init=False, repr=False, compare=False)
 
@@ -96,6 +109,7 @@ class RuleBook:
                 if day(current.start) <= day(previous.end):
                     raise ValueError(f"overlapping rule periods for {symbol}")
         index = {symbol: tuple(items) for symbol, items in grouped.items()}
+        object.__setattr__(self, "has_buy_limits", any(p.rule.daily_buy_limit for p in periods))
         starts = {
             symbol: tuple(day(item.start) for item in items) for symbol, items in index.items()
         }
@@ -111,6 +125,16 @@ class RuleBook:
         return {
             "preset_version": self.preset_version,
             "profiles": dict(self.profiles),
+            **(
+                {
+                    "reviewed_on_by_profile": {
+                        p: "2026-12-08" if p == "bse_stock" else "2026-10-12"
+                        for _, p in self.profiles
+                    }
+                }
+                if self.preset_version == "cn-cash/0.8.0"
+                else {}
+            ),
             "overrides": [item.to_dict() for item in self.overrides],
         }
 

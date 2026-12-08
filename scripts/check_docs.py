@@ -104,6 +104,8 @@ def run_examples(python: str, backend: str) -> None:
         commands = [
             ["examples/quickstart.py"],
             ["examples/csv_backtest.py"],
+            ["examples/bse_history.py"],
+            ["examples/share_exchange.py"],
             ["examples/market_data.py"],
             *[
                 [f"examples/{name}.py", "--backend", backend]

@@ -58,6 +58,8 @@ class Backtest:
             raise ValueError("initial_cash must be positive")
         self.costs = costs or Costs()
         self.execution = execution
+        if self.execution is None and data.clock is None and data.rules.has_buy_limits:
+            raise ValueError("daily buy limits require RunConfig or BarExecution")
         if (self.execution is not None or data.clock) and self.costs.slippage_ticks:
             raise ValueError("use BarExecution.slippage instead of Costs.slippage_ticks")
         self._prepared: PreparedData | None = None
@@ -102,7 +104,10 @@ class Backtest:
         else:
             from doribt.runtime.bar_runtime import BarRun
 
-            if type(strategy) in (PositionTargets, WeightTargets):
+            if (
+                type(strategy) in (PositionTargets, WeightTargets)
+                and not self.data.rules.has_buy_limits
+            ):
                 run = target_run(
                     self._prepared,
                     self._initial_cash,

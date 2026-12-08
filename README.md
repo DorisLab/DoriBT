@@ -10,7 +10,7 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 
 ## 为什么选择 DoriBT
 
-- **内置沪深历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，引擎就会按成交日处理申报数量、T+0／T+1 可卖量、印花税和过户费。策略只需表达买卖意图或目标仓位。[市场规则与适用范围](https://dorislab.github.io/DoriBT/china-market.html)
+- **内置沪深北历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，按成交日处理申报数量、可卖量、印花税和过户费。北交所普通股可从开市日起回测；有来源的风险警示区间可启用日累计买入限额。[市场规则与适用范围](https://dorislab.github.io/DoriBT/china-market.html)
 - **速度快。** 单组热回测和整轮参数搜索上用时更短，在多个回测框架中名列前茅。[性能实测](#性能)
 - **成交可追溯。** 一次调仓实际买入多少、花了多少费用、剩余数量为什么没成交，都可以从目标、委托和逐笔成交记录中查到。运行记录保留行情指纹、策略参数和执行假设，便于复核结果。[交易账本与运行记录](https://dorislab.github.io/DoriBT/results.html)
 - **策略接入灵活。** 选股模型算好的目标股数或权重矩阵可以直接回测。策略需要根据可用现金、持仓或委托状态逐步决策时，可以写普通 Python 函数。两种写法共用同一套账户和撮合规则。[策略接口](https://dorislab.github.io/DoriBT/guide/strategies.html) · [预计算目标](https://dorislab.github.io/DoriBT/scheduled-execution.html)

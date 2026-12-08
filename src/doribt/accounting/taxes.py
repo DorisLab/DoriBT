@@ -34,7 +34,7 @@ def dividend_rate(acquired: date, sold: date) -> int:
 
 
 def validate_tax_period(session: date) -> None:
-    if not date(2015, 9, 9) <= session <= date(2026, 10, 12):
+    if session < date(2015, 9, 9):
         raise ValueError("dividend tax date is outside the verified individual tax policy")
 
 
@@ -83,7 +83,8 @@ class TaxPayment:
 
 
 class TaxBook:
-    def __init__(self, kinds: Mapping[str, str]) -> None:
+    def __init__(self, kinds: Mapping[str, str], bse_symbols: frozenset[str] = frozenset()) -> None:
+        self.bse_symbols = bse_symbols
         self.kinds = dict(kinds)
         self._live_lots: dict[int, TaxLot] = {}
         self._symbol_lots: dict[str, deque[TaxLot]] = {}
@@ -117,6 +118,8 @@ class TaxBook:
         if self.kinds[symbol] == "etf":
             return
         validate_tax_period(session)
+        if symbol in self.bse_symbols and session > date(2027, 12, 31):
+            raise ValueError(f"{symbol}: Beijing dividend record date exceeds 2027-12-31")
         for lot in self._symbol_lots.get(symbol, ()):
             lot.income_micros[action_id] = income_micros
 

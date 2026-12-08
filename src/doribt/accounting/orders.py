@@ -21,6 +21,7 @@ class Reason(StrEnum):
     LIMIT_PRICE = "limit_price"
     AUCTION = "auction"
     SPENDING_LIMIT = "spending_limit"
+    DAILY_BUY_LIMIT = "daily_buy_limit"
 
 
 REASONS = tuple(Reason)

@@ -88,6 +88,12 @@
 `calendar` 为严格递增的独立交易日历。`sessions` 是唯一交易日，`timeline` 是完整 bar 时间轴，`symbols` 保留声明顺序。`prices` 返回只读价格矩阵。字段和空值规则见[数据契约](data-contract.md)。
 
 ```{eval-rst}
+.. autofunction:: doribt.inspect_daily_records
+
+.. autoclass:: doribt.CoverageIssue
+
+.. autoclass:: doribt.RiskWarningPeriod
+
 .. autoclass:: doribt.Instrument
 ```
 

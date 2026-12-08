@@ -143,6 +143,30 @@ def _open_positions(
     return tuple(opened)
 
 
+def _exchanges(result: "BacktestResult") -> dict[date, list[tuple[str, str, int]]]:
+    predecessors: dict[str, str] = {}
+    transfers: dict[date, list[tuple[str, str, int]]] = defaultdict(list)
+    for event in result.corporate_events:
+        if event.kind == "exchange_out":
+            predecessors[event.action_id] = event.symbol
+        elif event.kind == "exchange_pending":
+            transfers[event.session].append(
+                (predecessors[event.action_id], event.symbol, event.quantity)
+            )
+    return transfers
+
+
+def _carry_position(positions: dict[str, _Position], old: str, new: str, quantity: int) -> None:
+    original = positions[old]
+    target = positions[new]
+    assert original.opened is not None
+    target.opened = min(original.opened, target.opened or original.opened)
+    target.quantity += quantity
+    target.cost += original.cost
+    target.realized += original.realized
+    positions[old] = _Position()
+
+
 def analyze_trades(result: "BacktestResult") -> TradeAnalysis:
     positions = {symbol: _Position() for symbol in result.symbols}
     by_day: dict[date, list[Fill]] = defaultdict(list)
@@ -153,7 +177,10 @@ def analyze_trades(result: "BacktestResult") -> TradeAnalysis:
         if event.kind == "accrued" and event.quantity:
             bonuses[event.session].append((event.symbol, event.quantity))
     sales, closed = [], []
-    for session in sorted(by_day.keys() | bonuses.keys()):
+    exchanges = _exchanges(result)
+    for session in sorted(by_day.keys() | bonuses.keys() | exchanges.keys()):
+        for old, new, count in exchanges[session]:
+            _carry_position(positions, old, new, count)
         for symbol, quantity in bonuses[session]:
             positions[symbol].add(quantity, 0, session)
         for fill in by_day[session]:

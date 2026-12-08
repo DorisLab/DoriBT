@@ -98,6 +98,7 @@ class BarIntentBook(IntentBook):
                 minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
                 difference = minimum + (maximum - minimum) // step * step
         if difference > 0:
+            difference = broker.target_buy_size(broker.data.symbols[column], index, difference)
             minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
             if difference < minimum:
                 self.pending[broker.data.symbols[column]].reason = "target_below_minimum"

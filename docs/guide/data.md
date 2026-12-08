@@ -58,3 +58,11 @@ session,symbol,status,open,high,low,close,volume,upper_limit,lower_limit
 成交和记账始终使用原始价。分红送转通过 `CorporateAction` 输入；策略需要连续研究价格时，通过 `PriceAdjustment` 提供当时可知的单次事件因子，再调用 `ctx.history(..., adjustment="asof")`。
 
 这样，研究窗口获得连续价格，账户按原始价和分红事实记账。完整字段见[行情与数据](../data-contract.md)和[分红送转](../corporate-actions.md)。
+
+## 覆盖检查与北交所日线
+
+{download}`下载跨换码日离线样例 <../../examples/bse_history.py>`。芭薇股份从 837023.BJ 切换为 920123.BJ，人工行情让 101 股跨日持仓的现金、可卖量和卖出款可以逐项核算。
+
+对 CSV 的 `csv.DictReader` 或字典行调用 `inspect_daily_records(rows, calendar=days, symbols=symbols, rules=rules)`，返回全部异常的证券、日期、字段和原因。独立取得停牌或上市事实后，可传 `known_status={(symbol, day): "suspended"}` 解释缺行。缺乏事实的日期标为 unknown。检查在导入阶段运行，回测和参数扫描复用已经构造的 MarketData。
+
+北交所选 `bse_stock` 并显式选用有访问条件的来源。跨 2025-10-09 换码时，默认按当日代码取数；对使用新代码保存全段历史的来源，传入 `bj_code_mode="canonical"`。持仓始终使用传入的证券标识；同一只证券的新旧代码不得同时作为两个标的。独立确认的上市前或退市后日期可填 `SessionFacts.status` 与 `source`，有独立估值的停牌日期可填 `valuation` 与 `source`。其他缺失行情仍会阻止导入。[DoriData 来源说明](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md)
