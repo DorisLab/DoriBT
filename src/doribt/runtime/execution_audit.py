@@ -68,6 +68,7 @@ def fallback_reasons(
         (backend == "numba" and not jit, "jit_disabled", "Numba JIT 已禁用。"),
         (execution is None, "legacy_execution", "旧日线执行模型使用逐 bar 生命周期。"),
         (bool(data.actions), "corporate_actions", "公司行动使用兼容生命周期。"),
+        (data.rules.has_buy_limits, "daily_buy_limit", "按申报日核对风险警示买入额度。"),
         (
             type(strategy) not in (PositionTargets, WeightTargets),
             "custom_target"

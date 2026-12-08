@@ -1,6 +1,6 @@
 """Corporate-action facts. Execution and tax treatment belong to the account."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from decimal import Decimal
 from typing import Literal
 
@@ -22,6 +22,16 @@ class CorporateAction:
     share_listing_date: DateLike | None = None
     share_credit_date: DateLike | None = None
     taxable_bonus_amount_per_share: Number | None = None
+    successor: str | None = None
+    exchange_ratio: Number = 0
+    registration_date: DateLike | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        payload = asdict(self)
+        if self.successor is None:
+            for field in ("successor", "exchange_ratio", "registration_date"):
+                del payload[field]
+        return payload
 
     def __post_init__(self) -> None:
         for field in ("action_id", "symbol", "source"):
@@ -40,6 +50,30 @@ class CorporateAction:
         object.__setattr__(self, "bonus_per_share", Decimal(bonus) / 1_000_000)
         self._validate_settlement(cash, bonus)
         self._validate_bonus_tax(bonus)
+        self._validate_exchange()
+
+    def _validate_exchange(self) -> None:
+        ratio = integer(self.exchange_ratio, 1_000_000, "exchange_ratio", 0, 100_000_000)
+        object.__setattr__(self, "exchange_ratio", Decimal(ratio) / 1_000_000)
+        if self.successor is None:
+            if ratio or self.registration_date is not None:
+                raise ValueError("exchange terms require a successor")
+            return
+        if (
+            self.kind != "merger"
+            or not self.successor.strip()
+            or self.successor == self.symbol
+            or not ratio
+        ):
+            raise ValueError(
+                "stock merger requires a distinct successor and positive exchange ratio"
+            )
+        if self.registration_date is None or self.share_credit_date is None:
+            raise ValueError("stock merger requires registration and credit dates")
+        registered = day(self.registration_date)
+        if not day(self.ex_date) <= registered <= day(self.share_credit_date):
+            raise ValueError("expected delisting <= registration <= account credit")
+        object.__setattr__(self, "registration_date", registered)
 
     def _validate_settlement(self, cash: int, bonus: int) -> None:
         if self.kind == "distribution" and not (cash or bonus):
@@ -48,8 +82,8 @@ class CorporateAction:
             raise ValueError("cash and bonus fields belong to distributions")
         for field, required in (
             ("pay_date", bool(cash)),
-            ("share_listing_date", bool(bonus)),
-            ("share_credit_date", bool(bonus)),
+            ("share_listing_date", bool(bonus) or self.successor is not None),
+            ("share_credit_date", bool(bonus) or self.successor is not None),
         ):
             raw = getattr(self, field)
             if (raw is not None) != required:

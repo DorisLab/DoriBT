@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13, <3.16"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -429,7 +429,7 @@ wheels = [
 
 [[package]]
 name = "doribt"
-version = "0.7.0"
+version = "0.8.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -469,7 +469,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "doridata", marker = "extra == 'doridata'", specifier = ">=0.5.2,<0.6" },
+    { name = "doridata", marker = "extra == 'doridata'", specifier = ">=0.5.12,<0.6" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.10,<4" },
     { name = "numba", marker = "python_full_version == '3.14.*' and extra == 'numba'", specifier = ">=0.63,<0.69" },
     { name = "numba", marker = "python_full_version < '3.14' and extra == 'numba'", specifier = ">=0.61,<0.69" },
@@ -503,7 +503,7 @@ docs = [
 
 [[package]]
 name = "doridata"
-version = "0.5.2"
+version = "0.5.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -513,9 +513,9 @@ dependencies = [
     { name = "tomli-w" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/df/8f/e0c05af3f9b06c93c1a8b487d03fb70b9eba728342e477d7f968abcb2488/doridata-0.5.2.tar.gz", hash = "sha256:e5b6e83d1a3bf106e765625796558e80abd2fc2d230dd01b3c9978a0e066183e", size = 144670, upload-time = "2026-12-04T07:20:27.939Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/40/534ab98e0a865003b05edbf3f5b47c75fd2fffe43ef92e2d8f53958904e8/doridata-0.5.12.tar.gz", hash = "sha256:1af305c1df4a455c362366242dfbebb34894d0f12c50491b37a2f39994a1d56e", size = 164934, upload-time = "2026-12-08T14:57:45.55Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/f9/168734789ad6bca8bdd013c7d55459142e7c0ae7a4a598de84f37f1e17a8/doridata-0.5.2-py3-none-any.whl", hash = "sha256:5092f20d772f29b4afcbc1c106df530b2d57ea05a700af8b988a532344bcc0e5", size = 143108, upload-time = "2026-12-04T07:20:29.376Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/a2/f1e44579b184c78fef543c6ee28ed7aacc0839b006907ae63f3a342ea825/doridata-0.5.12-py3-none-any.whl", hash = "sha256:6227a0844c050c12ea964e1048442b5035604a833c03c607156fa81b2c58f513", size = 160808, upload-time = "2026-12-08T14:57:46.931Z" },
 ]
 
 [[package]]

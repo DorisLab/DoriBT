@@ -17,6 +17,7 @@ from doribt.runtime.broker import Broker
 from doribt.runtime.context import Context
 from doribt.runtime.engine import _Run
 from doribt.runtime.matching import matcher
+from doribt.runtime.restricted_broker import RestrictedBroker
 from doribt.runtime.slippage import BarExecution
 
 
@@ -30,7 +31,13 @@ class BarRun(_Run):
         execution: BarExecution,
     ) -> None:
         super().__init__(prepared, initial_cash, costs, backend)
-        broker_type = ArrayBroker if backend == "numba" else Broker
+        broker_type = (
+            RestrictedBroker
+            if self.data.rules.has_buy_limits
+            else ArrayBroker
+            if backend == "numba"
+            else Broker
+        )
         self.broker = broker_type(
             self.data,
             self.compiled,

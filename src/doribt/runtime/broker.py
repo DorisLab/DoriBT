@@ -138,7 +138,7 @@ class Broker:
         if ceiling is not None and (ceiling <= 0 or quantity < 0):
             raise ValueError("max_spend must be positive and only applies to buy orders")
         position = int(self.account.quantities()[column])
-        reason = submission_reason(quantity, position, rule)
+        reason = self._submission_reason(symbol, quantity, position, rule)
         state = "accepted" if reason == Reason.NONE else "rejected"
         order_id = len(self._orders) + 1
         now, session = self.data.timeline[index], self.data.sessions[self.data.day_index(index)]
@@ -179,6 +179,14 @@ class Broker:
             self.active[order_id] = item
             self._reserve(item, sizing_index)
         return order_id
+
+    def _submission_reason(
+        self, symbol: str, quantity: int, position: int, rule: IntArray
+    ) -> Reason:
+        return submission_reason(quantity, position, rule)
+
+    def target_buy_size(self, symbol: str, index: int, requested: int) -> int:
+        return requested
 
     def _reserve(self, item: PendingOrder, sizing_index: int | None = None) -> None:
         values, index, column = item.values, self.index, item.column

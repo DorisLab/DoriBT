@@ -112,6 +112,11 @@ def report(
         if i
     )
     definitions = {
+        "execution_assumption": (
+            "下一根 bar 开盘价为参考，容量按该 bar 最终成交量与参与率约束，成交在 bar 结束时确认。"
+            if result.executions is not None
+            else "下一交易日开盘尝试一次成交，无参与率约束。"
+        ),
         "frequency": "1d",
         "sampling": "last_supplied_bar_of_each_trading_day",
         "return_baseline": "initial_cash_including_first_day_pnl",

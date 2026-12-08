@@ -1,4 +1,4 @@
-"""有核验范围的沪深现金账户历史预设，不按证券代码猜分类。
+"""有核验范围的沪深北现金账户历史预设，不按证券代码猜分类。
 
 These presets cover daily quantities, tick size, settlement and statutory fees.
 Actual daily price limits and listing/suspension facts remain input data.
@@ -15,8 +15,11 @@ from doribt.market.overrides import RuleOverride
 from doribt.market.rules import RuleBook, RulePeriod, TradingRule
 from doribt.validation import DateLike, day
 
-VERSION = "cn-cash-2015-2026@2026-10-12"
-START, END = date(2015, 9, 9), date(2026, 10, 12)
+VERSION = "cn-cash/0.8.0"
+START = date(2015, 9, 9)
+BSE_START = date(2021, 11, 15)
+BSE_RULES = "https://www.bse.cn/jygl_list/200028217.html"
+BSE_FEES = "https://jrj.sh.gov.cn/SCDT197/20220429/f715759a877b4158812eb6df70ccb49e.html"
 STAR_START = date(2019, 7, 22)
 CHINEXT_REFORM = date(2020, 8, 24)
 TRANSFER_CUT = date(2022, 4, 29)
@@ -55,12 +58,14 @@ class _Profile:
     kind: Literal["stock", "etf"]
     source: str
     star: bool = False
+    bse: bool = False
     chinext: bool = False
     settlement: int = 1
     sell_step: int = 100
 
 
 _PROFILES = {
+    "bse_stock": _Profile("stock", BSE_RULES, bse=True, sell_step=1),
     "sse_main": _Profile("stock", SSE_RULES),
     "szse_main": _Profile("stock", SZSE_RULES),
     "sse_star": _Profile("stock", STAR_RULES, star=True),
@@ -80,12 +85,47 @@ _PROFILES = {
 }
 
 
+@dataclass(frozen=True)
+class RiskWarningPeriod:
+    """有独立来源的证券风险警示区间，日期含首尾。"""
+
+    symbol: str
+    start: DateLike
+    end: DateLike
+    source: str
+
+    def override(self, profiles: Mapping[str, str]) -> RuleOverride:
+        supported = {
+            "sse_main": (RULES_2026, 500_000, SSE_NEW),
+            "szse_main": (RULES_2026, 500_000, SZSE_NEW),
+            "bse_stock": (date(2026, 8, 31), 200_000, BSE_RULES),
+        }
+        profile = profiles.get(self.symbol, "")
+        if profile not in supported or not self.source.strip():
+            raise ValueError(
+                f"risk warning requires a verified market and status source: {self.symbol}"
+            )
+        first, limit, rule_source = supported[profile]
+        if day(self.start) < first:
+            raise ValueError(f"risk warning for {profile} verified from {first}")
+        return RuleOverride(
+            symbol=self.symbol,
+            start=self.start,
+            end=self.end,
+            changes={"daily_buy_limit": limit},
+            reason="风险警示期间单日买入限制",
+            source=f"{self.source} | {rule_source}",
+            version=VERSION,
+        )
+
+
 def china_rules(
     profiles: Mapping[str, str],
     *,
     start: DateLike,
     end: DateLike,
     overrides: Sequence[RuleOverride] = (),
+    risk_warnings: Sequence[RiskWarningPeriod] = (),
 ) -> RuleBook:
     """按明确分类建立历史预设，并应用有证券/profile 和日期范围的字段覆盖。
 
@@ -95,8 +135,8 @@ def china_rules(
     Money and commodity-futures ETFs are excluded. Dates are inclusive.
     """
     first, last = day(start), day(end)
-    if not START <= first <= last <= END:
-        raise ValueError("China presets require 2015-09-09 <= start <= end <= 2026-10-12")
+    if not START <= first <= last:
+        raise ValueError("China presets require 2015-09-09 <= start <= end")
     if not profiles:
         raise ValueError("at least one explicit market profile is required")
     periods = []
@@ -104,23 +144,24 @@ def china_rules(
         if name not in _PROFILES:
             raise ValueError(f"unknown China market profile: {name}")
         profile = _PROFILES[name]
-        begin = max(first, STAR_START) if profile.star else first
+        begin = max(first, STAR_START if profile.star else BSE_START if profile.bse else START)
         if begin > last:
             raise ValueError(f"no verified dates for China market profile: {name}")
         transitions = _transitions(profile, begin, last)
-        for begin, stop in zip(transitions, transitions[1:], strict=False):
+        for i, begin in enumerate(transitions):
+            stop = transitions[i + 1] - timedelta(days=1) if i + 1 < len(transitions) else last
             periods.append(
                 RulePeriod(
                     symbol=symbol,
                     start=begin,
-                    end=stop - timedelta(days=1),
+                    end=stop,
                     rule=_rule(profile, begin),
                     source=_sources(profile, begin),
                     version=VERSION + ":" + name,
                 )
             )
     book = RuleBook(tuple(periods), preset_version=VERSION, profiles=tuple(profiles.items()))
-    return book.with_overrides(overrides)
+    return book.with_overrides([*(w.override(profiles) for w in risk_warnings), *overrides])
 
 
 def _transitions(profile: _Profile, first: date, last: date) -> list[date]:
@@ -132,7 +173,6 @@ def _transitions(profile: _Profile, first: date, last: date) -> list[date]:
     return [
         first,
         *sorted(change for change in changes if first < change <= last),
-        last + timedelta(days=1),
     ]
 
 
@@ -140,6 +180,8 @@ def _rule(profile: _Profile, session: date) -> TradingRule:
     stock = profile.kind == "stock"
     stamp = Decimal(".001") if session < STAMP_CUT else Decimal(".0005")
     transfer = Decimal(".00002") if session < TRANSFER_CUT else Decimal(".00001")
+    if profile.bse and session < TRANSFER_CUT:
+        transfer = Decimal(".000025")
     maximum = 1_000_000
     if profile.star:
         maximum = 100_000
@@ -148,8 +190,8 @@ def _rule(profile: _Profile, session: date) -> TradingRule:
     return TradingRule(
         price_tick=".01" if stock else ".001",
         buy_minimum=200 if profile.star else 100,
-        buy_step=1 if profile.star else 100,
-        sell_minimum=200 if profile.star else profile.sell_step,
+        buy_step=1 if profile.star or profile.bse else 100,
+        sell_minimum=200 if profile.star else 100 if profile.bse else profile.sell_step,
         sell_step=1 if profile.star else profile.sell_step,
         order_maximum=maximum,
         settlement_days=profile.settlement,
@@ -160,6 +202,15 @@ def _rule(profile: _Profile, session: date) -> TradingRule:
 
 
 def _sources(profile: _Profile, session: date) -> str:
+    if profile.bse:
+        return "; ".join(
+            (
+                BSE_RULES,
+                BSE_FEES,
+                STAMP_NEW,
+                "https://m.mof.gov.cn/zcfb/202111/t20211114_3765597.htm",
+            )
+        )
     current = SSE_NEW if "sse.com.cn" in profile.source else SZSE_NEW
     rules = profile.source if session < RULES_2026 else profile.source + "; " + current
     if profile.kind == "etf":

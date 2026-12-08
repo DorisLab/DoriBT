@@ -6,8 +6,9 @@ from doribt.accounting.rights import CorporateEvent, EntitlementRecord, Unsuppor
 from doribt.accounting.taxes import TaxLotRecord, TaxPayment, TaxRecord
 from doribt.market.actions import CorporateAction
 from doribt.market.adjustments import PriceAdjustment
-from doribt.market.china import china_rules
+from doribt.market.china import RiskWarningPeriod, china_rules
 from doribt.market.clock import MinuteClock
+from doribt.market.coverage import CoverageIssue, inspect_daily_records
 from doribt.market.data import MarketData
 from doribt.market.instruments import Instrument, TradingStatus
 from doribt.market.overrides import RuleOverride
@@ -49,6 +50,8 @@ __all__ = [
     "CorporateAction",
     "PriceAdjustment",
     "china_rules",
+    "CoverageIssue",
+    "inspect_daily_records",
     "CorporateEvent",
     "EntitlementRecord",
     "UnsupportedCorporateAction",
@@ -58,6 +61,7 @@ __all__ = [
     "Instrument",
     "MarketData",
     "RuleBook",
+    "RiskWarningPeriod",
     "RuleOverride",
     "RulePeriod",
     "TradingRule",
@@ -68,4 +72,4 @@ __all__ = [
     "Reason",
 ]
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

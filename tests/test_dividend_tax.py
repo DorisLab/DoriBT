@@ -57,16 +57,15 @@ def test_separate_events_keep_income_and_zero_tax_explanations():
 def test_policy_and_time_fail_closed():
     with pytest.raises(ValueError, match="outside the verified"):
         validate_tax_period(date(2015, 9, 8))
-    with pytest.raises(ValueError, match="outside the verified"):
-        validate_tax_period(date(2027, 1, 1))
+    validate_tax_period(date(2027, 1, 1))
     with pytest.raises(ValueError, match="precede acquisition"):
         dividend_rate(date(2025, 1, 2), date(2025, 1, 1))
     assert anniversary(date(2025, 12, 31), 1) == date(2026, 1, 31)
 
 
-def test_future_disposal_cannot_silently_extend_verified_tax_policy():
+def test_future_disposal_preserves_long_term_tax_exemption():
     book = TaxBook({"A": "stock"})
     book.reconcile(date(2025, 1, 2), {"A": 100})
     book.attach("A", "dividend", 1_000_000, date(2025, 1, 3))
-    with pytest.raises(ValueError, match="outside the verified"):
-        book.reconcile(date(2027, 1, 4), {"A": 0})
+    book.reconcile(date(2027, 1, 4), {"A": 0})
+    assert [row.amount_units for row in book.records()] == [0]

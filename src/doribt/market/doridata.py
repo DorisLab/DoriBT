@@ -1,12 +1,24 @@
 """将 DoriData 选出的整段日线与调用方的历史交易事实交给 MarketData。"""
 
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from datetime import date
+from typing import Literal
 
 from doribt.market.instruments import Instrument
 
 try:
-    from doridata import Client, Policy, Query, Result, SessionFacts, __version__, doribt_records
+    from doridata import (
+        Client,
+        Policy,
+        Query,
+        Result,
+        SessionFacts,
+        __version__,
+        canonical_bj_symbol,
+        doribt_records,
+        load_daily_window,
+    )
 except ModuleNotFoundError as error:
     if error.name != "doridata":
         raise
@@ -26,16 +38,21 @@ def _facts_by_symbol(
 ) -> dict[str, list[SessionFacts]]:
     """在访问行情源前检查整组证券与交易日，避免无效请求占用配额。"""
     grouped: dict[str, list[SessionFacts]] = {query.symbol: [] for query in queries}
-    if not grouped or len(grouped) != len(queries):
+    names = {canonical_bj_symbol(symbol): symbol for symbol in grouped}
+    if not grouped or len(names) != len(queries):
         raise ValueError("请提供至少一只证券，且证券代码须唯一")
     for fact in facts:
-        if fact.symbol not in grouped:
+        if canonical_bj_symbol(fact.symbol) not in names:
             raise ValueError(f"交易事实包含未请求的证券 {fact.symbol}")
-        grouped[fact.symbol].append(fact)
+        grouped[names[canonical_bj_symbol(fact.symbol)]].append(fact)
     expected = set(sessions)
+    problems: list[str] = []
     for symbol, items in grouped.items():
-        if len(items) != len(expected) or {item.session for item in items} != expected:
-            raise ValueError(f"{symbol} 必须为日历中的每个交易日提供唯一一条交易事实")
+        counts = Counter(item.session for item in items)
+        bad = sorted(d for d in expected | counts.keys() if d not in expected or counts[d] != 1)
+        problems.extend(f"{symbol} {d} 事实行数 {counts[d]}" for d in bad)
+    if problems:
+        raise ValueError(" | ".join(problems) + "；每只证券的每个交易日须有唯一事实行")
     return grouped
 
 
@@ -46,10 +63,9 @@ def _selection_error(result: Result) -> ValueError:
         if attempt.message:
             description += f" ({attempt.message})"
         if attempt.missing:
-            description += f"，首个缺失交易日 {attempt.missing[0]}"
+            description += "，缺失交易日 " + ", ".join(d.isoformat() for d in attempt.missing)
         details.append(description)
-    conflict = next((diff for diff in result.differences if diff.blocking), None)
-    if conflict is not None:
+    for conflict in (diff for diff in result.differences if diff.blocking):
         details.append(
             f"{conflict.session} {conflict.field} 候选值 {conflict.candidate_value}，"
             f"{conflict.reference} 对照值 {conflict.reference_value}"
@@ -74,15 +90,32 @@ def fetch_daily_records(
     facts: Iterable[SessionFacts],
     client: Client | None,
     policy: Policy | None,
+    bj_code_mode: Literal["trading", "canonical"],
 ) -> tuple[list[dict[str, object]], str]:
     queries = [_daily_query(item, sessions) for item in instruments]
     grouped = _facts_by_symbol(queries, facts, sessions)
     client = Client() if client is None else client
     records: list[dict[str, object]] = []
     sources = []
+    problems = []
     with client.session():
         for query in queries:
-            result = client.fetch(query, policy)
-            records.extend(_records(result, query, grouped[query.symbol]))
-            sources.append(f"{query.symbol}={result.selected}")
+            items = grouped[query.symbol]
+            try:
+                if query.symbol.endswith(".BJ") or any(
+                    f.status in ("unlisted", "delisted") or f.valuation is not None for f in items
+                ):
+                    rows, source = load_daily_window(
+                        client, query, items, policy, bj_code_mode=bj_code_mode
+                    )
+                    records.extend(rows)
+                    sources.append(source)
+                else:
+                    result = client.fetch(query, policy)
+                    records.extend(_records(result, query, items))
+                    sources.append(f"{query.symbol}={result.selected}")
+            except ValueError as error:
+                problems.append(str(error))
+    if problems:
+        raise ValueError("\n".join(problems))
     return records, f"DoriData {__version__} | " + ", ".join(sources)

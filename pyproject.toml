@@ -11,7 +11,7 @@ path = "hatch_build.py"
 
 [project]
 name = "doribt"
-version = "0.7.0"
+version = "0.8.0"
 description = "A-share and ETF backtesting with historical rules, shared cash and auditable reports"
 keywords = ["backtesting", "quantitative-finance", "a-share", "etf", "numba"]
 readme = "README.md"
@@ -38,7 +38,7 @@ Repository = "https://github.com/DorisLab/DoriBT"
 Issues = "https://github.com/DorisLab/DoriBT/issues"
 
 [project.optional-dependencies]
-doridata = ["doridata>=0.5.2,<0.6"]
+doridata = ["doridata>=0.5.12,<0.6"]
 numba = [
     "numba>=0.61,<0.69; python_version < '3.14'",
     "numba>=0.63,<0.69; python_version == '3.14'",

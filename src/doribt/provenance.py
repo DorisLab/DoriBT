@@ -3,6 +3,7 @@
 import hashlib
 import inspect
 import json
+import os
 import platform
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
@@ -93,7 +94,7 @@ class RunInfo:
 
 
 def data_info(data: MarketData) -> dict[str, object]:
-    rules, actions = [asdict(p) for p in data.rules.periods], [asdict(a) for a in data.actions]
+    rules, actions = [p.to_dict() for p in data.rules.periods], [a.to_dict() for a in data.actions]
     return {
         "fingerprint": data.fingerprint,
         "source": data.source,
@@ -121,6 +122,21 @@ def encode_run(payload: dict[str, object], fragments: dict[str, str]) -> str:
     return "{" + ", ".join(encode(key) + ": " + entries[key] for key in sorted(entries)) + "}"
 
 
+def _code_hashes(root: Path) -> dict[str, str]:
+    # 每轮重新读取源码，跳过 JIT 和解释器缓存中的二进制文件。
+    hashes = {}
+    for directory, directories, files in os.walk(root):
+        if "__pycache__" in directories:
+            directories.remove("__pycache__")
+        for name in files:
+            if name.endswith((".py", ".c")):
+                path = Path(directory, name)
+                hashes[path.relative_to(root).as_posix()] = hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+    return hashes
+
+
 def run_info(
     data: MarketData,
     initial_cash: int,
@@ -134,13 +150,7 @@ def run_info(
     metadata: dict[str, object] | None = None,
 ) -> RunInfo:
     root = Path(__file__).parent
-    code = {
-        str(path.relative_to(root)).replace("\\", "/"): hashlib.sha256(
-            path.read_bytes()
-        ).hexdigest()
-        for path in sorted(root.rglob("*"))
-        if path.suffix in (".py", ".c")
-    }
+    code = _code_hashes(root)
     from doribt.runtime.native_records import implementation_identity
 
     code["@record_materializer"] = implementation_identity()
@@ -161,6 +171,7 @@ def run_info(
             "slippage_policy": execution.slippage_policy,
             "reference_price": "bar_open",
             "quantity_unit": "shares",
+            "capacity_basis": "final_bar_volume",
             "fill_known": "bar_end",
             "cash_policy": "reservation_plus_unreserved_cash",
             "spending_limit": "explicit_max_spend_including_fees",
@@ -178,6 +189,12 @@ def run_info(
             )
         ),
         "tax_policy": TAX_POLICY,
+        "tax_policy_reviewed_on": "2026-10-12",
+        "market_tax_policies": {
+            symbol: "bse-individual/2024-8@2026-12-08"
+            for symbol, profile in data.rules.profiles
+            if profile == "bse_stock"
+        },
         "parameters": parameters,
         "versions": _versions(backend),
         "engine_sha256": digest(code),

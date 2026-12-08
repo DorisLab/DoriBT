@@ -1,0 +1,271 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "cache": null,
+    "threads": {
+      "NUMBA_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "numba": "0.68.0"
+  },
+  "workload": {
+    "script": "benchmarks/market_upgrade.py",
+    "synthetic_weekdays": 300,
+    "stocks": 12,
+    "etfs": 12,
+    "preparation_repeats_after_warmup": 3,
+    "engine_repeats_after_warmup": 7,
+    "version_processes": 3,
+    "acceptance_slowdown_percent": 5
+  },
+  "median_seconds": {
+    "preparation": {
+      "0.7.0": 0.0777280000038445,
+      "0.8.0": 0.07975829998031259,
+      "delta_percent": 2.61
+    },
+    "python_callback": {
+      "0.7.0": 0.04638710001017898,
+      "0.8.0": 0.045483099995180964,
+      "delta_percent": -1.95
+    },
+    "python_targets": {
+      "0.7.0": 0.045631300075910985,
+      "0.8.0": 0.043762800050899386,
+      "delta_percent": -4.09
+    },
+    "numba_callback": {
+      "0.7.0": 0.028068699990399182,
+      "0.8.0": 0.02620680001564324,
+      "delta_percent": -6.63
+    },
+    "numba_targets": {
+      "0.7.0": 0.011896700016222894,
+      "0.8.0": 0.011056400020606816,
+      "delta_percent": -7.06
+    }
+  },
+  "process_results_in_order": [
+    {
+      "version": "0.7.0",
+      "measurements": {
+        "preparation": 0.0777280000038445,
+        "python_callback": {
+          "median": 0.0468825000571087,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "python_targets": {
+          "median": 0.045631300075910985,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "scheduled_segments"
+        },
+        "numba_callback": {
+          "median": 0.028837999911047518,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "numba_targets": {
+          "median": 0.011896700016222894,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "compiled_targets"
+        }
+      }
+    },
+    {
+      "version": "0.8.0",
+      "measurements": {
+        "preparation": 0.08222149999346584,
+        "python_callback": {
+          "median": 0.04659969999920577,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "python_targets": {
+          "median": 0.043762800050899386,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "scheduled_segments"
+        },
+        "numba_callback": {
+          "median": 0.026238800026476383,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "numba_targets": {
+          "median": 0.011056400020606816,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "compiled_targets"
+        }
+      }
+    },
+    {
+      "version": "0.8.0",
+      "measurements": {
+        "preparation": 0.07975829998031259,
+        "python_callback": {
+          "median": 0.044752700021490455,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "python_targets": {
+          "median": 0.04371160001028329,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "scheduled_segments"
+        },
+        "numba_callback": {
+          "median": 0.02620680001564324,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "numba_targets": {
+          "median": 0.011138899950310588,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "compiled_targets"
+        }
+      }
+    },
+    {
+      "version": "0.7.0",
+      "measurements": {
+        "preparation": 0.08261969999875873,
+        "python_callback": {
+          "median": 0.04612650000490248,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "python_targets": {
+          "median": 0.04477229993790388,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "scheduled_segments"
+        },
+        "numba_callback": {
+          "median": 0.028068699990399182,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "numba_targets": {
+          "median": 0.011817099992185831,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "compiled_targets"
+        }
+      }
+    },
+    {
+      "version": "0.8.0",
+      "measurements": {
+        "preparation": 0.0785533000016585,
+        "python_callback": {
+          "median": 0.045483099995180964,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "python_targets": {
+          "median": 0.04473030008375645,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "scheduled_segments"
+        },
+        "numba_callback": {
+          "median": 0.025924699963070452,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "numba_targets": {
+          "median": 0.010876699932850897,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "compiled_targets"
+        }
+      }
+    },
+    {
+      "version": "0.7.0",
+      "measurements": {
+        "preparation": 0.07734710001386702,
+        "python_callback": {
+          "median": 0.04638710001017898,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "python_targets": {
+          "median": 0.04732839995995164,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "scheduled_segments"
+        },
+        "numba_callback": {
+          "median": 0.027844600030221045,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "bar_callbacks"
+        },
+        "numba_targets": {
+          "median": 0.011946199927479029,
+          "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+          "plan": "compiled_targets"
+        }
+      }
+    }
+  ],
+  "inactive_panel": {
+    "0.7.0": {
+      "input": {
+        "days": 252,
+        "symbols": 40,
+        "inactive_max": 0.1,
+        "fingerprint": "9b7cd284e158908ecca37556a75a36e12c017137c8bd1d40ccf02a35e6eb0ea7"
+      },
+      "complete_ledger_sha256": "9b038851016311ea9993420970997a286a98808b1f39abf24d99b28e281f3a1c",
+      "summaries": {
+        "python": {
+          "median": 0.04250440001487732,
+          "p10": 0.04144135997630656,
+          "p90": 0.05062310001812875,
+          "total_seconds": 0.311679600039497
+        },
+        "numba": {
+          "median": 0.02778299991041422,
+          "p10": 0.01884155997540802,
+          "p90": 0.029733860027045013,
+          "total_seconds": 0.1799397999420762
+        }
+      }
+    },
+    "0.8.0": {
+      "input": {
+        "days": 252,
+        "symbols": 40,
+        "inactive_max": 0.1,
+        "fingerprint": "9b7cd284e158908ecca37556a75a36e12c017137c8bd1d40ccf02a35e6eb0ea7"
+      },
+      "complete_ledger_sha256": "9b038851016311ea9993420970997a286a98808b1f39abf24d99b28e281f3a1c",
+      "summaries": {
+        "python": {
+          "median": 0.037185899913311005,
+          "p10": 0.03676607999950647,
+          "p90": 0.04685127998236567,
+          "total_seconds": 0.27867319993674755
+        },
+        "numba": {
+          "median": 0.01650200004223734,
+          "p10": 0.01619250001385808,
+          "p90": 0.025241660070605576,
+          "total_seconds": 0.13286440016236156
+        }
+      }
+    }
+  },
+  "bse_quota": {
+    "ordinary": {
+      "seconds": 0.0075807999819517136,
+      "plan": "compiled_targets",
+      "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+      "fills": 29
+    },
+    "restricted": {
+      "seconds": 0.01298650004900992,
+      "plan": "bar_callbacks",
+      "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+      "fills": 29
+    }
+  }
+}
