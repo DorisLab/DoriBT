@@ -194,6 +194,11 @@ if backend == 'python':
     else:
         raise AssertionError('Formal engine must not silently fall back either')
 exec(compile(sys.argv[3], 'quickstart.py', 'exec'), {})
+daily_scope = {'__name__': 'installed_daily'}
+exec(compile(sys.argv[5], 'daily_arrays.py', 'exec'), daily_scope)
+daily = daily_scope['sample']()
+np.testing.assert_array_equal(daily.prices('close'), [[1.00, 2.00], [1.02, 2.00], [1.05, 2.01]])
+assert len(daily.fingerprint) == 64
 intraday_scope = {'__name__': 'installed_intraday'}
 exec(compile(sys.argv[4], 'intraday_t.py', 'exec'), intraday_scope)
 for mode, expected in [('t0', [1000,-1000,1000,-1000]), ('t1', [1000]),
@@ -252,6 +257,7 @@ def check_wheel(wheel: Path, backend: str) -> None:
                 json.dumps(hashes),
                 (ROOT / "examples" / "quickstart.py").read_text(encoding="utf-8"),
                 (ROOT / "examples" / "intraday_t.py").read_text(encoding="utf-8"),
+                (ROOT / "examples" / "daily_arrays.py").read_text(encoding="utf-8"),
             ],
             cwd=temporary,
             check=True,

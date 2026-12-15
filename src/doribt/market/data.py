@@ -1,10 +1,8 @@
 """Immutable, identified market inputs for the baseline multi-asset engine."""
 
 import csv
-import hashlib
-import json
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import asdict, dataclass, fields, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from functools import cached_property
 from pathlib import Path
@@ -15,8 +13,11 @@ from numpy.typing import NDArray
 
 from doribt.market.actions import CorporateAction
 from doribt.market.adjustments import PriceAdjustment, adjust, view_end
+from doribt.market.array_bars import DailyBars
+from doribt.market.array_input import DailyInput, Matrix, StatusInput
 from doribt.market.bars import Bar, calendar_days, parse_bar, validate_bar
 from doribt.market.clock import MinuteClock, timestamp
+from doribt.market.fingerprint import market_digest
 from doribt.market.instruments import Instrument, TradingStatus
 from doribt.market.rules import RuleBook
 from doribt.validation import DateLike, day
@@ -25,44 +26,17 @@ if TYPE_CHECKING:
     from doridata import Client, Policy, SessionFacts
 
 
-def _market_digest(metadata: dict[str, object], bars: tuple[Bar, ...]) -> str:
-    """沿用既有排序与字节格式，避免同时保留整张行情的深拷贝和 JSON。"""
-    encoder = json.JSONEncoder(default=str, sort_keys=True, separators=(",", ":"))
-    result = hashlib.sha256(b"{")
-    names = frozenset(field.name for field in fields(Bar))
-    for i, key in enumerate(sorted([*metadata, "bars"])):
-        if i:
-            result.update(b",")
-        result.update(encoder.encode(key).encode() + b":")
-        if key != "bars":
-            result.update(encoder.encode(metadata[key]).encode())
-            continue
-        result.update(b"[")
-        for start in range(0, len(bars), 4096):
-            if start:
-                result.update(b",")
-            # 标准 Bar 只有标量字段。子类或额外属性仍按 dataclass 的声明取值。
-            chunk = [
-                vars(b) if type(b) is Bar and vars(b).keys() == names else asdict(b)
-                for b in bars[start : start + 4096]
-            ]
-            result.update(encoder.encode(chunk)[1:-1].encode())
-        result.update(b"]")
-    result.update(b"}")
-    return result.hexdigest()
-
-
 @dataclass(frozen=True)
 class MarketData:
     """Date × security data; columns are securities sharing an account, not runs.
 
-    Use from_records or from_csv to validate the complete input before execution.
+    Use from_arrays, from_records or from_csv to validate the complete input before execution.
     Calendar and historical rules must be supplied explicitly by the data provider.
     """
 
     sessions: tuple[date, ...]
     instruments: tuple[Instrument, ...]
-    bars: tuple[Bar, ...]
+    bars: Sequence[Bar]
     rules: RuleBook
     source: str
     actions: tuple[CorporateAction, ...] = ()
@@ -72,7 +46,8 @@ class MarketData:
     def __post_init__(self) -> None:
         object.__setattr__(self, "sessions", calendar_days(list(self.sessions)))
         object.__setattr__(self, "instruments", tuple(self.instruments))
-        object.__setattr__(self, "bars", tuple(self.bars))
+        if type(self.bars) is not DailyBars:
+            object.__setattr__(self, "bars", tuple(self.bars))
         object.__setattr__(self, "actions", tuple(sorted(self.actions, key=lambda a: a.action_id)))
         object.__setattr__(
             self, "adjustments", tuple(sorted(self.adjustments, key=lambda a: a.action_id))
@@ -86,6 +61,17 @@ class MarketData:
             self.sessions, self.clock.frequency
         ):
             raise ValueError("minute clock must match the complete supplied trading calendar")
+        if isinstance(self.bars, DailyBars):
+            if self.clock is not None:
+                raise ValueError("daily and minute bars cannot be mixed")
+            self.bars.validate(self.sessions, symbols, self.rules)
+        else:
+            self._check_rows(symbols)
+        self._check_actions()
+        self._check_rule_kinds()
+        self._check_adjustments()
+
+    def _check_rows(self, symbols: tuple[str, ...]) -> None:
         valid_days, valid_symbols = set(self.timeline), set(symbols)
         seen: set[tuple[date, str]] = set()
         for bar in self.bars:
@@ -107,9 +93,6 @@ class MarketData:
             tuple(sorted(self.bars, key=lambda b: (b.timestamp or b.session, order[b.symbol]))),
         )
         self._check_lifecycle()
-        self._check_actions()
-        self._check_rule_kinds()
-        self._check_adjustments()
 
     def _check_rule_kinds(self) -> None:
         kinds = {instrument.symbol: instrument.kind for instrument in self.instruments}
@@ -160,6 +143,15 @@ class MarketData:
         kinds = {i.symbol: i.kind for i in self.instruments}
         if kinds.get(action.successor or "") != "stock" or kinds[action.symbol] != "stock":
             raise ValueError("exchange requires both predecessor and successor stocks")
+        if isinstance(self.bars, DailyBars):
+            assert action.successor is not None
+            self.bars.check_exchange(
+                action.symbol,
+                action.successor,
+                day(action.ex_date),
+                day(action.share_credit_date or action.ex_date),
+            )
+            return
         for bar in self.bars:
             if bar.session < day(action.ex_date):
                 continue
@@ -246,6 +238,45 @@ class MarketData:
             tuple(actions),
             tuple(adjustments),
             clock,
+        )
+
+    @classmethod
+    def from_arrays(
+        cls,
+        *,
+        calendar: Sequence[DateLike],
+        instruments: Sequence[Instrument],
+        rules: RuleBook,
+        source: str,
+        open: Matrix,
+        high: Matrix,
+        low: Matrix,
+        close: Matrix,
+        volume: Matrix,
+        status: StatusInput,
+        upper_limit: Matrix | None,
+        lower_limit: Matrix | None,
+        actions: Sequence[CorporateAction] = (),
+        adjustments: Sequence[PriceAdjustment] = (),
+    ) -> "MarketData":
+        """从交易日 × 证券的 NumPy 矩阵导入日线。价格用元，成交量用股或份。
+
+        列顺序严格跟随 instruments。status 传统一交易状态或逐格整数状态。
+        未上市或已摘牌的 OHLC 用 NaN。无涨跌停价时两列同时给 None，
+        部分日期没有限制时在对应两格填 NaN。不会推断交易日或填补缺失行情。
+        """
+        sessions = calendar_days(list(calendar))
+        assets = tuple(instruments)
+        symbols = tuple(i.symbol for i in assets)
+        payload = DailyInput(open, high, low, close, volume, status, upper_limit, lower_limit)
+        return cls(
+            sessions,
+            assets,
+            DailyBars(sessions, symbols, payload),
+            rules,
+            source,
+            tuple(actions),
+            tuple(adjustments),
         )
 
     @classmethod
@@ -336,9 +367,16 @@ class MarketData:
         if field not in {"open", "high", "low", "close"}:
             raise ValueError("price field must be open, high, low or close")
         end = view_end(self, adjustment, as_of)
-        bars = self.bars[: end * len(self.instruments)]
-        values = np.array([getattr(bar, field) / 10_000 if bar.close else np.nan for bar in bars])
-        values = values.reshape(end, len(self.instruments))
+        if isinstance(self.bars, DailyBars):
+            prices = getattr(self.bars.matrices(), field)[:end]
+            values: NDArray[np.float64] = np.divide(prices, 10_000, dtype=np.float64)
+            values[prices == 0] = np.nan
+        else:
+            bars = self.bars[: end * len(self.instruments)]
+            values = np.array(
+                [getattr(bar, field) / 10_000 if bar.close else np.nan for bar in bars]
+            )
+            values = values.reshape(end, len(self.instruments))
         if adjustment == "asof":
             adjust(self, values, start=0, end=end, symbols=self.symbols)
         values.setflags(write=False)
@@ -356,4 +394,4 @@ class MarketData:
             "adjustments": [asdict(item) for item in self.adjustments],
             "clock": asdict(self.clock) if self.clock else None,
         }
-        return _market_digest(payload, self.bars)
+        return market_digest(payload, self.bars)

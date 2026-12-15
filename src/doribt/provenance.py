@@ -146,12 +146,13 @@ def _code_hashes(root: Path) -> dict[str, str]:
     for directory, directories, files in os.walk(root):
         if "__pycache__" in directories:
             directories.remove("__pycache__")
+        # 同目录的模块共用相对前缀。仍对每个文件重读原始字节，避免复用过期源码。
+        folder = Path(directory)
+        parent = folder.relative_to(root).as_posix()
+        prefix = "" if parent == "." else parent + "/"
         for name in files:
             if name.endswith((".py", ".c")):
-                path = Path(directory, name)
-                hashes[path.relative_to(root).as_posix()] = hashlib.sha256(
-                    path.read_bytes()
-                ).hexdigest()
+                hashes[prefix + name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
     return hashes
 
 

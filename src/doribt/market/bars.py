@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 
+import numpy as np
+
 from doribt.market.clock import timestamp
 from doribt.market.instruments import TradingStatus
 from doribt.market.rules import TradingRule
@@ -63,6 +65,13 @@ class Bar:
 def optional_price(value: object, name: str) -> int | None:
     if value is None or value == "":
         return None
+    # 只对可精确反算的双精度报价省去十进制解析，越界和精度异常仍由原入口处理。
+    if type(value) is float or type(value) is np.float64:
+        price = float(value)
+        if 0 < price <= MAX_PRICE / 10_000:
+            units = round(price * 10_000)
+            if units / 10_000 == price:
+                return units
     return integer(value, 10_000, name, 1, MAX_PRICE)
 
 
@@ -117,7 +126,8 @@ def validate_bar(bar: Bar, rule: TradingRule) -> None:
     if not bar.low <= min(bar.open, bar.close) <= max(bar.open, bar.close) <= bar.high:
         raise ValueError(f"invalid OHLC range: {bar.symbol} {bar.session}")
     boundaries = () if bar.upper_limit is None else (bar.upper_limit, bar.lower_limit)
-    if any(price % rule.tick_units for price in (*prices, *boundaries) if price is not None):
+    tick = rule.tick_units
+    if any(price % tick for price in (*prices, *boundaries) if price is not None):
         raise ValueError(f"price is off tick: {bar.symbol} {bar.session}")
     if bar.upper_limit is not None and bar.lower_limit is not None:
         if not bar.lower_limit <= bar.low <= bar.high <= bar.upper_limit:

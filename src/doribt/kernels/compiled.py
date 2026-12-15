@@ -1,6 +1,5 @@
 """Validated data compiled once to numeric daily inputs."""
 
-from bisect import bisect_left, bisect_right
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -12,11 +11,12 @@ import numpy as np
 from numpy.typing import NDArray
 
 from doribt.kernels.execution import IntArray
+from doribt.market.array_bars import DailyBars, rule_windows
 from doribt.market.bars import Bar
 from doribt.market.data import MarketData
 from doribt.market.instruments import TradingStatus
 from doribt.market.rules import RuleBook, TradingRule
-from doribt.validation import day, ratio
+from doribt.validation import ratio
 
 FIELDS = ("open", "high", "low", "close")
 
@@ -79,6 +79,12 @@ class PreparedData:
     def intrabar(self) -> IntArray:
         """Low/high/auction flags, needed only by scheduled bar execution."""
         shape = (*self.compiled.closes.shape, 3)
+        if isinstance(self.data.bars, DailyBars):
+            f = self.data.bars.matrices()
+            values = np.zeros(shape, dtype=np.int64)
+            values[:, :, 0] = f.low
+            values[:, :, 1] = f.high
+            return _freeze(values)
         return _freeze(
             np.array(
                 [(bar.low, bar.high, int(bar.phase == "auction")) for bar in self.data.bars],
@@ -155,27 +161,28 @@ def _fill_rules(data: MarketData, market: IntArray, settlement: IntArray, sizing
     if type(data.rules) is not RuleBook:
         _custom_rules(data, market, settlement, sizing)
         return
-    columns = {symbol: i for i, symbol in enumerate(data.symbols)}
     bars_per_day = len(data.timeline) // len(data.sessions)
     cache: dict[TradingRule, tuple[int, ...]] = {}
     # MarketData 已验证完整时钟，RuleBook 已验证不重叠；按显式有效期批量写入。
-    for period in data.rules.periods:
-        if period.symbol not in columns:
-            continue
-        start = bisect_left(data.sessions, day(period.start)) * bars_per_day
-        end = bisect_right(data.sessions, day(period.end)) * bars_per_day
-        if start == end:
-            continue
-        if period.rule not in cache:
-            cache[period.rule] = _compile_rule(period.rule)
-        values, column = cache[period.rule], columns[period.symbol]
+    for left, right, column, rule in rule_windows(data.sessions, data.symbols, data.rules):
+        start, end = left * bars_per_day, right * bars_per_day
+        if rule not in cache:
+            cache[rule] = _compile_rule(rule)
+        values = cache[rule]
         market[start:end, column, 4:] = values[:-1]
         settlement[start:end, column] = values[-1]
         sizing[start:end, column] = values[0], values[1], values[2], values[3], values[8]
 
 
-def compile_data(data: MarketData) -> CompiledData:
-    shape = (len(data.timeline), len(data.symbols))
+def _fill_prices(data: MarketData, market: IntArray) -> IntArray:
+    if isinstance(data.bars, DailyBars):
+        f = data.bars.matrices()
+        market[:, :, 0] = f.open
+        market[:, :, 1] = f.status
+        market[:, :, 2] = f.upper_limit
+        market[:, :, 3] = f.lower_limit
+        market[:, :, 10] = f.volume
+        return f.close
     # 流式输入避免每根 bar 多次数组切片赋值，也不额外创建整张 Python 行列表。
     inputs = cast(
         IntArray,
@@ -187,16 +194,21 @@ def compile_data(data: MarketData) -> CompiledData:
             dtype=np.dtype((np.int64, 6)),
             count=len(data.bars),
         ),
-    ).reshape((*shape, 6))
-    market = np.zeros((*shape, 14), dtype=np.int64)
+    ).reshape((*market.shape[:2], 6))
     market[:, :, :4] = inputs[:, :, :4]
-    closes = inputs[:, :, 4]
+    market[:, :, 10] = inputs[:, :, 5]
+    return inputs[:, :, 4]
+
+
+def compile_data(data: MarketData) -> CompiledData:
+    shape = (len(data.timeline), len(data.symbols))
+    market = np.zeros((*shape, 14), dtype=np.int64)
     settlement = np.zeros(shape, dtype=np.int64)
     sizing_rules = np.zeros((*shape, 5), dtype=np.int64)
     _fill_rules(data, market, settlement, sizing_rules)
-    market[:, :, 10] = inputs[:, :, 5]
-    inactive = (inputs[:, :, 1] != TradingStatus.TRADING) & (
-        inputs[:, :, 1] != TradingStatus.SUSPENDED
+    closes = _fill_prices(data, market)
+    inactive = (market[:, :, 1] != TradingStatus.TRADING) & (
+        market[:, :, 1] != TradingStatus.SUSPENDED
     )
     # 定量规则与申报资格分开：非活动行即使有规则，也不能因此生成子单。
     market[:, :, 4:][inactive] = 0

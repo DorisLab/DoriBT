@@ -1,6 +1,6 @@
 # 开发方向
 
-DoriBT 支持日线与 1／5 分钟的组合回测。策略可以使用 Python 函数或预计算目标，账户处理共享现金、部分成交、滑点、历史费用和分红送转。行情可以从 CSV、DataFrame 或可选的 DoriData 日线入口取得。当前覆盖范围见[市场规则](china-market.md)、[获取数据](guide/data.md)和[接口参考](api.md)。
+DoriBT 支持日线与 1／5 分钟的组合回测。策略可以使用 Python 函数或预计算目标，账户处理共享现金、部分成交、滑点、历史费用和分红送转。行情可以从 NumPy 日线矩阵、CSV、DataFrame 或可选的 DoriData 日线入口取得。当前覆盖范围见[市场规则](china-market.md)、[获取数据](guide/data.md)和[接口参考](api.md)。
 
 当前可用[策略部件](guide/components.md)复用选股与择时矩阵，按[独立账户](scheduled-execution.md)比较多组目标，也可以按日历运行依赖持仓的策略。后续重点包括以下几项。
 

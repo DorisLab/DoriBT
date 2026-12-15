@@ -12,7 +12,7 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 
 [安装](guide/install.md) → [获取数据](guide/data.md) → [快速回测示例](guide/quickstart.md)
 
-用 DoriData 取得中芯国际上市后五个交易日的免费日线，写一个在收盘下跌后买入的策略，再按次日开盘价和实际费用核对三笔成交。已有 CSV 或 DataFrame 的读者也可以直接使用自己的行情。
+用 DoriData 取得中芯国际上市后五个交易日的免费日线，写一个在收盘下跌后买入的策略，再按次日开盘价和实际费用核对三笔成交。已有 NumPy 日线矩阵、CSV 或 DataFrame 的读者也可以[导入自己的行情](guide/data.md)。
 
 ## 按研究任务查阅
 

@@ -1,0 +1,1058 @@
+[
+  {
+    "index": 0,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.083944599959068,
+      "python_callback": {
+        "median": 0.05752510001184419,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.051128000020980835,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02983820001827553,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.014922000002115965,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.011015500000212342,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013767700002063066,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 1,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.03523219999624416,
+      "python_callback": {
+        "median": 0.04491639998741448,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.044113899988587946,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026825300010386854,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012810999993234873,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009125800046604127,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013348800013773143,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 2,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.03473970002960414,
+      "python_callback": {
+        "median": 0.049557800055481493,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.046542500029318035,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.027143899991642684,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012573299987707287,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009101999981794506,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.01368560001719743,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 3,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.08483279997017235,
+      "python_callback": {
+        "median": 0.04787499998928979,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.046364700014237314,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02753710001707077,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013656900031492114,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009820299979764968,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.01405599998543039,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 4,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.07993619999615476,
+      "python_callback": {
+        "median": 0.0471733000013046,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04589589999523014,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02725440001813695,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013097800023388118,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.00984670000616461,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.01386619999539107,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 5,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.05935429997043684,
+      "python_callback": {
+        "median": 0.04786029999377206,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04612519999500364,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026998099987395108,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013034100004006177,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009542200015857816,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013333300012163818,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 6,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.04327139997621998,
+      "python_callback": {
+        "median": 0.046161399979609996,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04565709998132661,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02695790003053844,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012729200010653585,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009386999998241663,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013447099947370589,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 7,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.09189250000054017,
+      "python_callback": {
+        "median": 0.048204899998381734,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.046911399986129254,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02757269999710843,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013444799988064915,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.010350700002163649,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.014368399977684021,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 8,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.08187120000366122,
+      "python_callback": {
+        "median": 0.04724569997051731,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.05946840002434328,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02746880002086982,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013034900010097772,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.013112100015860051,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.017429200001060963,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 9,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.0536322999978438,
+      "python_callback": {
+        "median": 0.056789199996273965,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04626209998968989,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.028040400007739663,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012719199992716312,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.010116300021763891,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013836900005117059,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 10,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.03625599999213591,
+      "python_callback": {
+        "median": 0.04693439998663962,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.046522899996489286,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.028761899971868843,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012703999993391335,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009001599973998964,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013330899993889034,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 11,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.08003469998948276,
+      "python_callback": {
+        "median": 0.05270380002912134,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.05227789998752996,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.030016899982001632,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013924700033385307,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009715099993627518,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.01413000002503395,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 0,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.03600640001241118,
+      "python_callback": {
+        "median": 0.053220000001601875,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.045617999974638224,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.030038600030820817,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013736599998082966,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.012498399999458343,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.017738600028678775,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 1,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.07704950001789257,
+      "python_callback": {
+        "median": 0.047502300003543496,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04481980000855401,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026769899995997548,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012791399960406125,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009024599974509329,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013239299994893372,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 2,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.09633269999176264,
+      "python_callback": {
+        "median": 0.05726570001570508,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.045237099984660745,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.027946399990469217,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012592700019013137,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009575099975336343,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013298199977725744,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 3,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.036014199955388904,
+      "python_callback": {
+        "median": 0.0458323999773711,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.0444928000215441,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026048799976706505,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012874400010332465,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.008990999951492995,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.012863899988587946,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 4,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.035285300051327795,
+      "python_callback": {
+        "median": 0.04617830005008727,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04673559998627752,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026178099971730262,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013139099988620728,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.010935399972368032,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.012979299994185567,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 5,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.10021629999391735,
+      "python_callback": {
+        "median": 0.046376599988434464,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.045395599969197065,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.027878399996552616,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.016865900019183755,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.00932379998266697,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013342500024009496,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 6,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.076628599956166,
+      "python_callback": {
+        "median": 0.04654280003160238,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04473259998485446,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026331499975640327,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.014834800036624074,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009223600034601986,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013248800009023398,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 7,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.047989699989557266,
+      "python_callback": {
+        "median": 0.06118239997886121,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.04446539998752996,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.026295799994841218,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012782300007529557,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009072399989236146,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.012844400014728308,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 8,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.03507160005392507,
+      "python_callback": {
+        "median": 0.0457328999764286,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.05429529998218641,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.034268599993083626,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.015807899995706975,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.010528800019528717,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.01527969999006018,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 9,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.08488919999217615,
+      "python_callback": {
+        "median": 0.04696130001684651,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.05106600001454353,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.03614410001318902,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.012768799962941557,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009260500024538487,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.013241500011645257,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 10,
+    "doribt": "1.0.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.07616200001211837,
+      "python_callback": {
+        "median": 0.046951399999670684,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.046486099949106574,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.02715360000729561,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.013090999971609563,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.009224699984770268,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.015397599956486374,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  },
+  {
+    "index": 11,
+    "doribt": "1.1.0",
+    "python": "3.13.16",
+    "numpy": "2.5.4",
+    "numba": "0.68.0",
+    "main": {
+      "preparation": 0.03519969998160377,
+      "python_callback": {
+        "median": 0.04963520000455901,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "python_targets": {
+        "median": 0.055226099968422204,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "scheduled_segments"
+      },
+      "numba_callback": {
+        "median": 0.029859900008887053,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "bar_callbacks"
+      },
+      "numba_targets": {
+        "median": 0.017599599959794432,
+        "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+        "plan": "compiled_targets"
+      }
+    },
+    "risk": {
+      "ordinary": {
+        "seconds": 0.008705300046131015,
+        "plan": "compiled_targets",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      },
+      "restricted": {
+        "seconds": 0.012925899995025247,
+        "plan": "bar_callbacks",
+        "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+        "fills": 29
+      }
+    }
+  }
+]

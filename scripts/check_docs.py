@@ -82,6 +82,7 @@ def check_search(site: Path) -> None:
     if (
         not {
             "doribt.MarketData.from_doridata",
+            "doribt.MarketData.from_arrays",
             "doribt.Backtest.run",
             "doribt.Backtest.run_many",
             "doribt.Backtest.iter_many",
@@ -128,6 +129,7 @@ def run_examples(python: str, backend: str) -> None:
                     "strategies",
                     "target_batch",
                     "components",
+                    "daily_arrays",
                     "decision_schedule",
                     "dividends",
                     "historical_rules",

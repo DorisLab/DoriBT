@@ -28,6 +28,8 @@ python -m pip install "doribt[doridata]"
 
 ## 获取数据
 
+已有 **NumPy 日线矩阵** 的用户可以直接使用 [`MarketData.from_arrays`](https://dorislab.github.io/DoriBT/guide/data.html)。开、高、低、收、成交量等矩阵按交易日和证券排列，导入时校验价格精度、交易状态和历史规则。可直接运行[三日双证券示例](https://github.com/DorisLab/DoriBT/blob/main/examples/daily_arrays.py)。
+
 下面用中芯国际上市后的前五个交易日做一次回测。2020 年 7 月 16 日到 22 日跨过一个周末，便于看清周五收盘产生的信号在哪一天成交。[中芯国际上市公告书，第 3 页](https://star.sse.com.cn/disclosure/listedinfo/bulletin/star/c/688981_20200715_1.pdf#page=3)
 
 ```python
@@ -87,9 +89,11 @@ for fill in result.fills:
 
 ## 性能
 
+**1.1.0 日线矩阵导入。** 2,520 日 × 100 只证券的人工面板，单核预热后从原始数组重建行情并回放一组，DoriBT 1.0.0 逐行输入、1.1.0 逐行输入、1.1.0 矩阵输入分别用时 7.105、3.922、0.167 秒，vectorbt 1.2.2 用时 0.085 秒。复用行情时，1.1.0 矩阵输入和 vectorbt 的单组用时分别为 41.64 和 79.70 毫秒。两者的 3,404 笔成交和逐日账户核对一致，输入校验和摘要工作不同。[计时范围和复测记录](https://dorislab.github.io/DoriBT/performance.html)
+
 **1.0.0 批量回测。** 252 日、30 只证券的人工面板上，12 个独立账户共成交 3,540 笔。含目标构造与完整回放，逐组运行 224.98 毫秒，单线程批量 54.46 毫秒，先组合策略部件再批量运行 57.38 毫秒。直接目标使用四线程批量为 43.35 毫秒。数据为同机七轮热运行中位数，行情准备另计。短回测受源码和依赖快照等固定开销影响较大。[运行方法与逐轮结果](https://github.com/DorisLab/DoriBT/tree/main/engineering/benchmarks/release-1.0.0)
 
-**与 vectorbt 同机复测。** 沿用下方的 2,520 日、100 只证券样本，暖态单核搜索 20 组参数，DoriBT 1.0.0、DoriBT 0.8.0 和 vectorbt 1.2.2 用时依次为 1.051、1.736 和 1.713 秒。每组都重算信号和提取结果，360 组搜索账本均匹配归档摘要。若从内存数组重建行情再回测一组，DoriBT 1.0.0 用时 7.271 秒，vectorbt 为 0.089 秒。反复试参时应复用已经校验的行情。[分项与适用边界](https://dorislab.github.io/DoriBT/performance.html)
+**1.0.0 与 vectorbt 同机复测。** 沿用下方的 2,520 日、100 只证券样本，暖态单核搜索 20 组参数，DoriBT 1.0.0、DoriBT 0.8.0 和 vectorbt 1.2.2 用时依次为 1.051、1.736 和 1.713 秒。每组都重算信号和提取结果，360 组搜索账本均匹配归档摘要。若从内存数组重建行情再回测一组，DoriBT 1.0.0 用时 7.271 秒，vectorbt 为 0.089 秒。反复试参时应复用已经校验的行情。[分项与适用边界](https://dorislab.github.io/DoriBT/performance.html)
 
 同一组目标改用矩阵部件共用 5 份选股结果与 4 份均线条件，单线程耗时 0.699 秒，四线程 0.600 秒。[策略与对账脚本](https://github.com/DorisLab/DoriBT/blob/main/benchmarks/selection_components.py)
 
