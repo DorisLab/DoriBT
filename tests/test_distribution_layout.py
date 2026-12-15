@@ -9,6 +9,7 @@ import pytest
 
 from scripts.check_native_package import (
     ENGINEERING_SENTINEL,
+    LOCAL_DIRECTORIES,
     ROOT,
     _inspect_wheel,
     _one_file,
@@ -23,6 +24,9 @@ REQUIRED_SOURCE = (
     "LICENSE",
     "src/doribt/__init__.py",
     "src/doribt/py.typed",
+    "src/doribt/research/components.py",
+    "src/doribt/runtime/batch.py",
+    "src/doribt/runtime/target_encoding.py",
     "src/doribt/_native_build.py",
     "src/doribt/_native_records.c",
     "scripts/build_native.py",
@@ -39,6 +43,8 @@ def test_seeded_engineering_is_excluded_from_sdist_and_rebuilt_wheel(tmp_path):
     uv = ["uv", "--offline"]
     unpacked = _sdist(tmp_path, uv, env)
     assert (tmp_path / "source" / ENGINEERING_SENTINEL).is_file()
+    for folder in LOCAL_DIRECTORIES:
+        assert (tmp_path / "source" / folder / "workspace.xml").is_file()
     names = source_names(_one_file(tmp_path / "sdist", "*.tar.gz"))
     assert not any(name == "engineering" or name.startswith("engineering/") for name in names)
     assert set(REQUIRED_SOURCE) <= names
@@ -47,6 +53,7 @@ def test_seeded_engineering_is_excluded_from_sdist_and_rebuilt_wheel(tmp_path):
     assert _inspect_wheel(wheel, False)["record_verified"] is True
     with ZipFile(wheel) as archive:
         assert not any("engineering" in name.split("/") for name in archive.namelist())
+        assert not any(name.split("/", 1)[0] in LOCAL_DIRECTORIES for name in archive.namelist())
         for name in ("__init__.py", "_native_build.py", "_native_records.c", "py.typed"):
             assert archive.read("doribt/" + name) == (ROOT / "src/doribt" / name).read_bytes()
 
@@ -58,6 +65,7 @@ def test_actual_repository_sdist_keeps_engineering_outside_distribution(tmp_path
     _run(["uv", "--offline", "build", "--sdist", "--out-dir", str(tmp_path)], ROOT, env)
     names = source_names(_one_file(tmp_path, "*.tar.gz"))
     assert not any(name == "engineering" or name.startswith("engineering/") for name in names)
+    assert not any(name.split("/", 1)[0] in LOCAL_DIRECTORIES for name in names)
     assert set(REQUIRED_SOURCE) <= names
 
 

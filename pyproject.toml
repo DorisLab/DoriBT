@@ -4,7 +4,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build]
 # 工程记录及残留开发产物不进入 wheel 或 sdist；工程历史保留在 Git 仓库。
-exclude = ["/engineering/**", "**/*.so", "**/*.pyd", "**/*.dll", "**/*.dylib", "**/*.o", "**/*.a"]
+exclude = [
+    "/engineering/**", "/.idea/**", "/.vscode/**", "/.quality/**",
+    "**/*.so", "**/*.pyd", "**/*.dll", "**/*.dylib", "**/*.o", "**/*.a",
+]
 
 [tool.hatch.build.targets.wheel.hooks.custom]
 path = "hatch_build.py"
@@ -25,7 +28,7 @@ dependencies = [
     "numpy>=2.5.2,<3; python_version >= '3.15'",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",

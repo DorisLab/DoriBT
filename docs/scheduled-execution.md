@@ -69,7 +69,7 @@ for name, result in larger.iter_many(cases):
 
 ## 完整编译的场景
 
-使用 Numba、启用 JIT，并通过 `RunConfig`／`BarExecution` 运行无公司行动的行情时，内置股数和权重目标支持：
+使用 Numba、启用 JIT，并通过 `RunConfig`／`BarExecution` 运行无公司行动且无买入申报额度限制的行情时，内置股数和权重目标的完整编译路径涵盖以下场景。
 
 - 日线、1 分钟和 5 分钟。
 - 上市前、停牌及退市后的合法区间。
@@ -96,7 +96,7 @@ print(plan["plan"], plan["actual_backend"], plan["fallback_reasons"])
 | `compiled_scope` | `targets_and_matching` 目标与撮合；`matching` 撮合；`none` |
 | `fallback_reasons` | 路径选择原因；完整编译时为空 |
 
-原因码包括 `python_backend`、`jit_disabled`、`corporate_actions`、`custom_target`、`callback`、`legacy_execution` 和 `unsupported_plan`。计划使用 `doribt.execution-plan/1` 格式，并随 `run.json` 导出。
+原因码包括 `python_backend`、`jit_disabled`、`corporate_actions`、`daily_buy_limit`、`custom_target`、`callback`、`legacy_execution` 和 `unsupported_plan`。计划使用 `doribt.execution-plan/1` 格式，并随 `run.json` 导出。
 
 较早的 `execution_path` 字段标识预计算或回调这一执行族，精确编译范围以 `execution_plan` 为准。引擎及依赖版本记录在同一份运行信息的 `versions` 中。
 

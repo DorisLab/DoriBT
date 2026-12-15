@@ -41,6 +41,10 @@ result.export("new-report", benchmark=benchmark, periods_per_year=252, plot=True
 
 使用 `BarExecution` 的成交记录同时保留 `reference_price_units`（原始开盘价）与 `price_units`（滑点及边界处理后的模拟结算价）。便利属性 `reference_price`／`price` 的单位为元；`slippage_cost_units = quantity × (price_units - reference_price_units)`，`slippage_cost` 为对应元值，买入加价和卖出减价均形成正成本。它已进入成交金额与收益，不包含在 `fees`，不能再扣一次。
 
+{download}`slippage.py <../examples/slippage.py>` 中的 `summarize(result, data)` 同时列出模型、参数、边界策略、每档成交笔数和结算价超出对应 K 线高低范围的笔数。金额加权滑点为全部已成交滑点成本之和，除以按原始开盘价算出的双向参考成交额，再乘一万得到 bp。未成交时此值为空。
+
+例如人工 ETF 参考价为 0.800 元，最小价位为 0.001 元。设 5 bp、`cost` 策略，单边价差 0.0004 元向不利方向取整到一档，实际为 12.5 bp。往返各 100 份，参考成交额共 160 元，滑点成本合计 0.20 元。示例核对了现金余额，无需再次扣费。
+
 `fills.csv` 和 `ledger.json` 导出参考价整数字段；派生滑点成本可由上述公式重建。旧日线执行路径的参考价和滑点成本属性为 `None`，CSV 为空、JSON 为 `null`，不能解释成零成本。`run.json` 的 execution 保留 `slippage_policy` 和 `reference_price="bar_open"`；通过 RunConfig 运行时 config 中也保存策略。`cost` 模式下的 `price` 可能越过行情范围，表示研究结算假设；持仓仍按原始收盘价估值。
 
 ## 指标口径
@@ -123,7 +127,9 @@ CSV 为 UTF-8，日期为 ISO 8601，嵌套字段为 JSON 字符串，空表保�
 - 数据完整指纹、来源、证券顺序、日历、带有效期的规则、公司行动及带可知日期的研究复权因子；规则／行动另有 SHA-256。
 - 初始资金及实际编译使用的佣金 ppm、最低佣金记账单位、滑点 ticks、税务政策版本。
 - 收盘决策／下一输入开盘执行、意图定量模式、资金预留及明确支出上限、成交排序、原始价、不强制清仓等假设。
-- 回调模块／名称与可读取时的源代码哈希；预计算权重则保留完整日期和数值及哈希；显式参数的初始快照。
+- 回调模块、名称、可读取的源码摘要和显式参数的初始快照。指定了决策时点时，`decision_on` 保留这些时点。
+- 内置目标的 `strategy.inputs` 保存完整时间轴与数值，`input_sha256` 为这些输入的摘要。1.0.0 起，股数目标增加 `symbol_order` 记录提交次序，跨版本比较时旧摘要会不同。指定额外再平衡日的权重目标还会保存 `rebalance_on`。
+- 使用[部件](guide/components.md)时，`strategy.composition` 记录行情指纹和每一步的参数与输出摘要。同一批次的 `batch` 记录该账户名称、批次账户总数和请求的工作线程数。
 - Python、操作系统、DoriBT、NumPy，使用 Numba 时另记 Numba／llvmlite 版本；安装包内 Python 引擎文件的整体内容指纹。
 - `execution_plan` 记录请求与实际后端、JIT 状态、完整编译／分段／回调计划及回退原因，详见[实际执行计划](scheduled-execution.md#执行计划与缓存)。
 
