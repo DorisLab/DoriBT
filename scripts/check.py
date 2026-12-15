@@ -49,6 +49,7 @@ def main() -> None:
     run(sys.executable, "examples/market_data.py")
     run(sys.executable, "examples/strategies.py", "--backend", args.backend)
     run(sys.executable, "examples/target_batch.py", "--backend", args.backend)
+    run(sys.executable, "examples/components.py", "--backend", args.backend)
     run(sys.executable, "examples/dividends.py", "--backend", args.backend)
     run(sys.executable, "examples/historical_rules.py", "--backend", args.backend)
     run(sys.executable, "examples/research.py", "--backend", args.backend, "--plot")

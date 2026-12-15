@@ -61,20 +61,22 @@ def target_json(strategy: PositionTargets | WeightTargets) -> str:
         if strategy.rebalance_on:
             inputs["rebalance_on"] = strategy.rebalance_on
     encoded = encode(inputs)
+    fragments = {"inputs": encoded}
+    if strategy._composition is not None:
+        fragments["composition"] = strategy._composition
     return encode_run(
         {"kind": kind, "input_sha256": hashlib.sha256(encoded.encode()).hexdigest()},
-        {"inputs": encoded},
+        fragments,
     )
 
 
-def _strategy_info(strategy: Callable[..., None]) -> dict[str, object]:
+def callable_info(strategy: Callable[..., object]) -> dict[str, object]:
     identity = strategy if inspect.isfunction(strategy) else type(strategy)
     try:
         source_hash = hashlib.sha256(inspect.getsource(identity).encode()).hexdigest()
     except (OSError, TypeError):
         source_hash = None
     return {
-        "kind": "callback",
         "module": identity.__module__,
         "name": identity.__qualname__,
         "source_sha256": source_hash,
@@ -185,7 +187,7 @@ def run_info(
     strategy_json = (
         cast(PositionTargets | WeightTargets, strategy)._provenance_json
         if type(strategy) in (PositionTargets, WeightTargets)
-        else encode(_strategy_info(strategy))
+        else encode({"kind": "callback", **callable_info(strategy)})
     )
     payload: dict[str, object] = {
         "schema": "doribt.run/1",

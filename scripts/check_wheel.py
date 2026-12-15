@@ -103,6 +103,12 @@ mix = batch.run_many({
 assert list(mix) == ['shares', 'monthly']
 assert len(mix['monthly'].intents) == 2
 assert mix['shares'].fills == batch.run(minute_targets).fills
+inputs = doribt.StrategyInputs(batch)
+active = inputs.select(lambda x: x.volume > 0)
+weighted = active.allocate(lambda mask: mask * .1).weights()
+info = batch.run(weighted).run_info.to_dict()['strategy']
+assert info['composition']['market_sha256'] == minutes.fingerprint
+assert info['composition']['steps'][-1]['stage'] == 'allocate'
 for policy, expected in [('strict', []), ('cap', [10]), ('cost', [10.02])]:
     boundary_config = doribt.RunConfig.from_dict({
         'slippage_value': 2, 'slippage_policy': policy, 'participation': .1, 'backend': backend})

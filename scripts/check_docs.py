@@ -113,6 +113,7 @@ def run_examples(python: str, backend: str) -> None:
                     "sma",
                     "strategies",
                     "target_batch",
+                    "components",
                     "dividends",
                     "historical_rules",
                     "minute",
@@ -142,7 +143,7 @@ def check_snippets(python: str, work: Path, env: dict[str, str]) -> None:
     )
     sources = [
         (ROOT / f"docs/guide/{name}.md", preamble)
-        for name in ("minutes", "parameters", "reports", "extensions")
+        for name in ("minutes", "parameters", "reports", "extensions", "components")
     ]
     sources += [(path, "") for path in sorted((ROOT / "docs/tutorials").glob("*.md"))]
     for path, setup in sources:

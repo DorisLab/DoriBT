@@ -1,5 +1,6 @@
 """带精确时间轴的目标。公开快照与编译矩阵来自同一份校验结果。"""
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -56,6 +57,11 @@ def _matrix(series: Mapping[str, ArrayLike], length: int, *, weight: bool) -> In
 
 class _Matrix:
     _values: IntArray
+    _composition: str | None = None
+
+    def _check_source(self, data: MarketData) -> None:
+        if self._composition and json.loads(self._composition)["market_sha256"] != data.fingerprint:
+            raise ValueError("strategy components were prepared for different market data")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -83,6 +89,7 @@ class PositionTargets(_Matrix):
             raise ValueError("target sessions must exactly match market sessions")
         if set(self.quantities) - set(data.symbols):
             raise ValueError("targets contain unknown securities")
+        self._check_source(data)
 
     @cached_property
     def _provenance_json(self) -> str:
@@ -132,6 +139,7 @@ class WeightTargets(_Matrix):
             raise ValueError("target sessions must exactly match market sessions")
         if set(self.weights) - set(data.symbols):
             raise ValueError("targets contain unknown securities")
+        self._check_source(data)
 
     @cached_property
     def _provenance_json(self) -> str:

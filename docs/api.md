@@ -25,6 +25,29 @@
 
 每个批次账户接受一个内置 `PositionTargets` 或 `WeightTargets`。参见{ref}`批量回测 <batch>`。
 
+### 策略部件
+
+[组合策略部件](guide/components.md)使用同一时间轴，矩阵行是时间，列是证券。
+`Selection` 与 `Allocation` 由下列方法返回，使用 `values` 查看输出，`steps` 查看来源。
+
+```{eval-rst}
+.. autoclass:: doribt.StrategyInputs
+.. automethod:: doribt.StrategyInputs.prices
+.. automethod:: doribt.StrategyInputs.select
+.. automethod:: doribt.StrategyInputs.signal
+.. automethod:: doribt.Selection.allocate
+.. automethod:: doribt.Selection.positions
+.. automethod:: doribt.Allocation.risk
+.. automethod:: doribt.Allocation.weights
+.. automethod:: doribt.Allocation.positions
+.. autofunction:: doribt.weight_quantity
+```
+
+`weight_quantity` 返回绝对目标股数。金额和价格单位为万分之一元，权重单位为百万分之一。
+计算使用当日规则与现有持仓，实际委托数量、费用和成交仍以回测账本为准。
+
+### 运行配置
+
 ```{eval-rst}
 .. autoclass:: doribt.RunConfig
 ```

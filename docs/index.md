@@ -19,7 +19,7 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 | 研究任务 | 阅读入口 |
 | --- | --- |
 | 判断证券适用的交易规则 | [沪深市场规则与覆盖区间](china-market.md)、[分红送转与税务](corporate-actions.md) |
-| 写多标的策略或复用已有信号 | [策略函数](guide/strategies.md)、[预计算目标股数与权重](scheduled-execution.md) |
+| 写多标的策略或复用已有信号 | [策略函数](guide/strategies.md)、[组合策略部件](guide/components.md)、[预计算目标股数与权重](scheduled-execution.md) |
 | 研究 ETF 轮动或分钟做 T | [ETF 轮动与共享现金](tutorials/etf-rotation.md)、[分钟做 T 与可卖数量](tutorials/intraday-t.md) |
 | 解释成交与收益 | [交易账本](results.md)、[从行情到研究报告](tutorials/data-to-report.md) |
 | 估计反复试参的时间 | [单组回测、20 组参数搜索与长历史回放](performance.md) |
@@ -32,6 +32,7 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 获取数据 <guide/data>
 快速回测示例 <guide/quickstart>
 编写策略 <guide/strategies>
+组合策略部件 <guide/components>
 分钟回测 <guide/minutes>
 运行配置与参数 <guide/parameters>
 分析与导出报告 <guide/reports>
