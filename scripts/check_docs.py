@@ -114,6 +114,7 @@ def run_examples(python: str, backend: str) -> None:
                     "strategies",
                     "target_batch",
                     "components",
+                    "decision_schedule",
                     "dividends",
                     "historical_rules",
                     "minute",

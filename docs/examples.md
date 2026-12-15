@@ -11,6 +11,7 @@
 | CSV 行情 | `python examples/csv_backtest.py` | 先按[数据教程](guide/data.md)准备工作目录的 bars.csv |
 | 预计算均线 | `python examples/sma.py` | 不含未来信息的窗口、WeightTargets |
 | [组合策略部件](guide/components.md) | `python examples/components.py` | 复用选股与择时，对照固定份额与风险上限，依赖同目录 strategies.py |
+| [定期决策](guide/strategies.md) | `python examples/decision_schedule.py` | 每五个交易日读取全市场窗口，使用实际持仓，依赖同目录 strategies.py |
 | {ref}`独立账户 <batch>` | `python examples/target_batch.py` | 指定再平衡日，换资金复用行情，依赖同目录 strategies.py |
 | 非活动证券 | `python examples/inactive_weights.py --backend numba` | 上市前零目标、两种规则覆盖和实际编译计划 |
 | 买入持有／均线／轮动 | `python examples/strategies.py` | 同一数据的函数策略与共享资金 |

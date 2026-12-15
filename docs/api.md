@@ -16,6 +16,7 @@
 
 `strategy` 是普通函数或预计算目标；参数以关键字传给策略。`backend` 可覆盖配置中的后端请求，
 实际执行计划与 JIT 状态记录在 `run_info.to_dict()["execution_plan"]`，见[路径说明](scheduled-execution.md)。
+回调可用 `decision_on` 明确指定按时间递增的收盘决策时点，详见[策略函数](guide/strategies.md)。
 
 ```{eval-rst}
 .. automethod:: doribt.Backtest.with_config
@@ -179,7 +180,11 @@ Context 由引擎传入，不由策略自行构造。`ctx.account`、`orders`、
 
 ```{eval-rst}
 .. automethod:: doribt.Context.history
+.. automethod:: doribt.Context.history_matrix
 ```
+
+`history_matrix` 的列顺序与 `ctx.symbols` 一致，包含截至当前收盘的全部证券历史窗口。
+与单只证券的 `history` 使用相同的复权时点和精度。
 
 ```{eval-rst}
 .. automethod:: doribt.Context.order

@@ -1,12 +1,13 @@
 """运行入口。只复用只读输入，逐个账户构造交易和研究状态。"""
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from copy import copy
 from dataclasses import replace
 from typing import cast
 
 from doribt.accounting.costs import Costs
 from doribt.kernels.compiled import PreparedData, prepare
+from doribt.market.clock import time_points
 from doribt.market.data import MarketData
 from doribt.provenance import bind_strategy, parameters_copy, run_info
 from doribt.reporting.result import BacktestResult
@@ -20,7 +21,21 @@ from doribt.runtime.execution_audit import execution_audit
 from doribt.runtime.execution_plan import RunDriver, target_run
 from doribt.runtime.slippage import BarExecution
 from doribt.runtime.targets import PositionTargets, WeightTargets
-from doribt.validation import Number, amount
+from doribt.validation import DateLike, Number, amount
+
+
+def _schedule(
+    driver: RunDriver, strategy: Callable[..., None], dates: Sequence[DateLike]
+) -> dict[str, object]:
+    if isinstance(strategy, (PositionTargets, WeightTargets)) or not isinstance(driver, _Run):
+        raise ValueError("decision_on is for strategy callbacks only")
+    points = time_points(dates)
+    requested = frozenset(points)
+    indices = frozenset(i for i, point in enumerate(driver.data.timeline) if point in requested)
+    if len(indices) != len(requested):
+        raise ValueError("decision_on must use timestamps from the market timeline")
+    driver.callback_indices = indices
+    return {"decision_on": points}
 
 
 class Backtest:
@@ -115,10 +130,14 @@ class Backtest:
         parameters: Mapping[str, object] | None = None,
         parameter_schema: ParameterSet | None = None,
         backend: str | None = None,
+        decision_on: Sequence[DateLike] | None = None,
     ) -> BacktestResult:
+        """显式指定决策时点时，仅省略其余回调。撮合、结算与估值仍逐 bar 进行。"""
         if isinstance(strategy, (PositionTargets, WeightTargets)):
             strategy.validate(self.data)
-        return self._run(strategy, parameters, parameter_schema, self._backend(backend), None)
+        return self._run(
+            strategy, parameters, parameter_schema, self._backend(backend), None, decision_on
+        )
 
     def _run(
         self,
@@ -127,6 +146,7 @@ class Backtest:
         parameter_schema: ParameterSet | None,
         backend: str,
         batch: Batch | None,
+        decision_on: Sequence[DateLike] | None = None,
     ) -> BacktestResult:
         values = parameters_copy(
             parameter_schema.resolve(parameters) if parameter_schema is not None else parameters
@@ -166,6 +186,8 @@ class Backtest:
             else:
                 run = BarRun(prepared, self._initial_cash, self.costs, backend, execution)
         metadata = self._metadata(parameter_schema, backend)
+        if decision_on is not None:
+            metadata.update(_schedule(run, strategy, decision_on))
         if batch is not None:
             metadata["batch"] = batch.describe()
         info = run_info(

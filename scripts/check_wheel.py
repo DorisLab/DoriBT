@@ -109,6 +109,10 @@ weighted = active.allocate(lambda mask: mask * .1).weights()
 info = batch.run(weighted).run_info.to_dict()['strategy']
 assert info['composition']['market_sha256'] == minutes.fingerprint
 assert info['composition']['steps'][-1]['stage'] == 'allocate'
+seen = []
+decision = batch.run(lambda ctx: seen.append(ctx.history_matrix(bars=2).shape),
+                     decision_on=[minutes.timeline[4]])
+assert seen == [(2, 1)] and len(decision.sessions) == len(minutes.timeline)
 for policy, expected in [('strict', []), ('cap', [10]), ('cost', [10.02])]:
     boundary_config = doribt.RunConfig.from_dict({
         'slippage_value': 2, 'slippage_policy': policy, 'participation': .1, 'backend': backend})

@@ -102,8 +102,10 @@ class BarRun(_Run):
         context._order_reader = lambda: tuple(self.broker.orders)
         context._submit = self.broker.submit
         context._cancel_order = self.broker.cancel
-        context.account = replace(context.account, frozen_cash=self.broker.frozen_cash / 10_000)
         return context
+
+    def _frozen_cash(self, index: int) -> int:
+        return self.broker.frozen_cash
 
     def _frozen_positions(self, index: int) -> IntArray:
         return cast(IntArray, self.reserved_shares[index])

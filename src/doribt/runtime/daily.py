@@ -33,6 +33,7 @@ class _Run:
         self.orders: list[Order] = []
         self.history = prepared.history
         self.columns = prepared.columns
+        self.callback_indices: frozenset[int] | None = None
         days, columns = len(data.timeline), len(data.symbols)
         self.equity, self.cash = np.zeros(days, dtype=np.int64), np.zeros(days, dtype=np.int64)
         self.holdings = np.zeros((days, columns), dtype=np.int64)
@@ -44,10 +45,12 @@ class _Run:
         )
 
     def _drive(self, strategy: Callable[[Context], None]) -> None:
+        decisions = self.callback_indices
         for index in range(len(self.data.timeline)):
             self._open(index)
             self._close(index)
-            self._invoke(strategy, index)
+            if decisions is None or index in decisions:
+                self._invoke(strategy, index)
 
     def _invoke(self, strategy: Callable[[Context], None], index: int) -> None:
         context = self._context(index)
@@ -109,6 +112,7 @@ class _Run:
                 self.compiled.closes[index],
                 self._frozen_positions(index),
             ),
+            frozen_cash=self._frozen_cash(index) / 10_000,
             dividend_receivable=int(self.receivable[index]) / 10_000,
             tax_payable=int(self.tax_payable[index]) / 10_000,
         )
@@ -125,6 +129,9 @@ class _Run:
 
     def _frozen_positions(self, index: int) -> IntArray | None:
         return None
+
+    def _frozen_cash(self, index: int) -> int:
+        return 0
 
     def _finish(self) -> None:
         self.book.finish(self.data.sessions[-1])
