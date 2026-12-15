@@ -1,6 +1,6 @@
 # 编写策略
 
-策略是接收 `Context` 的普通函数，每根 bar 完成后调用一次。通过历史窗口读取数据，通过账户快照观察持仓，通过下单方法表达意图。
+策略是接收 `Context` 的普通函数，默认每根 bar 完成后调用一次。通过历史窗口读取数据，通过账户快照观察持仓，通过下单方法表达意图。
 
 ## 均线择时
 
@@ -12,6 +12,23 @@
 历史窗口包含当前已完成 bar；样本不足时返回已有数据，所以先判断长度。目标在下一根 bar 才尝试执行，最后一根 bar 产生的信号不会在样本外成交。
 
 完整脚本和人工数据在{download}`strategies.py <../../examples/strategies.py>`。运行 `python examples/strategies.py`，依次比较买入持有、均线择时和双证券轮动。
+
+## 只在指定日期决策
+
+下面的轮动策略每五个交易日读取一次十日窗口。如果第一名已经有持仓就继续持有。
+
+```{literalinclude} ../../examples/decision_schedule.py
+:language: python
+:pyobject: rotate
+```
+
+`ctx.history_matrix(bars=10)` 在一次调用中返回全部证券的最近十根 K 线，列顺序为 `ctx.symbols`。数据仅到当前已完成的 K 线，原始价格以元计，无估值位置为 NaN。选择 `adjustment="asof"` 时按当时已知的公司行动因子复权，窗口内任一所需因子缺失都会报错。
+
+传入 `engine.run(rotate, parameters={"lookback": 10}, decision_on=data.timeline[9::5])`，可省去非决策日的回调及其账户快照。其余日期仍处理委托、到期、部分成交、分红、扣税与估值，`ctx.record` 对应位置留空。请先确认策略没有逐日更新的私有状态、止损或撤单逻辑。
+
+`decision_on` 仅供回调使用，给定时必须非空、严格递增，且每项都在 `data.timeline` 内。分钟策略指定具体的 bar 结束时间。结果的 `run_info.to_dict()["decision_on"]` 保存显式日历。使用内置权重目标时，可用 [rebalance_on](../scheduled-execution.md) 为相同权重增加定量时点。
+
+{download}`decision_schedule.py <../../examples/decision_schedule.py>` 与 `strategies.py` 放在同一目录运行。脚本会把逐日判断日期的写法与指定日期回调逐笔对照。
 
 ## 选择下单方式
 
@@ -49,7 +66,7 @@
 
 这个日线示例每五个输入交易日重新选择动量更高的证券。`rebalance=True` 按最新权益重新计算股数。订单按可卖量、资金、费用与成交量推进；通过成交记录可以观察目标仓位如何落到实际持仓。
 
-多个证券共享一个账户。先卖后买，买入顺序按 `MarketData.symbols` 的声明顺序，现金不足时排序会影响结果。多组参数应各自调用 `run`，不会共用资金。
+多个证券共享一个账户。这个策略先卖后买，按 `MarketData.symbols` 的声明顺序给出买入目标。现金不足时排序会影响结果。比较多组参数时，函数策略分别调用 `run`，内置目标可用 [run_many](../scheduled-execution.md) 建立独立账户。
 
 ## 预计算信号
 

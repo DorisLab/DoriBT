@@ -16,6 +16,38 @@
 
 `strategy` 是普通函数或预计算目标；参数以关键字传给策略。`backend` 可覆盖配置中的后端请求，
 实际执行计划与 JIT 状态记录在 `run_info.to_dict()["execution_plan"]`，见[路径说明](scheduled-execution.md)。
+回调可用 `decision_on` 明确指定按时间递增的收盘决策时点，详见[策略函数](guide/strategies.md)。
+
+```{eval-rst}
+.. automethod:: doribt.Backtest.with_config
+.. automethod:: doribt.Backtest.run_many
+.. automethod:: doribt.Backtest.iter_many
+```
+
+每个批次账户接受一个内置 `PositionTargets` 或 `WeightTargets`。参见{ref}`批量回测 <batch>`。
+
+### 策略部件
+
+[组合策略部件](guide/components.md)使用同一时间轴，矩阵行是时间，列是证券。
+`Selection` 与 `Allocation` 由下列方法返回，使用 `values` 查看输出，`steps` 查看来源。
+
+```{eval-rst}
+.. autoclass:: doribt.StrategyInputs
+.. automethod:: doribt.StrategyInputs.prices
+.. automethod:: doribt.StrategyInputs.select
+.. automethod:: doribt.StrategyInputs.signal
+.. automethod:: doribt.Selection.allocate
+.. automethod:: doribt.Selection.positions
+.. automethod:: doribt.Allocation.risk
+.. automethod:: doribt.Allocation.weights
+.. automethod:: doribt.Allocation.positions
+.. autofunction:: doribt.weight_quantity
+```
+
+`weight_quantity` 返回绝对目标股数。金额和价格单位为万分之一元，权重单位为百万分之一。
+计算使用当日规则与现有持仓，实际委托数量、费用和成交仍以回测账本为准。
+
+### 运行配置
 
 ```{eval-rst}
 .. autoclass:: doribt.RunConfig
@@ -148,7 +180,11 @@ Context 由引擎传入，不由策略自行构造。`ctx.account`、`orders`、
 
 ```{eval-rst}
 .. automethod:: doribt.Context.history
+.. automethod:: doribt.Context.history_matrix
 ```
+
+`history_matrix` 的列顺序与 `ctx.symbols` 一致，包含截至当前收盘的全部证券历史窗口。
+与单只证券的 `history` 使用相同的复权时点和精度。
 
 ```{eval-rst}
 .. automethod:: doribt.Context.order

@@ -14,7 +14,7 @@ from doribt.kernels.scheduled_loop import compiled_schedule
 from doribt.provenance import RunInfo
 from doribt.reporting.result import BacktestResult
 from doribt.runtime import native_records
-from doribt.runtime.record_materialization import materialize_fills
+from doribt.runtime.record_materialization import materialize_fills, record_rows
 from doribt.runtime.targets import PositionTargets, WeightTargets
 
 intent_record: Callable[[tuple[object, ...]], IntentRecord] = record_factory(IntentRecord)
@@ -66,7 +66,7 @@ def materialize_intents(rows: IntArray, run: "CompiledRun") -> tuple[IntentRecor
             weight,
             mode,
             sized,
-        ) in enumerate(rows.tolist())
+        ) in enumerate(record_rows(rows))
     )
 
 
@@ -161,23 +161,19 @@ def target_arrays(run: "CompiledRun") -> tuple[IntArray, IntArray, IntArray]:
     target = run.precomputed_targets
     if type(target) is PositionTargets:
         columns = np.array([run.columns[symbol] for symbol in target.quantities], dtype=np.int64)
-        values = (
-            np.array(tuple(target.quantities.values()), dtype=np.int64)
-            .reshape(len(columns), len(run.data.timeline))
-            .T.copy()
-        )
-        return values, columns, np.array([0, 0], dtype=np.int64)
+        return target._values, columns, np.array([0], dtype=np.int64)
     weights = cast(WeightTargets, target)
     columns = np.arange(len(run.data.symbols), dtype=np.int64)
-    values = np.zeros((len(run.data.timeline), len(columns)), dtype=np.int64)
-    for column, symbol in enumerate(run.data.symbols):
-        if symbol in weights.weights:
-            values[:, column] = np.rint(np.asarray(weights.weights[symbol]) * 1_000_000).astype(
-                np.int64
-            )
-    options = np.array(
-        [1 if weights.sizing == "close" else 2, int(weights.rebalance)], dtype=np.int64
-    )
+    values = weights._values
+    if tuple(weights.weights) != run.data.symbols:
+        aligned = np.zeros((len(run.data.timeline), len(columns)), dtype=np.int64)
+        for column, symbol in enumerate(weights.weights):
+            aligned[:, run.columns[symbol]] = values[:, column]
+        aligned.setflags(write=False)
+        values = aligned
+    options = np.empty(len(run.data.timeline) + 1, dtype=np.int64)
+    options[0] = 1 if weights.sizing == "close" else 2
+    options[1:] = weights._forced
     return values, columns, options
 
 

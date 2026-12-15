@@ -67,6 +67,10 @@ def check_search(site: Path) -> None:
             "非活动",
             "完整编译",
             "执行计划",
+            "选股",
+            "部件",
+            "批量",
+            "StrategyInputs",
             "RunConfig",
             "RuleOverride",
         )
@@ -79,6 +83,16 @@ def check_search(site: Path) -> None:
         not {
             "doribt.MarketData.from_doridata",
             "doribt.Backtest.run",
+            "doribt.Backtest.run_many",
+            "doribt.Backtest.iter_many",
+            "doribt.Backtest.with_config",
+            "doribt.StrategyInputs.select",
+            "doribt.StrategyInputs.signal",
+            "doribt.Selection.allocate",
+            "doribt.Allocation.risk",
+            "doribt.Allocation.positions",
+            "doribt.weight_quantity",
+            "doribt.Context.history_matrix",
             "doribt.RunConfig",
             "doribt.Context.order",
             "doribt.RuleOverride",
@@ -112,6 +126,9 @@ def run_examples(python: str, backend: str) -> None:
                 for name in (
                     "sma",
                     "strategies",
+                    "target_batch",
+                    "components",
+                    "decision_schedule",
                     "dividends",
                     "historical_rules",
                     "minute",
@@ -141,7 +158,7 @@ def check_snippets(python: str, work: Path, env: dict[str, str]) -> None:
     )
     sources = [
         (ROOT / f"docs/guide/{name}.md", preamble)
-        for name in ("minutes", "parameters", "reports", "extensions")
+        for name in ("minutes", "parameters", "reports", "extensions", "components")
     ]
     sources += [(path, "") for path in sorted((ROOT / "docs/tutorials").glob("*.md"))]
     for path, setup in sources:

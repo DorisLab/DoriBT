@@ -95,6 +95,25 @@ class Context:
         self, symbol: str, *, bars: int | None = None, field: str = "close", adjustment: str = "raw"
     ) -> NDArray[np.float64]:
         column = self._column(symbol)
+        start, end = self._window(bars, field, adjustment)
+        values = self._history[field][start:end, column].copy()
+        if adjustment == "asof":
+            adjust(self._data, values.reshape(-1, 1), start=start, end=end, symbols=(symbol,))
+        values.setflags(write=False)
+        return values
+
+    def history_matrix(
+        self, *, bars: int | None = None, field: str = "close", adjustment: str = "raw"
+    ) -> NDArray[np.float64]:
+        """截至当前收盘的窗口，列顺序为 symbols。一次取出全部证券，隔离未来行。"""
+        start, end = self._window(bars, field, adjustment)
+        values = self._history[field][start:end].copy()
+        if adjustment == "asof":
+            adjust(self._data, values, start=start, end=end, symbols=self.symbols)
+        values.setflags(write=False)
+        return values
+
+    def _window(self, bars: int | None, field: str, adjustment: str) -> tuple[int, int]:
         if field not in self._history:
             raise ValueError("history field must be open, high, low or close")
         if adjustment not in {"raw", "asof"}:
@@ -103,11 +122,7 @@ class Context:
             bars = integer(bars, 1, "bars", 1, 1_000_000_000)
         end = self._index + 1
         start = max(0, end - bars) if bars is not None else 0
-        values = self._history[field][start:end, column].copy()
-        if adjustment == "asof":
-            adjust(self._data, values.reshape(-1, 1), start=start, end=end, symbols=(symbol,))
-        values.setflags(write=False)
-        return values
+        return start, end
 
     def order(
         self,
@@ -136,12 +151,12 @@ class Context:
 
     def target_positions(self, quantities: Mapping[str, int]) -> tuple[int, ...]:
         """Persistent target shares for the supplied securities; omitted ones are unchanged."""
+        normalized = []
         for symbol, value in quantities.items():
             self._ready(symbol)
-            integer(value, 1, "target quantity", 0, 1_000_000_000)
+            normalized.append((symbol, integer(value, 1, "target quantity", 0, 1_000_000_000)))
         return tuple(
-            self._book.place(self.session, symbol, "target", int(value))
-            for symbol, value in quantities.items()
+            self._book.place(self.session, symbol, "target", value) for symbol, value in normalized
         )
 
     def target_weights(
@@ -157,9 +172,12 @@ class Context:
         validate_sizing(sizing)
         if sizing == "execution" and self._submit is None:
             raise ValueError("execution sizing requires BarExecution")
-        for symbol in self.symbols + tuple(weights):
-            self._ready(symbol)
-        values = tuple(ratio(weights.get(symbol, 0), "weight") for symbol in self.symbols)
+        if not self._active:
+            raise RuntimeError("orders can only be changed during their close callback")
+        ordered = [0] * len(self.symbols)
+        for symbol, value in weights.items():
+            ordered[self._column(symbol)] = ratio(value, "weight")
+        values = tuple(ordered)
         if sum(values) > 1_000_000:
             raise ValueError("long-only target weights must sum to at most one")
         if not rebalance and (sizing, values) == self._book.last_weights:
@@ -188,10 +206,10 @@ class Context:
         self._book.cancel(self.session, intent_id)
 
     def _weight_quantity(self, symbol: str, weight: int) -> int:
-        column = self._column(symbol)
-        bar = self._data.bars[self._index * len(self.symbols) + column]
         if not weight:
             return 0
+        column = self._column(symbol)
+        bar = self._data.bars[self._index * len(self.symbols) + column]
         rule = self._data.rules.at(symbol, self.session).rule
         position = self.account.positions[symbol]
         current = position.quantity + position.pending_quantity

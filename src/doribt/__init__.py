@@ -17,15 +17,21 @@ from doribt.provenance import RunInfo
 from doribt.reporting.benchmark import Benchmark
 from doribt.reporting.report import ResearchReport
 from doribt.reporting.result import BacktestResult
+from doribt.research.components import Allocation, Selection, StrategyInputs
 from doribt.research.config import RunConfig
 from doribt.research.outputs import Metric, ResearchOutput, Series, Table
 from doribt.research.parameters import Parameter, ParameterSet
+from doribt.research.sizing import weight_quantity
 from doribt.runtime.context import Context
 from doribt.runtime.engine import Backtest
 from doribt.runtime.slippage import BarExecution, FixedBps, FixedTicks, VolumeImpact
 from doribt.runtime.targets import PositionTargets, WeightTargets
 
 __all__ = [
+    "StrategyInputs",
+    "Selection",
+    "Allocation",
+    "weight_quantity",
     "MinuteClock",
     "RunConfig",
     "Parameter",
@@ -72,4 +78,4 @@ __all__ = [
     "Reason",
 ]
 
-__version__ = "0.8.0"
+__version__ = "1.0.0"

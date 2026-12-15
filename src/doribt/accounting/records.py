@@ -38,9 +38,27 @@ def record_factory[T](kind: type[T]) -> Callable[[tuple[object, ...]], T]:
     def create(values: tuple[object, ...]) -> T:
         if len(values) != size or kind.__init__ is not initializer or kind.__new__ is not allocator:
             return constructor(*values)
-        # 更新独立实例字典以保留共享键布局；不延迟或省略公开记录。
+        # 成交与意图各有 12 个字段。按构造器顺序直接写入共享键字典，
+        # 大批量记录不再为每个字段创建键值对。其他布局走通用分支。
         result = object.__new__(kind)
-        result.__dict__.update(zip(names, values, strict=True))
+        row = result.__dict__
+        if size == 12:
+            (
+                row[names[0]],
+                row[names[1]],
+                row[names[2]],
+                row[names[3]],
+                row[names[4]],
+                row[names[5]],
+                row[names[6]],
+                row[names[7]],
+                row[names[8]],
+                row[names[9]],
+                row[names[10]],
+                row[names[11]],
+            ) = values
+        else:
+            row.update(zip(names, values, strict=True))
         return result
 
     return create

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BINARY_SUFFIXES = (".so", ".pyd", ".dll", ".dylib", ".o", ".a")
 NATIVE_NAME = "doribt/_native_records.abi3.so"
 ENGINEERING_SENTINEL = "engineering/history/package-exclusion-sentinel.json"
+LOCAL_DIRECTORIES = (".idea", ".vscode", ".quality")
 
 SMOKE = """
 import importlib.util, json, os, sys
@@ -132,6 +133,10 @@ def _copy_source(destination: Path) -> None:
     sentinel = destination / ENGINEERING_SENTINEL
     sentinel.parent.mkdir(parents=True)
     sentinel.write_text('{"engineering_only": true}\n', encoding="utf-8")
+    for folder in LOCAL_DIRECTORIES:
+        local = destination / folder
+        local.mkdir()
+        (local / "workspace.xml").write_text("<local/>", encoding="utf-8")
     _plant_stale_artifacts(destination)
 
 
@@ -158,6 +163,7 @@ def _sdist(temporary: Path, uv: list[str], env: dict[str, str]) -> Path:
         names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
         assert not any(name.endswith(BINARY_SUFFIXES) for name in names)
         assert not any("engineering" in Path(name).parts for name in names)
+        assert not any(name.split("/", 1)[0] in LOCAL_DIRECTORIES for name in names)
         for required in (
             "hatch_build.py",
             "src/doribt/_native_build.py",

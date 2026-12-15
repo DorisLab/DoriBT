@@ -194,4 +194,4 @@ def compiled_targets() -> TargetKernel:
         account_value,
     ):
         register_jitable(function)
-    return cast(TargetKernel, njit(cache=True)(simulate_targets))
+    return cast(TargetKernel, njit(cache=True, nogil=True)(simulate_targets))

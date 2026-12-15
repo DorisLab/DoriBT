@@ -53,4 +53,9 @@ def amount(value: Number, label: str = "amount") -> int:
 
 
 def ratio(value: Number, label: str = "rate") -> int:
+    # 普通浮点比例只有在反算完全相同时走快路径，其余类型与边界沿用精确解析。
+    if type(value) is float and 0 <= value <= 1:
+        ppm = round(value * 1_000_000)
+        if ppm / 1_000_000 == value:
+            return ppm
     return integer(value, 1_000_000, label, 0, 1_000_000)

@@ -1,0 +1,154 @@
+[
+  {
+    "python": "3.13.16",
+    "doribt": "1.0.0",
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "workers": 1,
+    "prepare_s": 6.48623509996105,
+    "first_s": {
+      "signal": 0.176808699965477,
+      "targets": 0.5834235000074841,
+      "run_and_extract": 3.519339899998158,
+      "total": 4.279572099971119
+    },
+    "rounds_s": [
+      {
+        "signal": 0.050373599980957806,
+        "targets": 0.11061030003475025,
+        "run_and_extract": 0.5185549999587238,
+        "total": 0.6795388999744318
+      },
+      {
+        "signal": 0.05023930000606924,
+        "targets": 0.10241500003030524,
+        "run_and_extract": 0.5534780999878421,
+        "total": 0.7061324000242166
+      },
+      {
+        "signal": 0.04898969997884706,
+        "targets": 0.10250530001940206,
+        "run_and_extract": 0.6030557000194676,
+        "total": 0.7545507000177167
+      },
+      {
+        "signal": 0.05193620000500232,
+        "targets": 0.1038465999881737,
+        "run_and_extract": 0.4866600999957882,
+        "total": 0.6424428999889642
+      },
+      {
+        "signal": 0.04995370004326105,
+        "targets": 0.10449910000897944,
+        "run_and_extract": 0.5380641999654472,
+        "total": 0.6925170000176877
+      },
+      {
+        "signal": 0.04914020001888275,
+        "targets": 0.10556980001274496,
+        "run_and_extract": 0.5665311999619007,
+        "total": 0.7212411999935284
+      }
+    ],
+    "median_s": 0.6993247000209522,
+    "checked_per_round": 20,
+    "hashes": [
+      "04517271116c155d456ea9242d93905883ed625a08030008333bdf652197b4ae",
+      "1779093a3dc808c4176868fecd638516d33ffe39595bb5c0349b777358f57c88",
+      "95804a51ce7826107b4a5abcf3b50e5ba2362a5f663a494f50e034fb305bf14e",
+      "3d86eb78282d48b69f2001001ced8bf0796dfaa07e67cf9bc7bffc89dace8b5b",
+      "d7bf14d53f387c52264b01ecd76ba2d0367ffe78f880f4fd3a5c7ee531dd5835",
+      "2eeadff2220951e5a85c32828e659c46e16c7dc71bdd6892be2013b2c2c030dd",
+      "ebd18ac9655be169fc3b71222c019bca25a1ded338a7dc755d998864816e2ad0",
+      "4ae2b6352c432b14f2e407f293caaddc7c3aa9020b2ed1996ab208886c9f63b2",
+      "d15d694ccd381719757da359b5ff9f8d3a4ad10d6de07e2e0cf13ffc1424226a",
+      "e288c67de7623fc4b065cc6289675beb53a24745bf4af6d903b07d9f5a917e8c",
+      "b326e8c966e9adcd2176f513b18e5f5ad5f335f02e2b27903ac517b0d6ebb448",
+      "ac30244454dbf265327cc416cfd7db4bd7630d742fb42470d29b073ab15c0515",
+      "62fa95ff963f240831a1339f44b853d7edb081b558e8cb40383373923fc05e7f",
+      "3f6e0378f48c07e56fb8123181005f26c567f848065d79829ccfdcdf0ac37336",
+      "9aceed47738c2838e815fbb28135ef44afb546b6318c4fdf34b0824ebb7c51dc",
+      "a209fdfc270adec6ad9a44fc6479c8ab07874599da5d62ac948964bfb513d8aa",
+      "605b66e546f45d79f8c5e902dd70e385baf989a9e61f0387861665b776c968a9",
+      "74ea006571e5f6941880067228328f012cc70b25549f71d6be82d66fb5c1c812",
+      "2e45ae0034a01791995969d3cb7798a5da37bfb6bd16acc4d71c8cf4ad43f6c7",
+      "c829e1b4a647dce2c78d2bdb62b00b231c36e001c8154938958f00bc30f922ac"
+    ]
+  },
+  {
+    "python": "3.13.16",
+    "doribt": "1.0.0",
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "workers": 4,
+    "prepare_s": 6.690196499985177,
+    "first_s": {
+      "signal": 0.1889583999873139,
+      "targets": 0.6219045000034384,
+      "run_and_extract": 1.5726875999826007,
+      "total": 2.383550499973353
+    },
+    "rounds_s": [
+      {
+        "signal": 0.05327540001599118,
+        "targets": 0.10753999999724329,
+        "run_and_extract": 0.4198144999681972,
+        "total": 0.5806298999814317
+      },
+      {
+        "signal": 0.05365030001848936,
+        "targets": 0.10625749995233491,
+        "run_and_extract": 0.458761100017,
+        "total": 0.6186688999878243
+      },
+      {
+        "signal": 0.055394899973180145,
+        "targets": 0.11139660002663732,
+        "run_and_extract": 0.40098589996341616,
+        "total": 0.5677773999632336
+      },
+      {
+        "signal": 0.05298400000901893,
+        "targets": 0.10852579999482259,
+        "run_and_extract": 0.47899979999056086,
+        "total": 0.6405095999944024
+      },
+      {
+        "signal": 0.05695989995729178,
+        "targets": 0.11219990003155544,
+        "run_and_extract": 0.47248799999943003,
+        "total": 0.6416477999882773
+      },
+      {
+        "signal": 0.05268429999705404,
+        "targets": 0.10940040001878515,
+        "run_and_extract": 0.38143219996709377,
+        "total": 0.543516899982933
+      }
+    ],
+    "median_s": 0.599649399984628,
+    "checked_per_round": 20,
+    "hashes": [
+      "04517271116c155d456ea9242d93905883ed625a08030008333bdf652197b4ae",
+      "1779093a3dc808c4176868fecd638516d33ffe39595bb5c0349b777358f57c88",
+      "95804a51ce7826107b4a5abcf3b50e5ba2362a5f663a494f50e034fb305bf14e",
+      "3d86eb78282d48b69f2001001ced8bf0796dfaa07e67cf9bc7bffc89dace8b5b",
+      "d7bf14d53f387c52264b01ecd76ba2d0367ffe78f880f4fd3a5c7ee531dd5835",
+      "2eeadff2220951e5a85c32828e659c46e16c7dc71bdd6892be2013b2c2c030dd",
+      "ebd18ac9655be169fc3b71222c019bca25a1ded338a7dc755d998864816e2ad0",
+      "4ae2b6352c432b14f2e407f293caaddc7c3aa9020b2ed1996ab208886c9f63b2",
+      "d15d694ccd381719757da359b5ff9f8d3a4ad10d6de07e2e0cf13ffc1424226a",
+      "e288c67de7623fc4b065cc6289675beb53a24745bf4af6d903b07d9f5a917e8c",
+      "b326e8c966e9adcd2176f513b18e5f5ad5f335f02e2b27903ac517b0d6ebb448",
+      "ac30244454dbf265327cc416cfd7db4bd7630d742fb42470d29b073ab15c0515",
+      "62fa95ff963f240831a1339f44b853d7edb081b558e8cb40383373923fc05e7f",
+      "3f6e0378f48c07e56fb8123181005f26c567f848065d79829ccfdcdf0ac37336",
+      "9aceed47738c2838e815fbb28135ef44afb546b6318c4fdf34b0824ebb7c51dc",
+      "a209fdfc270adec6ad9a44fc6479c8ab07874599da5d62ac948964bfb513d8aa",
+      "605b66e546f45d79f8c5e902dd70e385baf989a9e61f0387861665b776c968a9",
+      "74ea006571e5f6941880067228328f012cc70b25549f71d6be82d66fb5c1c812",
+      "2e45ae0034a01791995969d3cb7798a5da37bfb6bd16acc4d71c8cf4ad43f6c7",
+      "c829e1b4a647dce2c78d2bdb62b00b231c36e001c8154938958f00bc30f922ac"
+    ]
+  }
+]

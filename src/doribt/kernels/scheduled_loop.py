@@ -238,7 +238,7 @@ def place_decisions(
         index,
         targets,
         int(options[0]),
-        bool(options[1]),
+        bool(options[index + 1]),
         equity,
         closes,
         sizing_rules,
@@ -285,4 +285,4 @@ def compiled_schedule() -> ScheduledKernel:
         account_value,
     ):
         register_jitable(function)
-    return cast(ScheduledKernel, njit(cache=True)(simulate_schedule))
+    return cast(ScheduledKernel, njit(cache=True, nogil=True)(simulate_schedule))

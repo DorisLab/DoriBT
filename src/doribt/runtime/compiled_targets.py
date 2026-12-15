@@ -1,19 +1,25 @@
 """严格限定的日线目标编译路径；完整审计记录在计时内物化。"""
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
 import numpy as np
 
 from doribt.accounting.orders import REASONS, Fill, IntentRecord, Order
+from doribt.accounting.records import record_factory
 from doribt.accounting.taxes import TaxLotRecord
 from doribt.kernels.execution import OPEN, IntArray
 from doribt.kernels.target_loop import compiled_targets
 from doribt.provenance import RunInfo
 from doribt.reporting.result import BacktestResult
+from doribt.runtime.record_materialization import fill_record, record_rows
 from doribt.runtime.targets import PositionTargets
 
 if TYPE_CHECKING:
     from doribt.runtime.execution_plan import CompiledRun, TargetCandidate
+
+_order: Callable[[tuple[object, ...]], Order] = record_factory(Order)
+_intent: Callable[[tuple[object, ...]], IntentRecord] = record_factory(IntentRecord)
 
 
 def eligible(run: "TargetCandidate") -> bool:
@@ -29,23 +35,29 @@ def materialize_orders(rows: IntArray, run: "CompiledRun") -> tuple[Order, ...]:
     sessions, symbols = run.data.sessions, run.data.symbols
     states = ("rejected", "filled", "expired")
     return tuple(
-        Order(
-            index + 1,
-            intent + 1,
-            sessions[session],
-            symbols[column],
-            quantity,
-            filled,
-            price,
-            commission,
-            stamp,
-            transfer,
-            REASONS[reason],
-            sessions[created],
-            sessions[session],
-            states[state],
-            abs(filled) * price,
-            "day",
+        _order(
+            (
+                index + 1,
+                intent + 1,
+                sessions[session],
+                symbols[column],
+                quantity,
+                filled,
+                price,
+                commission,
+                stamp,
+                transfer,
+                REASONS[reason],
+                sessions[created],
+                sessions[session],
+                states[state],
+                abs(filled) * price,
+                "day",
+                0,
+                0,
+                0,
+                None,
+            )
         )
         for index, (
             intent,
@@ -60,7 +72,7 @@ def materialize_orders(rows: IntArray, run: "CompiledRun") -> tuple[Order, ...]:
             transfer,
             reason,
             state,
-        ) in enumerate(rows.tolist())
+        ) in enumerate(record_rows(rows))
     )
 
 
@@ -68,17 +80,25 @@ def materialize_intents(rows: IntArray, run: "CompiledRun") -> tuple[IntentRecor
     statuses = ("active", "fulfilled", "cancelled", "unexecuted")
     reasons = ("", "target_below_minimum", "target_replaced", "end_of_data")
     return tuple(
-        IntentRecord(
-            index + 1,
-            run.data.sessions[created],
-            run.data.symbols[column],
-            "target",
-            quantity,
-            statuses[status],
-            run.data.sessions[closed],
-            reasons[reason],
+        _intent(
+            (
+                index + 1,
+                run.data.sessions[created],
+                run.data.symbols[column],
+                "target",
+                quantity,
+                statuses[status],
+                run.data.sessions[closed],
+                reasons[reason],
+                (),
+                None,
+                "quantity",
+                None,
+            )
         )
-        for index, (column, created, quantity, closed, status, reason) in enumerate(rows.tolist())
+        for index, (column, created, quantity, closed, status, reason) in enumerate(
+            record_rows(rows)
+        )
     )
 
 
@@ -95,18 +115,21 @@ def materialize_fills(
     ):
         order = orders[order_id]
         result.append(
-            Fill(
-                fill_id,
-                order.order_id,
-                order.intent_id,
-                order.session,
-                order.symbol,
-                order.filled,
-                order.price_units,
-                order.commission_units,
-                order.stamp_duty_units,
-                order.transfer_fee_units,
-                reference_price_units=reference_price,
+            fill_record(
+                (
+                    fill_id,
+                    order.order_id,
+                    order.intent_id,
+                    order.session,
+                    order.symbol,
+                    order.filled,
+                    order.price_units,
+                    order.commission_units,
+                    order.stamp_duty_units,
+                    order.transfer_fee_units,
+                    None,
+                    reference_price,
+                )
             )
         )
     return tuple(result)
@@ -115,11 +138,7 @@ def materialize_fills(
 def execute(run: "CompiledRun", info: RunInfo) -> BacktestResult:
     target = cast(PositionTargets, run.precomputed_targets)
     columns = np.array([run.columns[symbol] for symbol in target.quantities], dtype=np.int64)
-    values = (
-        np.array(tuple(target.quantities.values()), dtype=np.int64)
-        .reshape(len(columns), len(run.data.sessions))
-        .T.copy()
-    )
+    values = target._values
     equity, cash, holdings, sellable, rows, intentions, lots, fill_indices = compiled_targets()(
         values,
         columns,

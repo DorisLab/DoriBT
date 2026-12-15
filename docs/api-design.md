@@ -7,7 +7,9 @@
 | `MarketData` | 行情、时间轴、证券、历史规则和公司行动 |
 | `RunConfig` | 资金、佣金、成交模型、滑点和后端 |
 | `Context` | 当前已完成历史、账户视图、订单和研究记录 |
+| `StrategyInputs`／`Selection`／`Allocation` | 按整张时间与证券矩阵组织选股、择时、分配、风险限制和定量 |
 | `WeightTargets`／`PositionTargets` | 显式对齐的预计算目标 |
+| `Backtest` | 复用行情与交易规则，运行单账户或按名称分隔的独立参数账户 |
 | `BacktestResult` | 每根 bar 的账户、订单、成交、运行来源和扩展输出 |
 | `ResearchReport` | 日频统计、月收益和交易盈亏 |
 
@@ -21,3 +23,5 @@
 
 内置预计算目标可进入完整编译循环，普通函数策略通过 `Context` 运行。
 两种入口都返回 `BacktestResult`，完整账户与逐笔记录采用统一字段，便于在同一研究脚本中比较。
+
+多组目标可通过 [run_many 或 iter_many](scheduled-execution.md) 交付。复用[策略部件](guide/components.md)时，先计算各参数组合共用的矩阵，再为每组生成目标。策略依赖实际成交、现金或持仓时，可以指定 `decision_on` 减少回调，使用 `history_matrix` 读取决策时点的历史。
