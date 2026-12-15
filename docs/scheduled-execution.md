@@ -28,8 +28,44 @@ python examples/minute.py --precomputed --backend numba
 | `WeightTargets(sizing="close")` | 按决策收盘权益和价格计算股数，从下一 bar 开始执行 |
 | `WeightTargets(sizing="execution")` | 按下一 bar 开盘统一估值，定量一次后执行 |
 | `WeightTargets(rebalance=True)` | 每根 bar 重新声明权重，按指定时点重算股数 |
+| `WeightTargets(rebalance_on=points)` | 在权重变化和列出的收盘时点重新定量，其余时点允许自然漂移 |
 
 目标数组与 `data.timeline` 精确对齐，权重描述整个组合，省略证券为零目标。默认相同权重延续确定后的股数，部分成交和跨日续单都追踪这个数量。更详细的下单和定量示例见[编写策略](guide/strategies.md)。
+
+`rebalance_on` 需要按时间递增的唯一时点，必须出现在目标时间轴上。分钟策略要传具体的分钟终点。
+不能同时开启 `rebalance=True`。两种选择均保留下一根 bar 执行和样本末尾的未成交记录。
+1.0 的股数目标还会把证券提交顺序写入 `strategy.inputs.symbol_order`，因此与旧版本的目标摘要可能不同。
+
+(batch)=
+## 同一份行情的独立账户
+
+```python
+from dataclasses import replace
+from doribt import Backtest, RunConfig, WeightTargets
+
+config = RunConfig(initial_cash=100_000)
+engine = Backtest(data, config=config)
+hold = WeightTargets(sessions=data.timeline, weights={data.symbols[0]: [0.5] * len(data.timeline)})
+cases = {"持有": hold, "每 20 根": replace(hold, rebalance_on=data.timeline[20::20])}
+results = engine.run_many(cases)
+larger = engine.with_config(replace(config, initial_cash=200_000))
+for name, result in larger.iter_many(cases):
+    print(name, result.equity[-1])
+```
+
+每个账户有自己的现金、持仓、订单和税务记录。同一账户内多只证券仍共享现金。
+`with_config` 只替换运行配置。改了成交容量、价格、公司行动或历史规则时，请使用新行情重新构建回测。
+
+- `run_many` 返回名称到完整结果的字典。`iter_many` 按输入顺序交付结果，可逐份分析后释放。
+  目标输入仍在内存中，大规模搜索可按批构造目标。
+- 批次在启动时核对所有名称、类型和时间轴，共用该次调用的引擎源码与依赖快照。
+  `run_info.to_dict()["batch"]` 记录账户名、总数和请求的工作线程数。
+  若某个账户失败，异常附带账户名，迭代停止。此前交付的独立账户结果仍然有效。
+- 默认单线程。`workers>1` 仅适用于下述完整编译路径，每组目标在独立账户内依时序执行。
+  数值循环可并行，Python 记录生成仍有开销。含公司行动、启用申报额度、禁用 JIT 或使用旧日线模型时，
+  请使用单线程。函数策略和自定义目标子类分别用 `run`，每次重建策略状态。
+
+{download}`下载 target_batch.py <../examples/target_batch.py>` 和 {download}`同目录的 strategies.py <../examples/strategies.py>`。
 
 ## 完整编译的场景
 

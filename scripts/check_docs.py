@@ -112,6 +112,7 @@ def run_examples(python: str, backend: str) -> None:
                 for name in (
                     "sma",
                     "strategies",
+                    "target_batch",
                     "dividends",
                     "historical_rules",
                     "minute",

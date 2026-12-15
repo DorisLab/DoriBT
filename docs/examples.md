@@ -10,6 +10,7 @@
 | 三日离线回测 | `python examples/quickstart.py` | 三日输入、下一 bar 执行与费用 |
 | CSV 行情 | `python examples/csv_backtest.py` | 先按[数据教程](guide/data.md)准备工作目录的 bars.csv |
 | 预计算均线 | `python examples/sma.py` | 不含未来信息的窗口、WeightTargets |
+| {ref}`独立账户 <batch>` | `python examples/target_batch.py` | 指定再平衡日，换资金复用行情，依赖同目录 strategies.py |
 | 非活动证券 | `python examples/inactive_weights.py --backend numba` | 上市前零目标、两种规则覆盖和实际编译计划 |
 | 买入持有／均线／轮动 | `python examples/strategies.py` | 同一数据的函数策略与共享资金 |
 | 分钟订单 | `python examples/minute.py` | 部分成交、T+1、累计佣金 |

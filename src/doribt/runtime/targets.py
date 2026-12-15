@@ -1,4 +1,4 @@
-"""Date-identified precomputed weights, routed through the close callback contract."""
+"""带精确时间轴的目标。公开快照与编译矩阵来自同一份校验结果。"""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -7,17 +7,59 @@ from types import MappingProxyType
 from typing import cast
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
+from doribt.kernels.execution import IntArray
 from doribt.market.clock import time_points
 from doribt.market.data import MarketData
 from doribt.runtime.context import Context
 from doribt.runtime.sizing import validate_sizing
-from doribt.validation import DateLike, integer, ratio
+from doribt.validation import DateLike, integer
+
+_PPM = 1_000_000
+_QUANTITY_LIMIT = 1_000_000_000
+
+
+def _scaled(values: ArrayLike, length: int, symbol: str, *, weight: bool) -> IntArray:
+    array = np.asarray(values)
+    if array.shape != (length,):
+        kind = "weight" if weight else "quantity"
+        raise ValueError(f"{kind} length must match sessions: {symbol}")
+    scale, limit = (_PPM, 1) if weight else (1, _QUANTITY_LIMIT)
+    if array.dtype.kind in "iu" and int(array.min()) >= 0 and int(array.max()) <= limit:
+        return array.astype(np.int64, copy=False) * scale
+    if array.dtype.kind == "f" and array.itemsize <= 8:
+        # 与 tolist() 后的 Python float 一致。只有整数反算后逐位数值相等才通过，
+        # 超精度、非有限值或越界值均交还逐项精确解析，保留首个错误的位置和类别。
+        data = array.astype(np.float64, copy=False)
+        if data.min() >= 0 and data.max() <= limit:
+            rounded = np.rint(data * scale)
+            if np.array_equal(rounded / scale, data):
+                return rounded.astype(np.int64)
+    label = "weight" if weight else "target quantity"
+    return np.fromiter(
+        (integer(x, scale, label, 0, limit * scale) for x in array.tolist()),
+        count=length,
+        dtype=np.int64,
+    )
+
+
+def _matrix(series: Mapping[str, ArrayLike], length: int, *, weight: bool) -> IntArray:
+    columns = np.empty((len(series), length), dtype=np.int64)
+    for column, (symbol, values) in enumerate(series.items()):
+        columns[column] = _scaled(values, length, symbol, weight=weight)
+    if weight and np.any(columns.sum(axis=0) > _PPM):
+        raise ValueError("long-only target weights must sum to at most one")
+    # 以不可写的 bytes 持有时点优先的连续矩阵，避免每个账户再次转换。
+    return np.frombuffer(columns.T.tobytes(), dtype=np.int64).reshape(length, len(series))
+
+
+class _Matrix:
+    _values: IntArray
 
 
 @dataclass(frozen=True, kw_only=True)
-class PositionTargets:
+class PositionTargets(_Matrix):
     """Fixed shares at each close; only changes replace a security's active target.
 
     Omitted securities are unchanged. Equal consecutive values retain the existing
@@ -30,14 +72,10 @@ class PositionTargets:
     def __post_init__(self) -> None:
         dates = time_points(self.sessions)
         object.__setattr__(self, "sessions", dates)
-        normalized: dict[str, tuple[int, ...]] = {}
-        for symbol, values in self.quantities.items():
-            array = np.asarray(values)
-            if array.shape != (len(dates),):
-                raise ValueError(f"quantity length must match sessions: {symbol}")
-            normalized[symbol] = tuple(
-                integer(value, 1, "target quantity", 0, 1_000_000_000) for value in array.tolist()
-            )
+        series = dict(self.quantities)
+        matrix = _matrix(series, len(dates), weight=False)
+        object.__setattr__(self, "_values", matrix)
+        normalized = {symbol: tuple(matrix[:, i].tolist()) for i, symbol in enumerate(series)}
         object.__setattr__(self, "quantities", MappingProxyType(normalized))
 
     def validate(self, data: MarketData) -> None:
@@ -48,9 +86,9 @@ class PositionTargets:
 
     @cached_property
     def _provenance_json(self) -> str:
-        from doribt.provenance import _strategy_info, encode
+        from doribt.provenance import target_json
 
-        return encode(_strategy_info(self))
+        return target_json(self)
 
     def __call__(self, context: Context) -> None:
         index = context.bar_index
@@ -64,28 +102,28 @@ class PositionTargets:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WeightTargets:
+class WeightTargets(_Matrix):
     sessions: Sequence[DateLike]
     weights: Mapping[str, ArrayLike]
     rebalance: bool = False
     sizing: str = "close"
+    rebalance_on: Sequence[DateLike] = ()
 
     def __post_init__(self) -> None:
         dates = time_points(self.sessions)
         object.__setattr__(self, "sessions", dates)
-        normalized: dict[str, tuple[float, ...]] = {}
-        totals = np.zeros(len(dates), dtype=np.int64)
-        for symbol, values in self.weights.items():
-            array = np.asarray(values)
-            if array.shape != (len(dates),):
-                raise ValueError(f"weight length must match sessions: {symbol}")
-            scaled = tuple(ratio(value, "weight") for value in array.tolist())
-            totals += np.array(scaled, dtype=np.int64)
-            normalized[symbol] = tuple(value / 1_000_000 for value in scaled)
-        if np.any(totals > 1_000_000):
-            raise ValueError("long-only target weights must sum to at most one")
+        series = dict(self.weights)
+        matrix = _matrix(series, len(dates), weight=True)
+        object.__setattr__(self, "_values", matrix)
+        normalized = {
+            symbol: tuple((matrix[:, i] / _PPM).tolist()) for i, symbol in enumerate(series)
+        }
         if not isinstance(self.rebalance, bool):
             raise ValueError("rebalance must be boolean")
+        events = time_points(self.rebalance_on) if len(self.rebalance_on) else ()
+        if events and (self.rebalance or not set(events).issubset(dates)):
+            raise ValueError("rebalance_on must use target timestamps and rebalance=False")
+        object.__setattr__(self, "rebalance_on", events)
         validate_sizing(self.sizing)
         object.__setattr__(self, "weights", MappingProxyType(normalized))
 
@@ -97,9 +135,17 @@ class WeightTargets:
 
     @cached_property
     def _provenance_json(self) -> str:
-        from doribt.provenance import _strategy_info, encode
+        from doribt.provenance import target_json
 
-        return encode(_strategy_info(self))
+        return target_json(self)
+
+    @cached_property
+    def _forced(self) -> NDArray[np.bool_]:
+        events = set(self.rebalance_on)
+        mask = np.fromiter(
+            (self.rebalance or day in events for day in self.sessions), dtype=np.bool_
+        )
+        return np.frombuffer(mask.tobytes(), dtype=np.bool_)
 
     def __call__(self, context: Context) -> None:
         index = context._index
@@ -107,4 +153,4 @@ class WeightTargets:
             symbol: cast(tuple[float, ...], values)[index]
             for symbol, values in self.weights.items()
         }
-        context.target_weights(weights, rebalance=self.rebalance, sizing=self.sizing)
+        context.target_weights(weights, rebalance=bool(self._forced[index]), sizing=self.sizing)

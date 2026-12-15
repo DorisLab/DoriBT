@@ -31,12 +31,10 @@ class ScheduledRun(BarRun):
         self.intrabar = prepared.intrabar
         self.decisions = np.zeros(len(self.data.timeline), dtype=np.bool_)
         self.decisions[0] = True
-        values = targets.quantities if isinstance(targets, PositionTargets) else targets.weights
-        for series in values.values():
-            array = np.asarray(series)
-            self.decisions[1:] |= array[1:] != array[:-1]
-        if isinstance(targets, WeightTargets) and targets.rebalance:
-            self.decisions[:] = True
+        values = targets._values
+        self.decisions[1:] = np.any(values[1:] != values[:-1], axis=1)
+        if isinstance(targets, WeightTargets):
+            self.decisions |= targets._forced
         boundaries = self.decisions.copy()
         days = (
             np.asarray(self.data.clock.day_indices)

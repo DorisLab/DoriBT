@@ -94,6 +94,15 @@ scheduled = Backtest(minutes, execution=BarExecution(slippage=FixedTicks(1))).ru
 np.testing.assert_array_equal(scheduled.cash_units, minute_result.cash_units)
 assert scheduled.run_info.to_dict()['execution_path'] == 'scheduled_segments'
 assert len(scheduled.fills) == 4
+batch = Backtest(minutes, config=doribt.RunConfig(backend=backend))
+mix = batch.run_many({
+    'shares': minute_targets,
+    'monthly': WeightTargets(sessions=minutes.timeline, weights={'A': [.1]*48},
+                             rebalance_on=[minutes.timeline[10]])
+}, workers=2 if backend == 'numba' else 1)
+assert list(mix) == ['shares', 'monthly']
+assert len(mix['monthly'].intents) == 2
+assert mix['shares'].fills == batch.run(minute_targets).fills
 for policy, expected in [('strict', []), ('cap', [10]), ('cost', [10.02])]:
     boundary_config = doribt.RunConfig.from_dict({
         'slippage_value': 2, 'slippage_policy': policy, 'participation': .1, 'backend': backend})

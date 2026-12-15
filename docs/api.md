@@ -18,6 +18,14 @@
 实际执行计划与 JIT 状态记录在 `run_info.to_dict()["execution_plan"]`，见[路径说明](scheduled-execution.md)。
 
 ```{eval-rst}
+.. automethod:: doribt.Backtest.with_config
+.. automethod:: doribt.Backtest.run_many
+.. automethod:: doribt.Backtest.iter_many
+```
+
+每个批次账户接受一个内置 `PositionTargets` 或 `WeightTargets`。参见{ref}`批量回测 <batch>`。
+
+```{eval-rst}
 .. autoclass:: doribt.RunConfig
 ```
 

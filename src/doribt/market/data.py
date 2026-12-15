@@ -4,7 +4,7 @@ import csv
 import hashlib
 import json
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from datetime import date
 from functools import cached_property
 from pathlib import Path
@@ -23,6 +23,33 @@ from doribt.validation import DateLike, day
 
 if TYPE_CHECKING:
     from doridata import Client, Policy, SessionFacts
+
+
+def _market_digest(metadata: dict[str, object], bars: tuple[Bar, ...]) -> str:
+    """沿用既有排序与字节格式，避免同时保留整张行情的深拷贝和 JSON。"""
+    encoder = json.JSONEncoder(default=str, sort_keys=True, separators=(",", ":"))
+    result = hashlib.sha256(b"{")
+    names = frozenset(field.name for field in fields(Bar))
+    for i, key in enumerate(sorted([*metadata, "bars"])):
+        if i:
+            result.update(b",")
+        result.update(encoder.encode(key).encode() + b":")
+        if key != "bars":
+            result.update(encoder.encode(metadata[key]).encode())
+            continue
+        result.update(b"[")
+        for start in range(0, len(bars), 4096):
+            if start:
+                result.update(b",")
+            # 标准 Bar 只有标量字段。子类或额外属性仍按 dataclass 的声明取值。
+            chunk = [
+                vars(b) if type(b) is Bar and vars(b).keys() == names else asdict(b)
+                for b in bars[start : start + 4096]
+            ]
+            result.update(encoder.encode(chunk)[1:-1].encode())
+        result.update(b"]")
+    result.update(b"}")
+    return result.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -319,10 +346,9 @@ class MarketData:
 
     @cached_property
     def fingerprint(self) -> str:
-        payload = {
+        payload: dict[str, object] = {
             "calendar": [d.isoformat() for d in self.sessions],
             "instruments": [asdict(i) for i in self.instruments],
-            "bars": [asdict(b) for b in self.bars],
             "rules": [r.to_dict() for r in self.rules.periods],
             "rule_provenance": self.rules.provenance(),
             "source": self.source,
@@ -330,5 +356,4 @@ class MarketData:
             "adjustments": [asdict(item) for item in self.adjustments],
             "clock": asdict(self.clock) if self.clock else None,
         }
-        encoded = json.dumps(payload, default=str, sort_keys=True, separators=(",", ":")).encode()
-        return hashlib.sha256(encoded).hexdigest()
+        return _market_digest(payload, self.bars)

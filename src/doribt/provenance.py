@@ -40,19 +40,34 @@ def bind_strategy(
     return callback
 
 
-def _strategy_info(strategy: Callable[..., None]) -> dict[str, object]:
+def target_json(strategy: PositionTargets | WeightTargets) -> str:
+    """完整目标仅编码一次。股数目标同时记录可能影响资金分配的提交顺序。"""
     inputs: dict[str, object]
-    if type(strategy) is PositionTargets:
-        inputs = {"sessions": list(strategy.sessions), "quantities": dict(strategy.quantities)}
-        return {"kind": "position_targets", "input_sha256": digest(inputs), "inputs": inputs}
-    if type(strategy) is WeightTargets:
+    if isinstance(strategy, PositionTargets):
+        kind = "position_targets"
         inputs = {
-            "sessions": list(strategy.sessions),
+            "sessions": strategy.sessions,
+            "quantities": dict(strategy.quantities),
+            "symbol_order": tuple(strategy.quantities),
+        }
+    else:
+        kind = "weight_targets"
+        inputs = {
+            "sessions": strategy.sessions,
             "weights": dict(strategy.weights),
             "rebalance": strategy.rebalance,
             "sizing": strategy.sizing,
         }
-        return {"kind": "weight_targets", "input_sha256": digest(inputs), "inputs": inputs}
+        if strategy.rebalance_on:
+            inputs["rebalance_on"] = strategy.rebalance_on
+    encoded = encode(inputs)
+    return encode_run(
+        {"kind": kind, "input_sha256": hashlib.sha256(encoded.encode()).hexdigest()},
+        {"inputs": encoded},
+    )
+
+
+def _strategy_info(strategy: Callable[..., None]) -> dict[str, object]:
     identity = strategy if inspect.isfunction(strategy) else type(strategy)
     try:
         source_hash = hashlib.sha256(inspect.getsource(identity).encode()).hexdigest()
@@ -137,6 +152,22 @@ def _code_hashes(root: Path) -> dict[str, str]:
     return hashes
 
 
+@dataclass(frozen=True)
+class EngineIdentity:
+    """一次调用的代码与依赖快照，不在进程全局缓存。"""
+
+    versions: dict[str, str]
+    engine_sha256: str
+
+
+def engine_identity(backend: str) -> EngineIdentity:
+    from doribt.runtime.native_records import implementation_identity
+
+    code = _code_hashes(Path(__file__).parent)
+    code["@record_materializer"] = implementation_identity()
+    return EngineIdentity(_versions(backend), digest(code))
+
+
 def run_info(
     data: MarketData,
     initial_cash: int,
@@ -148,12 +179,9 @@ def run_info(
     *,
     data_json: str | None = None,
     metadata: dict[str, object] | None = None,
+    identity: EngineIdentity | None = None,
 ) -> RunInfo:
-    root = Path(__file__).parent
-    code = _code_hashes(root)
-    from doribt.runtime.native_records import implementation_identity
-
-    code["@record_materializer"] = implementation_identity()
+    identity = identity or engine_identity(backend)
     strategy_json = (
         cast(PositionTargets | WeightTargets, strategy)._provenance_json
         if type(strategy) in (PositionTargets, WeightTargets)
@@ -196,8 +224,8 @@ def run_info(
             if profile == "bse_stock"
         },
         "parameters": parameters,
-        "versions": _versions(backend),
-        "engine_sha256": digest(code),
+        "versions": identity.versions,
+        "engine_sha256": identity.engine_sha256,
         "assumptions": {
             "decision": "close",
             "execution": "next_supplied_open"

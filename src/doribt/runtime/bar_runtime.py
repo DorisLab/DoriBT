@@ -15,7 +15,7 @@ from doribt.runtime.array_broker import ArrayBroker
 from doribt.runtime.bar_targets import BarIntentBook
 from doribt.runtime.broker import Broker
 from doribt.runtime.context import Context
-from doribt.runtime.engine import _Run
+from doribt.runtime.daily import _Run
 from doribt.runtime.matching import matcher
 from doribt.runtime.restricted_broker import RestrictedBroker
 from doribt.runtime.slippage import BarExecution
