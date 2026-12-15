@@ -58,6 +58,8 @@ uv run --no-sync python scripts/check.py --backend numba --audit
 
 结果门禁覆盖四段手算收益、独立基准协方差与跟踪误差、零分母／单样本／零风险、实际参数驱动的成交、导出文件独立账户重建；发布前写入失败、文件损坏和其他进程抢先创建同名目标时须保留既有文件。Windows／Linux 使用各自的原子不替换操作，不能以 POSIX 可覆盖空目录的普通 `rename` 冒充该保证。图表测试检查渲染和曲线值，代表性图表仍须实际查看。
 
+日线矩阵入口与逐行入口对照行情 SHA-256、规则生效日、价格精度、上市和停牌状态、公司行动、逐笔订单与每日账户。运行 `python benchmarks/selection_components.py single.json --input arrays --single` 可单独验证从原始矩阵开始的一次回测，每轮核对 3,404 笔成交及每日账户。将 `arrays` 改为 `records` 可测逐行路径。去掉 `--single` 则复用行情搜索 20 组参数。每次使用不同的输出文件名。
+
 性能比较先核对结果与输出相同，再分别记录首次运行、预热后耗时和内存。公开人工面板的复测使用 `benchmarks/strategy_runtime.py`，分别计时目标构造和回放，摘要覆盖每日账户与逐笔审计。普通路径在同一台机器上交替运行两版，暖态中位数退化超过 5% 时增加交替轮次，检查各对样本与执行计划，并保留首轮数据。这个复查标准用于定位性能变化，公共 CI 继续按财务结果与执行契约验收。
 
 `scripts/benchmark.py` 在两个独立进程、全新 Numba 缓存中运行单标的、参数网格和共享资金组合；逐项核对输出摘要后才发布报告。`psutil` 仅为开发依赖，采样包含 Windows 虚拟环境启动器的子进程。CI 运行小规模功能检查，不以速度排名决定通过；完整测量方法与结果见[性能基线](https://github.com/DorisLab/DoriBT/blob/main/engineering/history/performance.md)。

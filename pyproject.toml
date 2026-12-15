@@ -14,7 +14,7 @@ path = "hatch_build.py"
 
 [project]
 name = "doribt"
-version = "1.0.0"
+version = "1.1.0"
 description = "A-share and ETF backtesting with historical rules, shared cash and auditable reports"
 keywords = ["backtesting", "quantitative-finance", "a-share", "etf", "numba"]
 readme = "README.md"

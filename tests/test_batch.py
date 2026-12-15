@@ -16,6 +16,23 @@ from doribt.kernels import compiled
 from doribt.provenance import _code_hashes
 
 
+def test_source_digest_uses_posix_keys_and_reads_content_every_time(tmp_path):
+    for path in ("root.py", "行情/子目录/模块.py", "kernels/x.c", "x.pyd", "__pycache__/y.py"):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(path.encode())
+    expected = {
+        path: hashlib.sha256(path.encode()).hexdigest()
+        for path in ("root.py", "行情/子目录/模块.py", "kernels/x.c")
+    }
+    assert _code_hashes(tmp_path) == expected
+    (tmp_path / "root.py").write_bytes(b"next.py")
+    expected["root.py"] = hashlib.sha256(b"next.py").hexdigest()
+    (tmp_path / "kernels/x.c").unlink()
+    del expected["kernels/x.c"]
+    assert _code_hashes(tmp_path) == expected
+
+
 def cases(data):
     length = len(data.timeline)
     quantity = PositionTargets(sessions=data.timeline, quantities={"A": [300] * length})

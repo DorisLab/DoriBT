@@ -103,6 +103,8 @@
 
 ```{eval-rst}
 .. automethod:: doribt.MarketData.from_records
+
+.. automethod:: doribt.MarketData.from_arrays
 ```
 
 ```{eval-rst}

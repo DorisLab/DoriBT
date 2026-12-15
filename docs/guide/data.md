@@ -1,6 +1,6 @@
 # 获取数据
 
-回测需要未复权行情、独立交易日历、证券类别和历史规则。可以让 DoriData 下载股票、ETF 日线，也可以导入已有 CSV 或 DataFrame。两种入口都生成同一种 `MarketData` 对象，策略和账户使用相同的字段和单位。
+回测需要未复权行情、独立交易日历、证券类别和历史规则。可以让 DoriData 下载股票、ETF 日线，也可以导入 NumPy 矩阵、CSV 或 DataFrame。各入口都生成 `MarketData`，策略和账户使用相同的字段和单位。
 
 ## 通过 DoriData 获取免费日线
 
@@ -25,6 +25,28 @@
 | `policy` 和 `facts_source` | `Policy(sources=("sina",), references=("tencent",))` 表示用新浪取数、腾讯独立核价。`facts_source` 可保存交易事实的公告或数据出处。 |
 
 缺日、来源失败或核价冲突时，连接器报告证券和具体原因。独立使用 DoriData 还能读取 QMT 分钟线、BaoStock 分红送转、Tushare 估值与财报，以及 Nasdaq 美国指数和 ETF 历史行情。DoriBT 的这个入口用于未复权日线，已有分钟行情通过 `MarketData.from_minutes` 接入。[DoriData 来源、字段与取数条件](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md) · [分钟行情](minutes.md)
+
+## 从 NumPy 矩阵直接导入日线
+
+如果已有开、高、低、收和成交量的二维数组，用 `MarketData.from_arrays` 可以省去逐行构造字典的开销。每个矩阵的形状都是 `(交易日数, 证券数)`，行跟随严格递增的 `calendar`，列跟随 `instruments`。导入前请按这两个轴对齐数据。NumPy 数组没有证券标签，同形状的列顺序错位无法靠数值检查发现。
+
+{download}`下载三日双证券示例 <../../examples/daily_arrays.py>`，运行 `python daily_arrays.py`。安装了加速扩展时可加 `--backend numba`。示例第二天 B 停牌，第三天两只证券各持有 100 份。
+
+```{literalinclude} ../../examples/daily_arrays.py
+:language: python
+:start-at: def sample()
+:end-before: def main()
+```
+
+| 参数 | 输入约定 |
+| --- | --- |
+| `open`、`high`、`low`、`close` | 价格单位为元，最多四位小数，须符合当日最小价位。建议使用 `float64`。多余小数会被拒绝，请按数据来源的报价精度准备。 |
+| `volume` | 非负整数股或份，最多 10¹²。停牌、未上市及摘牌时为零。 |
+| `status` | 状态相同时传 `TradingStatus.TRADING` 等枚举或相应字符串。逐格指定时传整数矩阵，0 正常、1 停牌、2 未上市、3 已摘牌。正常和停牌均须给出正的 OHLC 估值，未上市或摘牌的四个价位均填 `np.nan`。 |
+| `upper_limit`、`lower_limit` | 两项都必填。全表无限制时均传 `None`。部分格子无限制时两矩阵的对应位置均填 `np.nan`。不能用零代替缺值。 |
+| `rules`、`actions`、`adjustments` | 与逐行日线传入相同的历史规则、公司行动和调整因子。不会自动推断交易资格。 |
+
+导入时独立保存整数快照，修改输入数组不会改变回测。相同的行情、来源、日历、证券、规则和公司行动会得到与逐行入口一致的 `data.fingerprint`。`data.bars` 是只读序列，矩阵导入时按需生成单行，读取整列价格用 `data.prices("close")`。多次试参应复用 `Backtest`，详见[批量回放](../scheduled-execution.md)。分钟数据继续使用 `MarketData.from_minutes`。
 
 ## 日线 CSV
 

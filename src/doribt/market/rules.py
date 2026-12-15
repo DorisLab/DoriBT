@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
+from functools import cached_property
 from types import MappingProxyType
 from typing import Literal
 
@@ -50,7 +51,7 @@ class TradingRule:
         if not isinstance(self.allow_odd_lot_liquidation, bool):
             raise ValueError("allow_odd_lot_liquidation must be boolean")
 
-    @property
+    @cached_property
     def tick_units(self) -> int:
         return integer(self.price_tick, 10_000, "price_tick", 1, MAX_PRICE)
 
