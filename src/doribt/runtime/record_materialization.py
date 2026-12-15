@@ -1,6 +1,6 @@
 """先批量提取数值元数据，再完整创建独立成交记录。"""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 from doribt.accounting.orders import Fill
 from doribt.accounting.records import record_factory
@@ -9,6 +9,12 @@ from doribt.kernels.execution import OPEN, IntArray
 from doribt.market.data import MarketData
 
 fill_record: Callable[[tuple[object, ...]], Fill] = record_factory(Fill)
+
+
+def record_rows(rows: IntArray) -> Iterator[tuple[int, ...]]:
+    """按列分块转回 Python 整数，避免同时保留所有逐行临时列表。"""
+    for start in range(0, len(rows), 4096):
+        yield from zip(*rows[start : start + 4096].T.tolist(), strict=True)
 
 
 def materialize_fills(

@@ -16,6 +16,7 @@ from doribt.accounting.taxes import TAX_POLICY
 from doribt.market.data import MarketData
 from doribt.runtime.context import Context
 from doribt.runtime.slippage import BarExecution
+from doribt.runtime.target_encoding import target_columns
 from doribt.runtime.targets import PositionTargets, WeightTargets
 from doribt.serialization import digest as digest
 from doribt.serialization import encode as encode
@@ -47,20 +48,20 @@ def target_json(strategy: PositionTargets | WeightTargets) -> str:
         kind = "position_targets"
         inputs = {
             "sessions": strategy.sessions,
-            "quantities": dict(strategy.quantities),
             "symbol_order": tuple(strategy.quantities),
         }
+        columns = {"quantities": target_columns(strategy.quantities, strategy._values)}
     else:
         kind = "weight_targets"
         inputs = {
             "sessions": strategy.sessions,
-            "weights": dict(strategy.weights),
             "rebalance": strategy.rebalance,
             "sizing": strategy.sizing,
         }
+        columns = {"weights": target_columns(strategy.weights, strategy._values)}
         if strategy.rebalance_on:
             inputs["rebalance_on"] = strategy.rebalance_on
-    encoded = encode(inputs)
+    encoded = encode_run(inputs, columns)
     fragments = {"inputs": encoded}
     if strategy._composition is not None:
         fragments["composition"] = strategy._composition

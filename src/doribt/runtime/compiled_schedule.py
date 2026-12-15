@@ -14,7 +14,7 @@ from doribt.kernels.scheduled_loop import compiled_schedule
 from doribt.provenance import RunInfo
 from doribt.reporting.result import BacktestResult
 from doribt.runtime import native_records
-from doribt.runtime.record_materialization import materialize_fills
+from doribt.runtime.record_materialization import materialize_fills, record_rows
 from doribt.runtime.targets import PositionTargets, WeightTargets
 
 intent_record: Callable[[tuple[object, ...]], IntentRecord] = record_factory(IntentRecord)
@@ -66,7 +66,7 @@ def materialize_intents(rows: IntArray, run: "CompiledRun") -> tuple[IntentRecor
             weight,
             mode,
             sized,
-        ) in enumerate(rows.tolist())
+        ) in enumerate(record_rows(rows))
     )
 
 

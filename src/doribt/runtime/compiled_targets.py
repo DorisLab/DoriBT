@@ -12,7 +12,7 @@ from doribt.kernels.execution import OPEN, IntArray
 from doribt.kernels.target_loop import compiled_targets
 from doribt.provenance import RunInfo
 from doribt.reporting.result import BacktestResult
-from doribt.runtime.record_materialization import fill_record
+from doribt.runtime.record_materialization import fill_record, record_rows
 from doribt.runtime.targets import PositionTargets
 
 if TYPE_CHECKING:
@@ -72,7 +72,7 @@ def materialize_orders(rows: IntArray, run: "CompiledRun") -> tuple[Order, ...]:
             transfer,
             reason,
             state,
-        ) in enumerate(rows.tolist())
+        ) in enumerate(record_rows(rows))
     )
 
 
@@ -96,7 +96,9 @@ def materialize_intents(rows: IntArray, run: "CompiledRun") -> tuple[IntentRecor
                 None,
             )
         )
-        for index, (column, created, quantity, closed, status, reason) in enumerate(rows.tolist())
+        for index, (column, created, quantity, closed, status, reason) in enumerate(
+            record_rows(rows)
+        )
     )
 
 
