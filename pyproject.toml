@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build]
 # 工程记录及残留开发产物不进入 wheel 或 sdist；工程历史保留在 Git 仓库。
 exclude = [
-    "/engineering/**", "/.idea/**", "/.vscode/**", "/.quality/**",
+    "/engineering/**", "/.idea/**", "/.vscode/**", "/.quality/**", "/.hypothesis/**",
     "**/*.so", "**/*.pyd", "**/*.dll", "**/*.dylib", "**/*.o", "**/*.a",
 ]
 
@@ -14,7 +14,7 @@ path = "hatch_build.py"
 
 [project]
 name = "doribt"
-version = "1.0.0"
+version = "0.9.0"
 description = "A-share and ETF backtesting with historical rules, shared cash and auditable reports"
 keywords = ["backtesting", "quantitative-finance", "a-share", "etf", "numba"]
 readme = "README.md"
@@ -28,7 +28,7 @@ dependencies = [
     "numpy>=2.5.2,<3; python_version >= '3.15'",
 ]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",

@@ -1,8 +1,10 @@
 [![DoriBT 飞镖横幅](https://raw.githubusercontent.com/DorisLab/DoriBT/main/docs/images/doribt-home-banner.png)](https://github.com/DorisLab/DoriBT/blob/main/docs/images/doribt-home-banner.svg)
 
-[![v1.0.0 测试](https://img.shields.io/badge/tests%20v1.0.0-1335%20passed-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/49640712451/job/152886550346 "v1.0.0 · Linux x86_64 · Python 3.13 · 原生扩展与 Numba") [![v1.0.0 测试覆盖率](https://img.shields.io/badge/coverage%20v1.0.0-94%25-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/49640712451/job/152886550403 "v1.0.0 · Linux · Python 3.13 · Numba · 含分支覆盖率") [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
+[![Beta 0.9.0](https://img.shields.io/badge/Beta-0.9.0-blue)](https://github.com/DorisLab/DoriBT/releases/tag/v0.9.0) [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
 
 # DoriBT
+
+**0.9.0 Beta** · 公开接口仍会调整。需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
 
 DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟策略。多只证券共用一个现金账户，引擎按历史交易规则撮合，处理费用和分红送转。回测结果包含逐笔委托与成交，以及每根 K 线结束时的现金、持仓和权益。
 
@@ -21,7 +23,7 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 支持 Python 3.13–3.15，Windows 和 Linux。运行下面的免费行情示例时，安装 DoriData 可选依赖。
 
 ```sh
-python -m pip install "doribt[doridata]"
+python -m pip install "doribt[doridata]==0.9.0"
 ```
 
 使用已有行情时，`python -m pip install doribt` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]`。
@@ -87,9 +89,11 @@ for fill in result.fills:
 
 ## 性能
 
-**1.0.0 批量回测。** 252 日、30 只证券的人工面板上，12 个独立账户共成交 3,540 笔。含目标构造与完整回放，逐组运行 224.98 毫秒，单线程批量 54.46 毫秒，先组合策略部件再批量运行 57.38 毫秒。直接目标使用四线程批量为 43.35 毫秒。数据为同机七轮热运行中位数，行情准备另计。短回测受源码和依赖快照等固定开销影响较大。[运行方法与逐轮结果](https://github.com/DorisLab/DoriBT/tree/main/engineering/benchmarks/release-1.0.0)
+以下版本号按对应的 Beta 引擎标注。计时来自改号前的同一套回测代码，原始记录保留当时的版本号。
 
-**与 vectorbt 同机复测。** 沿用下方的 2,520 日、100 只证券样本，暖态单核搜索 20 组参数，DoriBT 1.0.0、DoriBT 0.8.0 和 vectorbt 1.2.2 用时依次为 1.051、1.736 和 1.713 秒。每组都重算信号和提取结果，360 组搜索账本均匹配归档摘要。若从内存数组重建行情再回测一组，DoriBT 1.0.0 用时 7.271 秒，vectorbt 为 0.089 秒。反复试参时应复用已经校验的行情。[分项与适用边界](https://dorislab.github.io/DoriBT/performance.html)
+**0.9.0 批量回测。** 252 日、30 只证券的人工面板上，12 个独立账户共成交 3,540 笔。含目标构造与完整回放，逐组运行 224.98 毫秒，单线程批量 54.46 毫秒，先组合策略部件再批量运行 57.38 毫秒。直接目标使用四线程批量为 43.35 毫秒。数据为同机七轮热运行中位数，行情准备另计。短回测受源码和依赖快照等固定开销影响较大。[运行方法与逐轮结果](https://github.com/DorisLab/DoriBT/tree/main/engineering/benchmarks/release-1.0.0)
+
+**与 vectorbt 同机复测。** 沿用下方的 2,520 日、100 只证券样本，暖态单核搜索 20 组参数，DoriBT 0.9.0、DoriBT 0.8.0 和 vectorbt 1.2.2 用时依次为 1.051、1.736 和 1.713 秒。每组都重算信号和提取结果，360 组搜索账本均匹配归档摘要。若从内存数组重建行情再回测一组，DoriBT 0.9.0 用时 7.271 秒，vectorbt 为 0.089 秒。反复试参时应复用已经校验的行情。[分项与适用边界](https://dorislab.github.io/DoriBT/performance.html)
 
 同一组目标改用矩阵部件共用 5 份选股结果与 4 份均线条件，单线程耗时 0.699 秒，四线程 0.600 秒。[策略与对账脚本](https://github.com/DorisLab/DoriBT/blob/main/benchmarks/selection_components.py)
 

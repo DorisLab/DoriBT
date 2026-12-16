@@ -128,7 +128,7 @@ CSV 为 UTF-8，日期为 ISO 8601，嵌套字段为 JSON 字符串，空表保�
 - 初始资金及实际编译使用的佣金 ppm、最低佣金记账单位、滑点 ticks、税务政策版本。
 - 收盘决策／下一输入开盘执行、意图定量模式、资金预留及明确支出上限、成交排序、原始价、不强制清仓等假设。
 - 回调模块、名称、可读取的源码摘要和显式参数的初始快照。指定了决策时点时，`decision_on` 保留这些时点。
-- 内置目标的 `strategy.inputs` 保存完整时间轴与数值，`input_sha256` 为这些输入的摘要。1.0.0 起，股数目标增加 `symbol_order` 记录提交次序，跨版本比较时旧摘要会不同。指定额外再平衡日的权重目标还会保存 `rebalance_on`。
+- 内置目标的 `strategy.inputs` 保存完整时间轴与数值，`input_sha256` 为这些输入的摘要。0.9.0 起，股数目标增加 `symbol_order` 记录提交次序，跨版本比较时旧摘要会不同。指定额外再平衡日的权重目标还会保存 `rebalance_on`。
 - 使用[部件](guide/components.md)时，`strategy.composition` 记录行情指纹和每一步的参数与输出摘要。同一批次的 `batch` 记录该账户名称、批次账户总数和请求的工作线程数。
 - Python、操作系统、DoriBT、NumPy，使用 Numba 时另记 Numba／llvmlite 版本；安装包内 Python 引擎文件的整体内容指纹。
 - `execution_plan` 记录请求与实际后端、JIT 状态、完整编译／分段／回调计划及回退原因，详见[实际执行计划](scheduled-execution.md#执行计划与缓存)。
