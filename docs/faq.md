@@ -4,6 +4,8 @@
 
 先读错误中的证券、来源和首个缺失交易日，再检查所用交易日历及每只证券的 `SessionFacts`。新浪历史窗口有限，较早区间可显式指定腾讯等有覆盖的来源。选择 BaoStock 时需要安装 `doridata[baostock]`。配置了 `references` 时，候选行情与独立上游的价格也必须通过核验。[取数参数与交易事实](guide/data.md)
 
+如果环境使用 SOCKS 代理，且错误明确提示缺少 `socksio`，在运行示例的解释器中执行 `python -m pip install "httpx[socks]==0.28.1"`。这是复测所用 HTTPX 版本的代理依赖。直接联网时无需安装。
+
 ## 为什么没有成交
 
 先看 `result.orders` 的 `status`、`reason`、`remaining`，再根据 `order_id` 查 `fills`。常见原因：数量不合法、无可卖量、现金不足、停牌、零量、触及价格边界、滑点超出 bar 高低或参与率不足。
@@ -28,9 +30,9 @@
 
 ## 为什么 Numba 没有更快
 
-首次调用要编译；行情准备、Python 回调、密集订单和完整账本构建也占用时间。先查看
-`result.run_info.to_dict()["execution_plan"]`：`compiled_targets` 表示目标与撮合进入完整编译，
-`scheduled_segments` 表示分段调度，`bar_callbacks` 表示逐 bar 回调。预计算目标通常最适合完整编译；将已有信号交给 `WeightTargets` 或 `PositionTargets`，并复用同一份行情。具体配置见[预计算目标](scheduled-execution.md)。
+首次运行包含 JIT 编译。重复测量时可以先准备一次行情，再把信号计算、回测和结果提取分别计时。已有 NumPy 日线矩阵时，直接用 `MarketData.from_arrays` 导入。参见[分项计时](performance.md)。
+
+查看 `result.run_info.to_dict()["execution_plan"]` 中的 `plan`、`compiled_scope` 和 `fallback_reasons`。`compiled_targets` 表示目标推进与撮合一起编译，`scheduled_segments` 表示分段调度，`bar_callbacks` 表示按 bar 处理。带日买入额度的预计算目标也会走最后一种路径。需要并行跑账户时，先核对{ref}`批量执行条件 <batch>`。
 
 ## 如何选取回测时间和基准
 

@@ -1,0 +1,4 @@
+engine,total_ms,signal_ms,orders_ms,engine_ms,extract_ms
+DoriBT 0.10.0 / Numba 矩阵,66.188,20.331,3.945,39.031,1.947
+vectorbt 1.2.2 / Numba,127.003,39.616,0.927,50.428,34.106
+vectorbt 1.2.2 / Rust,118.037,37.076,0.834,45.852,31.948

@@ -8,15 +8,15 @@
 
 DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟策略。多只证券共用一个现金账户，引擎按历史交易规则撮合，处理费用和分红送转。回测结果包含逐笔委托与成交，以及每根 K 线结束时的现金、持仓和权益。
 
-行情可以来自已有的 CSV 或 DataFrame，也可以通过可选连接器 **DoriData** 从新浪财经、腾讯、东方财富或 BaoStock 获取沪深股票和 ETF 的免费未复权日线。可以指定一个来源，也可以用另一家独立来源核验价格。回测结果保留每只证券实际使用的行情源。[DoriData](https://github.com/DorisLab/DoriData) · [使用手册](https://dorislab.github.io/DoriBT/)
+已有 NumPy 日线矩阵、CSV 或 DataFrame 时，可直接准备回测行情。可选连接器 **DoriData** 支持按来源获取沪深股票和 ETF 的免费未复权日线，可另选独立来源核验价格。北交所股票需选择支持该市场和历史代码的来源。回测结果保留每只证券实际使用的行情源。[DoriData](https://github.com/DorisLab/DoriData) · [使用手册](https://dorislab.github.io/DoriBT/) · [API 参考](https://dorislab.github.io/DoriBT/api.html)
 
 ## 为什么选择 DoriBT
 
 - **内置沪深北历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，按成交日处理申报数量、可卖量、印花税和过户费。北交所普通股可从开市日起回测；有来源的风险警示区间可启用日累计买入限额。[市场规则与适用范围](https://dorislab.github.io/DoriBT/china-market.html)
-- **速度快。** 单组热回测和整轮参数搜索上用时更短，在多个回测框架中名列前茅。[性能实测](#性能)
+- **反复试参可复用行情。** 同一份日线只需导入和校验一次。单次重建和反复回放的耗时分别列在[性能实测](#性能)。
 - **成交可追溯。** 一次调仓实际买入多少、花了多少费用、剩余数量为什么没成交，都可以从目标、委托和逐笔成交记录中查到。运行记录保留行情指纹、策略参数和执行假设，便于复核结果。[交易账本与运行记录](https://dorislab.github.io/DoriBT/results.html)
 - **策略接入灵活。** 可以组合选股、择时、资金分配和风险限制，也可以直接回测已有股数或权重矩阵。需要根据可用现金、持仓或委托状态决策时，可以按日历调用 Python 函数。[组合策略部件](https://dorislab.github.io/DoriBT/guide/components.html) · [策略回调](https://dorislab.github.io/DoriBT/guide/strategies.html)
-- **多组参数共用行情。** 先算好共用的选股和择时结果，生成多组目标。`run_many` 一次返回各组独立账户，`iter_many` 可逐组分析。支持完整编译的目标还可并行回放。[批量回测](https://dorislab.github.io/DoriBT/scheduled-execution.html)
+- **分开核对各组账户。** 先算好共用的选股和择时结果，生成多组目标。`run_many` 一次返回各组独立账户，`iter_many` 可逐组分析。支持完整编译的目标还可并行回放。[批量回测](https://dorislab.github.io/DoriBT/scheduled-execution.html)
 
 ## 安装
 
@@ -26,11 +26,11 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 python -m pip install "doribt[doridata]==0.10.0"
 ```
 
-使用已有行情时，`python -m pip install doribt` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]`。
+使用已有行情时，`python -m pip install "doribt==0.10.0"` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]==0.10.0`。仅需矩阵与加速时，安装 `doribt[numba]==0.10.0`，运行时指定 `RunConfig(backend="numba")`。
 
 ## 获取数据
 
-已有 **NumPy 日线矩阵** 的用户可以直接使用 [`MarketData.from_arrays`](https://dorislab.github.io/DoriBT/guide/data.html)。开、高、低、收、成交量等矩阵按交易日和证券排列，导入时校验价格精度、交易状态和历史规则。可直接运行[三日双证券示例](https://github.com/DorisLab/DoriBT/blob/main/examples/daily_arrays.py)。
+已有 **NumPy 日线矩阵** 的用户可以直接使用 [`MarketData.from_arrays`](https://dorislab.github.io/DoriBT/api.html#doribt.MarketData.from_arrays)。开、高、低、收、成交量等矩阵按交易日和证券排列，导入时校验价格精度、交易状态和历史规则。可直接运行[三日双证券示例](https://github.com/DorisLab/DoriBT/blob/main/examples/daily_arrays.py)。
 
 下面用中芯国际上市后的前五个交易日做一次回测。2020 年 7 月 16 日到 22 日跨过一个周末，便于看清周五收盘产生的信号在哪一天成交。[中芯国际上市公告书，第 3 页](https://star.sse.com.cn/disclosure/listedinfo/bulletin/star/c/688981_20200715_1.pdf#page=3)
 
@@ -87,39 +87,32 @@ for fill in result.fills:
     print(fill.session, fill.quantity, fill.price, fill.fees)
 ```
 
-7 月 17 日（周五），收盘价从 82.92 元跌至 77.06 元。7 月 20 日（周一），策略以开盘价 77.19 元买入 200 股。当天收盘回升至 79.17 元，这 200 股在次日开盘以 78.30 元卖出。[完整脚本](https://github.com/DorisLab/DoriBT/blob/main/examples/doridata_daily.py) · [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html) · [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html)
+7 月 17 日（周五）收盘价从 82.92 元跌至 77.06 元。7 月 20 日（周一）开盘以 77.19 元买入 200 股，21 日开盘以 78.30 元卖出，22 日开盘以 77.80 元再次买入 200 股。按示例行情和费用，期末权益为 100,544.41 元。[完整脚本](https://github.com/DorisLab/DoriBT/blob/main/examples/doridata_daily.py) · [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html) · [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html)
 
 ## 性能
 
-以下版本号按对应的 Beta 引擎标注。计时来自改号前的同一套回测代码，原始记录保留当时的版本号。
+在 2,520 日 × 100 只证券的合成行情上，**复用行情**跑一组，DoriBT 0.10.0 的 Numba 后端用时 **0.066 秒**。每组都重算信号，搜索 20 组参数用时 **1.652 秒**。这两项在本次 10 条共享账户路径中耗时最短。**每次从数组重建行情**再跑一组时，DoriBT 用时 0.409 秒，vectorbt Rust 用时 0.119 秒。
 
-**0.10.0 日线矩阵导入。** 2,520 日 × 100 只证券的人工面板，单核预热后从原始数组重建行情并回放一组，DoriBT 0.9.0 逐行输入、0.10.0 逐行输入、0.10.0 矩阵输入分别用时 7.105、3.922、0.167 秒，vectorbt 1.2.2 用时 0.085 秒。复用行情时，0.10.0 矩阵输入和 vectorbt 的单组用时分别为 41.64 和 79.70 毫秒。两者的 3,404 笔成交和逐日账户核对一致，输入校验和摘要工作不同。[计时范围和复测记录](https://dorislab.github.io/DoriBT/performance.html)
+| 框架与路径 | 复用行情跑一组（秒） | 重建行情跑一组（秒） | 重算 20 组（秒） | 复用单组样本数 |
+| --- | ---: | ---: | ---: | ---: |
+| DoriBT 0.10.0 · Numba 矩阵 | 0.066 | 0.409 | 1.652 | 136 |
+| vectorbt 1.2.2 · Rust | 0.118 | 0.119 | 2.492 | 78 |
+| vectorbt 1.2.2 · Numba | 0.127 | 0.172 | 2.515 | 77 |
+| Hikyuu 3.0.2 · TradeManager | 0.146 | 0.548 | 3.109 | 68 |
+| DoriBT 0.10.0 · Python 矩阵 | 0.575 | 0.831 | 11.635 | 18 |
+| Qlib 0.9.7 | 4.330 | — | 87.531 | 3 |
+| RQAlpha 6.5.0 | 5.036 | — | 101.581 | 5 |
+| Zipline-reloaded 3.2.1 | 5.213 | — | 107.941 | 15 |
+| Backtrader 1.9.78.123 | 6.261 | 6.590 | 128.798 | 3 |
+| AKQuant 0.4.8 | 6.649 | 6.570 | 135.384 | 5 |
 
-**0.9.0 批量回测。** 252 日、30 只证券的人工面板上，12 个独立账户共成交 3,540 笔。含目标构造与完整回放，逐组运行 224.98 毫秒，单线程批量 54.46 毫秒，先组合策略部件再批量运行 57.38 毫秒。直接目标使用四线程批量为 43.35 毫秒。数据为同机七轮热运行中位数，行情准备另计。短回测受源码和依赖快照等固定开销影响较大。[运行方法与逐轮结果](https://github.com/DorisLab/DoriBT/tree/main/engineering/benchmarks/release-1.0.0)
+Linux / AMD EPYC 7763，固定一个逻辑 CPU，串行预热后取中位数。单组含选股、订单转换、回测和结果提取。重建从内存数组开始，测三次，Backtrader 仅一次。20 组从已准备的行情开始，取三轮中位数。破折号表示未测。计时均不含下载、读盘和首次编译。DoriBT 使用 PyPI 的纯 Python wheel，未启用可选 C 扩展。
 
-**0.9.0 与 vectorbt 同机复测。** 沿用下方的 2,520 日、100 只证券样本，暖态单核搜索 20 组参数，DoriBT 0.9.0、DoriBT 0.8.0 和 vectorbt 1.2.2 用时依次为 1.051、1.736 和 1.713 秒。每组都重算信号和提取结果，360 组搜索账本均匹配归档摘要。若从内存数组重建行情再回测一组，DoriBT 0.9.0 用时 7.271 秒，vectorbt 为 0.089 秒。反复试参时应复用已经校验的行情。[分项与适用边界](https://dorislab.github.io/DoriBT/performance.html)
+每天选 20 日振幅前十，再保留收盘价高于 50 日均线的证券，各持有 100 股或份。100 万元共享现金，次日开盘足量成交，费用和滑点为零。各路径单组均成交 3,404 笔，期末权益 1,011,348 元。不同框架的信号实现、行情校验和结果提取工作量不同。Hikyuu 使用 TradeManager 和 Python 排程，AKQuant 使用独立适配账本。
 
-同一组目标改用矩阵部件共用 5 份选股结果与 4 份均线条件，单线程耗时 0.699 秒，四线程 0.600 秒。[策略与对账脚本](https://github.com/DorisLab/DoriBT/blob/main/benchmarks/selection_components.py)
+已有 NumPy 数组时，优先用 `MarketData.from_arrays`。另一次[手册脚本复测](https://dorislab.github.io/DoriBT/performance.html#manual-retest)中，重建并回放一组，矩阵输入用时 0.280 秒，逐行输入用时 7.540 秒。复用行情、5 份选股结果和 4 份择时结果后，矩阵路径跑完 20 组用时 1.027 秒。
 
-### 历史基准
-
-**反复运行同一份历史行情。** 在 1,633 个交易日、219 只证券的真实历史面板上，改变初始资金、成交量参与率和滑点，三种设置各回放 10 次。DoriBT 0.6.2 的 Numba 后端合计用时 **40.57 秒**，0.6.1 为 63.82 秒，每日账户与逐笔账本一致。这组计时包含目标转换、撮合和结果提取，行情准备另计。第一种设置下，空缓存首次回放为 18.24 秒，同进程预热后的中位数为 1.27 秒。[环境、逐轮结果与计时范围](https://github.com/DorisLab/DoriBT/blob/main/engineering/benchmarks/release-0.6.2/README.md)
-
-**同一选股策略的参数搜索。** 在 2,520 个合成交易日、100 只股票上，每天按区间振幅选出前 10 只，只持有收盘价高于均线的股票。单组使用 20 日振幅和 50 日均线。整轮搜索遍历 5 个振幅窗口与 4 个均线窗口，每组重新计算信号、模拟成交，并取出成交明细、每日现金、持仓和权益。各框架使用 100 万元共享资金，按下一交易日开盘价成交，费用和滑点为零。
-
-| 框架与实测版本 | 单组热回测中位数 | 20 组参数搜索三轮中位数 |
-| --- | ---: | ---: |
-| vectorbt 1.2.2 · Numba | 0.093 秒 | 2.003 秒 |
-| **DoriBT 0.6.2 · Numba** | **0.101 秒** | **2.350 秒** |
-| Qlib 0.9.7 | 3.645 秒 | 64.894 秒 |
-| RQAlpha 6.5.0 | 3.873 秒 | 72.324 秒 |
-| Zipline-reloaded 3.2.1 | 4.065 秒 | 84.235 秒 |
-| AKQuant 0.4.8 | 5.193 秒 | 101.067 秒 |
-| Backtrader 1.9.78.123 | 5.567 秒 | 103.993 秒 |
-
-单组列取自 12 月 1 日的热回测，七个框架均核对了 3,404 笔成交和每日账户。搜索列取自 12 月 4 日的三轮复测，各实现在同一逻辑 CPU 上串行运行，每组参数的目标、成交及每日现金、持仓和权益均已对齐。
-
-表中耗时均以行情已备好为起点。若每次都从内存行情重建 `MarketData`，12 月 1 日测得的 DoriBT Numba 单组中位数为 10.913 秒。反复试参时可以复用同一份行情和同一个 `Backtest` 实例。[逐轮耗时、环境与对账方式](https://github.com/DorisLab/DoriBT/blob/main/engineering/benchmarks/selection-sweep-20261201.md) · [其他日线与分钟基准](https://dorislab.github.io/DoriBT/performance.html)
+[分项计时、方法与适用范围](https://dorislab.github.io/DoriBT/performance.html) · [复测数据与对账](https://github.com/DorisLab/DoriBT/tree/main/engineering/benchmarks/retest-0.10.0) · [历史基准](https://dorislab.github.io/DoriBT/performance-history.html)
 
 ## 参与开发
 

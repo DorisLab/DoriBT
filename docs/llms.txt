@@ -2,7 +2,7 @@
 
 > 面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟，以及 Windows 和 Linux 上的 Python 3.13–3.15。
 
-基础包使用 CSV 或字典行接入自有数据。安装 `doribt[doridata]` 可从免费来源下载未复权日线。研究者提供交易日历、逐日事实和证券类别，策略用 Python 函数或预计算仓位表达交易，引擎按历史规则处理共享现金和持仓，并保留逐笔成交与运行记录。
+0.10.0 Beta 的基础包支持 NumPy 日线矩阵、CSV 和字典行。安装 `doribt[doridata]` 可从免费来源下载未复权日线。研究者提供交易日历、逐日事实和证券类别，策略用 Python 函数或预计算仓位表达交易，引擎按历史规则处理共享现金和持仓，并保留逐笔成交与运行记录。
 
 ## 开始使用
 
@@ -16,14 +16,19 @@
 ## 完成一次研究
 
 - [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html)
+- [组合策略部件与矩阵复用](https://dorislab.github.io/DoriBT/guide/components.html)
+- [独立账户与批量执行](https://dorislab.github.io/DoriBT/scheduled-execution.html#batch)
 - [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html)
 - [数据到报告](https://dorislab.github.io/DoriBT/tutorials/data-to-report.html)
 - [分析与导出](https://dorislab.github.io/DoriBT/guide/reports.html)
-- [性能](https://dorislab.github.io/DoriBT/performance.html)
+- [0.10.0 性能复测与计时范围](https://dorislab.github.io/DoriBT/performance.html)
+- [历史性能基准](https://dorislab.github.io/DoriBT/performance-history.html)
 
 ## 接口与口径
 
 - [API 参考](https://dorislab.github.io/DoriBT/api.html)
+- [日线矩阵入口](https://dorislab.github.io/DoriBT/api.html#doribt.MarketData.from_arrays)
+- [可运行示例](https://dorislab.github.io/DoriBT/examples.html)
 - [市场规则](https://dorislab.github.io/DoriBT/china-market.html)
 - [行情与数据](https://dorislab.github.io/DoriBT/data-contract.html)
 - [策略与账户](https://dorislab.github.io/DoriBT/execution-model.html)

@@ -1,6 +1,6 @@
 # 可运行示例
 
-先[安装包](guide/install.md)，下载仓库源码后，在仓库根目录执行下列命令。免费行情示例从腾讯下载中芯国际日线。其余示例使用人工行情或自行准备的 CSV，可离线运行。
+先[安装包](guide/install.md)，下载仓库源码后，在仓库根目录执行下列命令。免费行情示例从腾讯下载中芯国际日线。其余示例可使用随附行情或自备 CSV 离线运行。
 
 所有回测示例从顶层 `doribt` 导入，统一使用 `RunConfig`。Numba 示例加 `--backend numba`，并预先安装对应 extra。可单独下载脚本；带辅助模块的示例需同时下载依赖。
 
@@ -8,6 +8,9 @@
 | --- | --- | --- |
 | [快速回测示例](guide/quickstart.md) | `python examples/doridata_daily.py` | 腾讯日线、收盘信号、次日成交和逐笔费用，需要 `doribt[doridata]` |
 | 三日离线回测 | `python examples/quickstart.py` | 三日输入、下一 bar 执行与费用 |
+| [日线矩阵](guide/data.md) | `python examples/daily_arrays.py` | 两只 ETF 的列顺序、停牌、估值和逐日持仓 |
+| 北交所换码 | `python examples/bse_history.py` | 人工行情、代码与持仓连续性，需安装 `doribt[doridata]` |
+| 换股 | `python examples/share_exchange.py` | 原持仓、待换股份与继受证券的估值和可卖日期 |
 | CSV 行情 | `python examples/csv_backtest.py` | 先按[数据教程](guide/data.md)准备工作目录的 bars.csv |
 | 预计算均线 | `python examples/sma.py` | 不含未来信息的窗口、WeightTargets |
 | [组合策略部件](guide/components.md) | `python examples/components.py` | 复用选股与择时，对照固定份额与风险上限，依赖同目录 strategies.py |

@@ -2,6 +2,7 @@
 
 import argparse
 import importlib
+import inspect
 import json
 import os
 import re
@@ -12,6 +13,8 @@ import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+import doribt
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,6 +56,23 @@ def check_links(site: Path) -> None:
     print(f"站内链接、锚点与静态资源通过：{len(pages)} 个页面")
 
 
+def public_api_anchors() -> set[str]:
+    """核对顶层导出和各类自己定义的公开方法，保留返回类型的入口。"""
+    anchors = set()
+    for name in doribt.__all__:
+        prefix = f"doribt.{name}"
+        anchors.add(prefix)
+        obj = getattr(doribt, name)
+        if not inspect.isclass(obj):
+            continue
+        for key, value in vars(obj).items():
+            if key.startswith("_"):
+                continue
+            if inspect.isfunction(value) or isinstance(value, (classmethod, staticmethod)):
+                anchors.add(f"{prefix}.{key}")
+    return anchors
+
+
 def check_search(site: Path) -> None:
     text = (site / "searchindex.js").read_text(encoding="utf-8")
     index = json.loads(text.removeprefix("Search.setIndex(").removesuffix(")"))
@@ -79,29 +99,11 @@ def check_search(site: Path) -> None:
     if missing:
         raise RuntimeError(f"中文／API 搜索索引缺少必要词条：{sorted(missing)}")
     api = Page(site / "api.html")
-    if (
-        not {
-            "doribt.MarketData.from_doridata",
-            "doribt.MarketData.from_arrays",
-            "doribt.Backtest.run",
-            "doribt.Backtest.run_many",
-            "doribt.Backtest.iter_many",
-            "doribt.Backtest.with_config",
-            "doribt.StrategyInputs.select",
-            "doribt.StrategyInputs.signal",
-            "doribt.Selection.allocate",
-            "doribt.Allocation.risk",
-            "doribt.Allocation.positions",
-            "doribt.weight_quantity",
-            "doribt.Context.history_matrix",
-            "doribt.RunConfig",
-            "doribt.Context.order",
-            "doribt.RuleOverride",
-            "doribt.RuleBook.with_overrides",
-        }
-        <= api.ids
-    ):
-        raise RuntimeError("API 签名未生成可引用的对象锚点")
+    anchors = public_api_anchors()
+    missing_objects = anchors - api.ids
+    if missing_objects:
+        raise RuntimeError(f"API 参考缺少公开对象或方法锚点：{sorted(missing_objects)}")
+    print(f"API 参考通过：{len(doribt.__all__)} 个顶层导出，共 {len(anchors)} 个对象和方法")
 
 
 def run_examples(python: str, backend: str) -> None:
@@ -162,6 +164,7 @@ def check_snippets(python: str, work: Path, env: dict[str, str]) -> None:
         (ROOT / f"docs/guide/{name}.md", preamble)
         for name in ("minutes", "parameters", "reports", "extensions", "components")
     ]
+    sources.append((ROOT / "docs/api.md", ""))
     sources += [(path, "") for path in sorted((ROOT / "docs/tutorials").glob("*.md"))]
     for path, setup in sources:
         text = path.read_text(encoding="utf-8")

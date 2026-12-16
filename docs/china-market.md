@@ -2,7 +2,7 @@
 
 `china_rules(profiles, start=..., end=..., overrides=...)` 为明确分类的证券建立历史
 `RuleBook`。沪深预设从 **2015-09-09** 开始，最近一次全面核验日为 **2026-10-12**。之后的日期沿用最后生效规则。科创板从
-**2019-07-22** 起提供规则。请求区间与证券分类在构造规则时校验。
+**2019-07-22** 起提供规则。北交所普通股预设的核验日为 **2026-12-08**。各类别的核验日可查 `rules.provenance()["reviewed_on_by_profile"]`。请求区间与证券分类在构造规则时校验。
 
 ```python
 from doribt import china_rules
@@ -14,7 +14,7 @@ rules = china_rules(
 )
 ```
 
-把 `rules` 传给 `MarketData.from_doridata`、`from_records`、`from_csv` 或 `from_minutes`。
+把 `rules` 传给 `MarketData.from_doridata`、`from_arrays`、`from_records`、`from_csv` 或 `from_minutes`。
 证券代码用于标识标的，分类由调用方按回测期间的真实身份和资格指定。`Instrument.kind`
 与预设不一致会失败。混合包含科创板的长历史时，科创板规则从开市日期开始，之前的行情
 必须是 `unlisted`；提前声明为交易中会因缺少历史规则失败。

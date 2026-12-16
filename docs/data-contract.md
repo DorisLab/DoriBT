@@ -1,20 +1,22 @@
 # 行情与数据
 
-本页定义 MarketData 的输入、时点和验证规则。分红送转见[权益模型](corporate-actions.md)，沪深预设见[市场支持矩阵](china-market.md)。
+本页定义 MarketData 的输入、时点和验证规则。分红送转见[权益模型](corporate-actions.md)，沪深北预设见[市场支持矩阵](china-market.md)。
 
 ## 接入数据
 
-分钟入口为 `MarketData.from_minutes`：日期日历仍只含交易日，行提供带 +08:00 的 `timestamp` 及 `phase`，`frequency` 为 1min／5min。每个日期／证券必须覆盖完整时段网格，详见[分钟数据与时间契约](minute-execution.md)。以下日线契约适用于 `from_records`、`from_csv` 和可选的 `from_doridata`。
+分钟入口为 `MarketData.from_minutes`：日期日历仍只含交易日，行提供带 +08:00 的 `timestamp` 及 `phase`，`frequency` 为 1min／5min。每个日期／证券必须覆盖完整时段网格，详见[分钟数据与时间契约](minute-execution.md)。下述日线价格、状态和规则约束适用于 `from_arrays`、`from_records`、`from_csv` 和可选的 `from_doridata`。
+
+`MarketData.from_arrays` 只接受关键字参数。日线矩阵的行跟随 `calendar`，列跟随 `instruments`，形状均为 `(交易日数, 证券数)`。状态相同时可传一个 `TradingStatus` 或对应字符串，逐格状态使用整数矩阵。无价的未上市、退市位置填 `np.nan`，成交量填零。全表无限价时两项限价显式传 `None`，部分无限价时对应两格均填 `np.nan`。详见[矩阵示例与字段表](guide/data.md)。
 
 `MarketData.from_records(rows, calendar=..., instruments=..., rules=..., source=..., actions=..., adjustments=...)` 接受字典行；`MarketData.from_csv(path, ...)` 接受相同字段的 UTF-8 CSV（允许 BOM）。构造后数据不可修改，行自动按交易日和声明的证券顺序排列。交易日、证券、规则和来源由数据提供层组织一次，策略只接收验证后的对象，不重复填写规则。
 
 `MarketData.from_doridata` 按独立日历逐证券下载未复权日线，将 OHLC 和成交量与 `SessionFacts` 中的逐日价格边界、交易状态合并后，经过同样的字段与历史规则检查。`data.source` 记录连接器版本和每只证券实际选用的来源，也可附加交易事实出处。[选源、交叉核价与示例](guide/data.md)
 
-完整人工数据示例见 [market_data.py](https://github.com/DorisLab/DoriBT/blob/main/examples/market_data.py)。沪深股票与 ETF 可通过 `china_rules` 使用历史预设；自定义规则通过 `RuleBook` 声明有效期、来源和版本。
+完整人工数据示例见 [market_data.py](https://github.com/DorisLab/DoriBT/blob/main/examples/market_data.py)。沪深北股票与支持的场内 ETF 可通过 `china_rules` 使用历史预设；自定义规则通过 `RuleBook` 声明有效期、来源和版本。
 
 ## 价格和状态
 
-每个交易日、每个证券恰有一行，字段全部必需：
+字典行和 CSV 中，每个交易日、每个证券恰有一行，必须提供下列字段。矩阵输入的日期和证券由两个轴给出。
 
 | 字段 | 契约 |
 | --- | --- |
@@ -26,7 +28,7 @@
 
 上市前和退市后必须有显式行，价格及边界为空；它们在 `prices("close")` 等只读矩阵中返回 NaN。证券不能从已上市回到未上市，也不能在退市后重新交易。交易日历必须非空、严格递增，缺行、重复行、日历外数据和未知证券全部报错。使用独立交易所日历，缺失的整日行情也会在构造时被发现。
 
-报价内部按万分之一元精确存储，随后按当期最小价位检查。不支持的精度和非有限数值直接报错，不自动四舍五入行情。指标层获得元为单位的浮点数组；此数组不会被用于反向修正账本。复权研究价单独定义时点和用途，不作为记账价格输入。
+报价内部按万分之一元精确存储，随后按当期最小价位检查。有效报价必须有限，超出支持精度会报错。矩阵中约定的 `NaN` 只用于缺省价格和边界。指标层获得元为单位的浮点数组；此数组不会被用于反向修正账本。复权研究价单独定义时点和用途，不作为记账价格输入。
 
 ## 按决策时点复权的研究视图
 
