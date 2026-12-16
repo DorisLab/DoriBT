@@ -1,6 +1,8 @@
 # 安装
 
-当前版本为 **0.10.1 Beta**。安装指定版本可运行 `python -m pip install "doribt==0.10.1"`。如果已安装早期的 1.x 包，请在独立环境中显式指定此版本，保留原研究环境以便复核。
+当前版本为 **0.10.1 正式版**。安装指定版本可运行 `python -m pip install "doribt==0.10.1"`。如果已安装早期的 1.x 包，请在独立环境中显式指定此版本，保留原研究环境以便复核。
+
+[GitHub 正式版](https://github.com/DorisLab/DoriBT/releases/tag/v0.10.1) 沿用首次发布的安装包和校验值。[PyPI](https://pypi.org/project/doribt/0.10.1/) 仍显示首次上传时的 Beta 分类。已经安装 `0.10.1` 的用户无需重装。
 
 DoriBT 支持 Windows 和 Linux 上的 CPython 3.13–3.15。按行情来源选择安装命令。
 
