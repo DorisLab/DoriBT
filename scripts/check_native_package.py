@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BINARY_SUFFIXES = (".so", ".pyd", ".dll", ".dylib", ".o", ".a")
 NATIVE_NAME = "doribt/_native_records.abi3.so"
 ENGINEERING_SENTINEL = "engineering/history/package-exclusion-sentinel.json"
-LOCAL_DIRECTORIES = (".idea", ".vscode", ".quality")
+LOCAL_DIRECTORIES = (".idea", ".vscode", ".quality", ".hypothesis")
 
 SMOKE = """
 import importlib.util, json, os, sys

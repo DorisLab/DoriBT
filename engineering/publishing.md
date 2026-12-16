@@ -10,9 +10,13 @@
 | `milestone/*` 标签，排除 `milestone/docs/*` | `ci.yml` | 跨平台质量检查 |
 | `v*` 标签 | `publish.yml` | 复用质量矩阵，通过后构建并发布 PyPI |
 | `milestone/docs/*` 标签 | `docs.yml` | 文档构建、教程执行和 Pages 部署 |
-| GitHub Release 正式发布 | `docs.yml` | 发布该版本携带的文档工作流和手册 |
+| GitHub Release 发布（含预览版） | `docs.yml` | 发布该版本携带的文档工作流和手册 |
 
 发行和文档标签必须指向已合入 main 的提交。已经发布的版本和标签不可覆盖；修正包内容需发布新版本。只有文档变化时，创建新的文档里程碑标签，例如 `milestone/docs/0.2.0-2`。
+
+## Beta 版本约定
+
+当前开发系列采用三段式 0.x.y，PyPI 分类为 `Development Status :: 4 - Beta`，GitHub Release 标为预览版。普通安装可以解析这些包。公开接口和结果兼容性经过独立研究项目验证后，再评估稳定版。保留改号前的验收证据，后续发行避开原 1.0.0、1.1.0 的归档文件名和标签。
 
 ## 本地检查
 

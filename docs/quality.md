@@ -38,7 +38,7 @@ uv run --no-sync python scripts/check.py --backend numba --audit
 
 覆盖率包含分支并列出遗漏位置，用于找缺失行为；当前不以一个百分比代替关键案例，也不为凑数字添加同义测试。生成式测试采用固定的可复现配置并由 Hypothesis 缩减失败输入；独立预期使用 Decimal，不能导入内核的计费或记账函数计算答案。
 
-引擎 CI 为 Windows／Linux × Python 3.13／3.14／3.15 × 基础安装／Numba 安装，共 12 个检查组合；另以两系统验证 Python 3.13＋NumPy 2.1.3／Numba 0.61.2 和 Python 3.14＋NumPy 2.3.5／Numba 0.63.1 四个旧依赖组合，并执行依赖审计与凭据扫描。`milestone/**`（排除 `milestone/docs/**`）直接运行；`v*` 由发布工作流复用同一套门禁，通过后构建并上传 PyPI。`milestone/docs/**` 与正式 GitHub Release 的 published 事件仅触发文档构建、教程验证及 Pages 发布。引擎里程碑可手动触发；普通提交、分支 push 和 PR 更新均不触发。工作流固定 Action 提交，默认只读，仅部署 job 获得对应发布权限。
+引擎 CI 为 Windows／Linux × Python 3.13／3.14／3.15 × 基础安装／Numba 安装，共 12 个检查组合；另以两系统验证 Python 3.13＋NumPy 2.1.3／Numba 0.61.2 和 Python 3.14＋NumPy 2.3.5／Numba 0.63.1 四个旧依赖组合，并执行依赖审计与凭据扫描。`milestone/**`（排除 `milestone/docs/**`）直接运行；`v*` 由发布工作流复用同一套门禁，通过后构建并上传 PyPI。`milestone/docs/**` 与 GitHub Release（含预览版）的 published 事件仅触发文档构建、教程验证及 Pages 发布。引擎里程碑可手动触发；普通提交、分支 push 和 PR 更新均不触发。工作流固定 Action 提交，默认只读，仅部署 job 获得对应发布权限。
 
 文档入口：`uv sync --locked --group docs` 后运行 `uv run --no-sync python scripts/check_docs.py`。它严格构建 Sphinx、检查生成页面的内部链接／锚点／资源，将示例复制到临时目录执行，并验证教程正文的 Python 片段。`--python <path>` 可改用从 PyPI 安装的独立环境，`--backend numba` 验证可选后端。文档构建依赖不进入运行依赖。
 
