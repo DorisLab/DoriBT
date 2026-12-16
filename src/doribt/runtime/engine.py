@@ -39,10 +39,10 @@ def _schedule(
 
 
 class Backtest:
-    """Long-only daily cash account with ordinary domestic individual dividend tax.
+    """以日线或分钟线回放一个只做多的现金账户，所有证券共享资金。
 
-    Decisions made at a session's close first execute at the next supplied open.
-    Raw prices, rule periods and distribution facts belong to ``MarketData``.
+    策略在 bar 结束时决策，新委托最早在下一根 bar 撮合。
+    原始价格、交易日历、分时段生效的规则和公司行动由 MarketData 提供。
     """
 
     def __init__(
@@ -107,7 +107,7 @@ class Backtest:
         backend: str | None = None,
         workers: int = 1,
     ) -> Iterator[tuple[str, BacktestResult]]:
-        """依次交付结果。workers 大于 1 时要求所有目标满足完整 Numba 编译条件。"""
+        """按输入顺序逐个产出 (名称, 结果)。workers 大于 1 时要求完整的 Numba 编译路径。"""
         selected = self._backend(backend)
         prepared = self._inputs()
         engine = copy(self)
@@ -132,7 +132,11 @@ class Backtest:
         backend: str | None = None,
         decision_on: Sequence[DateLike] | None = None,
     ) -> BacktestResult:
-        """显式指定决策时点时，仅省略其余回调。撮合、结算与估值仍逐 bar 进行。"""
+        """回放一个独立账户并返回 BacktestResult。
+
+        函数策略可用 decision_on 指定回调时点。其他 bar 仍处理撮合、结算与估值。
+        预计算目标须覆盖完整时间轴，不接受 decision_on。
+        """
         if isinstance(strategy, (PositionTargets, WeightTargets)):
             strategy.validate(self.data)
         return self._run(

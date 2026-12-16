@@ -1,1 +1,1 @@
-"""DoriBT market implementation; public API is exported by doribt."""
+"""行情、证券与规则实现。公共接口由 doribt 导出。"""

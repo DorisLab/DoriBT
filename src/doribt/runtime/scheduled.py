@@ -1,4 +1,4 @@
-"""Precomputed targets skip stable intervals, retaining the formal broker and rights books."""
+"""为预计算目标跳过状态稳定的区间，沿用逐 bar 撮合和权益登记逻辑。"""
 
 from collections.abc import Callable, Mapping
 from typing import cast
@@ -43,8 +43,8 @@ class ScheduledRun(BarRun):
         )
         boundaries[1:] |= days[1:] != days[:-1]
         boundaries[:-1] |= days[1:] != days[:-1]
-        # Inactive rows have no compiled rule. Submission uses the preceding row,
-        # so inspect both the transition bar and its successor without skipping.
+        # 非活跃行没有编译后的规则，提交委托时又会读取前一行。
+        # 状态切换当根 bar 和下一根 bar 都必须逐根处理。
         statuses = self.compiled.market[:, :, STATUS]
         transitions = np.any(statuses[1:] != statuses[:-1], axis=1)
         boundaries[1:] |= transitions
@@ -83,7 +83,7 @@ class ScheduledRun(BarRun):
                 self.book.place(session, symbol, "target", int(series[index]))
 
     def _can_scan(self, index: int) -> bool:
-        """Do not skip a bar that must fulfill an intent or issue a child order."""
+        """需要实现目标或提交子单的 bar 必须交给常规撮合处理。"""
         quantities = self.holdings[index] + self.pending_shares[index]
         for symbol, intent in self.book.pending.items():
             column = self.columns[symbol]
@@ -93,7 +93,7 @@ class ScheduledRun(BarRun):
             if child in self.broker.active:
                 continue
             if intent.reason == "target_below_minimum":
-                continue  # Rules cannot change inside a trading date.
+                continue  # 同一交易日内适用的规则保持不变。
             if child is None:
                 return False
             order = self.broker.order_state(child)
@@ -127,7 +127,7 @@ class ScheduledRun(BarRun):
             self.broker.config,
         )
         if end > start:
-            # Preserve the final no-fill reason, timestamp and reservations exactly.
+            # 即使没有成交，也要保留最终原因、时间戳和冻结量。
             self._open(end - 1)
             self._close(end - 1)
             self._copy_span(start, end)

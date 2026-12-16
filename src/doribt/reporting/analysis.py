@@ -1,4 +1,4 @@
-"""Documented close-to-close research metrics, separate from fixed-point accounting."""
+"""以相邻收盘权益计算研究指标，账户记账继续使用定点金额。"""
 
 from math import expm1, isfinite, log1p, sqrt
 from typing import TYPE_CHECKING
@@ -16,7 +16,7 @@ Statistics = dict[str, float | int | None]
 
 
 def returns(equity: FloatArray) -> FloatArray:
-    """First close is the baseline; zero/negative denominators are undefined."""
+    """以首个收盘权益为基准。前一期权益非正时，该期收益记为 NaN。"""
     values = np.full(len(equity), np.nan)
     values[0] = 0.0
     np.divide(equity[1:], equity[:-1], out=values[1:], where=equity[:-1] > 0)
@@ -48,7 +48,7 @@ def finite(value: float) -> float | None:
 
 
 def _deviation(values: FloatArray) -> float:
-    # A truly constant float series has no risk; reduction rounding can leave tiny noise.
+    # 常数序列的风险为零。浮点归约可能让标准差残留极小的舍入误差。
     return 0.0 if np.all(values == values[0]) else float(np.std(values, ddof=1))
 
 

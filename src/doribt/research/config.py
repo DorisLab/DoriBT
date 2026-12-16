@@ -1,4 +1,4 @@
-"""One explicit runtime configuration for daily and minute research."""
+"""日线与分钟线共用的账户、费用、撮合和计算后端配置。"""
 
 from dataclasses import dataclass, field
 from typing import Literal, cast
@@ -11,6 +11,8 @@ from doribt.validation import Number, amount
 
 @dataclass(frozen=True, kw_only=True)
 class RunConfig:
+    """配置初始资金（元）、交易费用、撮合方式和后端。滑点在 execution 中设置。"""
+
     initial_cash: Number = 100_000
     costs: Costs = field(default_factory=Costs)
     execution: BarExecution = field(default_factory=BarExecution)
@@ -27,6 +29,7 @@ class RunConfig:
             raise ValueError("backend must be python or numba")
 
     def to_dict(self) -> dict[str, object]:
+        """将配置展开成可传给 from_dict 的参数字典。佣金用比例，最低佣金用元。"""
         commission, minimum, _ = map(int, self.costs.compile())
         slip = self.execution.slippage
         if isinstance(slip, FixedTicks):
@@ -48,6 +51,7 @@ class RunConfig:
 
     @staticmethod
     def schema() -> ParameterSet:
+        """返回运行参数的类型、范围和默认值，供校验输入或构造表单。"""
         return ParameterSet(
             {
                 "initial_cash": Parameter(
@@ -114,6 +118,7 @@ class RunConfig:
 
     @classmethod
     def from_dict(cls, values: dict[str, object]) -> "RunConfig":
+        """校验平铺的参数字典并补全默认值。未知参数和非整数跳数会报错。"""
         resolved = cls.schema().resolve(values)
         size = float(str(resolved["slippage_value"]))
         kind = resolved["slippage_kind"]

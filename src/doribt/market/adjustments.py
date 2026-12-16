@@ -1,4 +1,4 @@
-"""Source-provided price adjustments applied only when known at the decision date."""
+"""按决策时点已知的事件调整研究价格，因子由来源方提供。"""
 
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException
@@ -16,11 +16,10 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class PriceAdjustment:
-    """Multiply prices preceding this action's ex-date by ``factor``.
+    """将除权日前的历史价格乘以本次事件的单次因子 factor。
 
-    This is one event's factor, not a vendor's cumulative latest-date factor.
-    Account distributions and the market's reference price can differ, so an
-    account's per-share cash entitlement is not used to guess this value.
+    研究价格只纳入截至决策时点已知且生效的事件。请逐次提供因子，
+    避免使用面向最新日期的累计复权因子。账户的每股现金权益不能代替该因子。
     """
 
     action_id: str
@@ -65,7 +64,7 @@ def adjust(
     end: int,
     symbols: tuple[str, ...],
 ) -> None:
-    """Adjust a writable slice in place; only events crossing its time window matter."""
+    """在可写价格切片上原地复权，只应用与当前窗口相关的公司行动。"""
     first = data.sessions[data.day_index(start)]
     last = data.sessions[data.day_index(end - 1)]
     factors = {item.action_id: item for item in data.adjustments}

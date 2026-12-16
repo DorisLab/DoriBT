@@ -1,1 +1,1 @@
-"""Parameter declarations and research output contracts."""
+"""策略参数声明与自定义研究输出的约束。"""

@@ -1,4 +1,4 @@
-"""Integer daily open execution shared by Python and the optional JIT backend."""
+"""Python 与可选的 JIT 后端共用的日线开盘撮合，金额按整数运算。"""
 
 from collections.abc import Callable
 from functools import lru_cache
@@ -14,19 +14,19 @@ type Executor = Callable[
     [int, IntArray, IntArray, IntArray, IntArray, IntArray, int], tuple[int, IntArray]
 ]
 
-# Market columns. Inactive and missing limits use zero; raw prices are always positive.
+# 行情列。非活跃行缺失的价格、未设置的涨跌停价均用零占位，有效原始价格为正。
 OPEN, STATUS, UPPER, LOWER, TICK, MINIMUM, BUY_STEP, SELL_STEP = range(8)
 STAMP, TRANSFER, VOLUME, ODD_LOT = range(8, 12)
 SELL_MINIMUM, ORDER_MAXIMUM = range(12, 14)
-# Output: signed fill, price, commission, stamp duty, transfer fee, reason.
+# 输出列依次为带方向的成交量、价格、佣金、印花税、过户费和原因码。
 QUANTITY, PRICE, COMMISSION, STAMP_FEE, TRANSFER_FEE, REASON = range(6)
-# Reasons, also exposed by name through Order records.
+# 数值原因码在公开的 Order 记录中映射为 Reason 枚举。
 OK, SUSPENDED, INACTIVE, UPPER_BLOCK, LOWER_BLOCK, NO_VOLUME = range(6)
 INVALID_QUANTITY, CASH_SHORT, SELLABLE_SHORT, POSITION_SHORT, BAD_PRICE = range(6, 11)
 
 
 def fee(notional: int, rate: int) -> int:
-    """Half-up to a cent without multiplying two unbounded int64 values."""
+    """将费用四舍五入到分。按商和余数分算，避免两个 int64 大数直接相乘。"""
     denominator = 100_000_000
     cents = (notional // denominator) * rate
     cents += ((notional % denominator) * rate + denominator // 2) // denominator
@@ -40,7 +40,7 @@ def charges(
 
 
 def buy_size(requested: int, price: int, available: int, rule: IntArray, costs: IntArray) -> int:
-    """Largest legal quantity including fees, with logarithmic affordability search."""
+    """二分查找预算内能支付全部费用的最大合法买入数量。"""
     minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
     if requested < minimum or (requested - minimum) % step:
         return -1

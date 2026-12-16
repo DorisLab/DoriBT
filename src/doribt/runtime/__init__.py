@@ -1,1 +1,1 @@
-"""DoriBT runtime implementation; public API is exported by doribt."""
+"""策略调度、委托生命周期与回放实现。公共接口由 doribt 导出。"""

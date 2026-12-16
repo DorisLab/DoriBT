@@ -12,6 +12,8 @@ from doribt.validation import DateLike, day
 
 @dataclass(frozen=True)
 class CoverageIssue:
+    """日线覆盖检查发现的一项问题，按证券、交易日和字段定位。"""
+
     symbol: str
     session: str
     field: str

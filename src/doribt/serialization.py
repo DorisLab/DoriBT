@@ -1,4 +1,4 @@
-"""Canonical finite JSON shared by run metadata and research extensions."""
+"""运行记录和研究输出共用的规范 JSON 序列化，拒绝非有限值。"""
 
 import hashlib
 import json

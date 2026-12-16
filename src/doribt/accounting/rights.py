@@ -1,4 +1,4 @@
-"""Record-date ownership, receivables, share credit and subsequent availability."""
+"""处理登记日持仓、应收权益、股份到账和可卖日期。"""
 
 from bisect import bisect_left
 from dataclasses import dataclass
@@ -17,11 +17,15 @@ from doribt.validation import MAX_MONEY, day, integer
 
 
 class UnsupportedCorporateAction(ValueError):
+    """引擎无法按支持的规则处理公司行动时抛出的 ValueError。"""
+
     pass
 
 
 @dataclass(frozen=True)
 class CorporateEvent:
+    """按交易日记录一项公司行动的处理步骤，金额以万分之一元计。"""
+
     session: date
     action_id: str
     symbol: str
@@ -43,6 +47,8 @@ class Entitlement:
 
 @dataclass(frozen=True)
 class EntitlementRecord:
+    """记录登记日符合条件的持仓量、应得现金和股份，以及各自的入账状态。"""
+
     action_id: str
     symbol: str
     record_date: date

@@ -1,4 +1,4 @@
-"""Persistent position intents issue daily child orders through the same broker."""
+"""将持续持仓目标拆成当日子单，由同一个撮合账户管理。"""
 
 from datetime import date
 
@@ -78,7 +78,7 @@ class BarIntentBook(IntentBook):
     def _issue(self, index: int, column: int, intent_id: int, difference: int) -> None:
         broker = self.broker
         previous = self.children.get(intent_id)
-        # A rejected/day-expired child is retried on the next trading day, not every minute.
+        # 当日子单被拒或过期后，持续目标等到下一交易日再试，避免每分钟重复提交。
         if previous is not None:
             order = broker.order_state(previous)
             if (

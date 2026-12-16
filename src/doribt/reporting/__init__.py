@@ -1,1 +1,1 @@
-"""DoriBT reporting implementation; public API is exported by doribt."""
+"""结果分析与导出实现。公共接口由 doribt 导出。"""

@@ -1,4 +1,4 @@
-"""Scan stable-order intervals without changing the broker or accounting state."""
+"""在订单状态稳定的区间内查找首次可能成交的 bar，扫描本身不修改账户和委托。"""
 
 from collections.abc import Callable
 from functools import lru_cache
@@ -23,11 +23,10 @@ def next_fill(
     costs: IntArray,
     config: IntArray,
 ) -> int:
-    """Return the first possible fill; all earlier bars leave resources unchanged.
+    """定位第一根可能成交的 bar，之前各根的可用资源均保持不变。
 
-    Scheduled targets have at most one active child per security. No fills means
-    shared cash and participation usage cannot change; stop before the first fill
-    and let the normal broker apply its sell-first ordering and reservations.
+    同一证券最多只有一个生效的子单。没有成交时，共享现金和已用成交容量都不变。
+    扫描在首个潜在成交处停止，交给常规撮合按先卖后买的顺序处理冻结和成交。
     """
     if not len(columns):
         return stop
@@ -44,7 +43,7 @@ def next_fill(
 
 @lru_cache(maxsize=1)
 def accelerated_scan() -> Scanner:
-    accelerated()  # Register exactly the same numeric matcher helpers.
+    accelerated()  # 扫描逻辑与实际撮合注册同一组数值函数，避免判断条件分叉。
     from numba import njit
     from numba.extending import register_jitable
 
@@ -61,7 +60,7 @@ def scanner(backend: str) -> Scanner:
 
 
 def value_span(closes: IntArray, quantities: IntArray, cash: int) -> IntArray:
-    """Batch valuation with the same bounds as Account.value, before int64 arithmetic."""
+    """批量估值。在 int64 运算前按 Account.value 的相同边界检查数值。"""
     equity = np.full(len(closes), cash, dtype=np.int64)
     if np.any(quantities > 1_000_000_000):
         raise OverflowError("economic share quantity exceeds supported bounds")

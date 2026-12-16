@@ -1,4 +1,4 @@
-"""Immutable, finite research values in a namespace separate from accounting."""
+"""保存带命名空间的不可变研究输出，数值须有限或显式缺失。"""
 
 import json
 from collections.abc import Callable, Mapping, Sequence
@@ -39,6 +39,8 @@ def number(value: object) -> float | int | None:
 
 @dataclass(frozen=True)
 class Metric:
+    """记录一个带单位和说明的有限数值，缺失时用 None。"""
+
     value: float | int | None
     unit: str = ""
     description: str = ""
@@ -47,11 +49,14 @@ class Metric:
         object.__setattr__(self, "value", number(self.value))
 
     def to_dict(self) -> dict[str, object]:
+        """返回包含数值、单位和说明的字典，缺失值保留为 None。"""
         return {"value": self.value, "unit": self.unit, "description": self.description}
 
 
 @dataclass(frozen=True, kw_only=True)
 class Series:
+    """按时间轴逐点记录有限数值。每个时点必须有一项，缺失时填 None。"""
+
     sessions: Sequence[DateLike]
     values: Sequence[float | int | None]
     unit: str = ""
@@ -66,6 +71,7 @@ class Series:
         object.__setattr__(self, "values", values)
 
     def to_dict(self) -> dict[str, object]:
+        """导出时间轴、对应数值、单位和说明，保留时间对象。"""
         return {
             "sessions": list(self.sessions),
             "values": list(self.values),
@@ -76,6 +82,8 @@ class Series:
 
 @dataclass(frozen=True, kw_only=True)
 class Table:
+    """研究结果表。列名唯一，每行须恰好包含声明的全部列。"""
+
     columns: Sequence[str]
     rows: Sequence[Mapping[str, Value]]
     description: str = ""
@@ -110,12 +118,15 @@ class Table:
         )
 
     def to_dict(self) -> dict[str, Any]:
+        """导出列名、逐行数据和表格说明，保留声明的列顺序。"""
         result: dict[str, Any] = json.loads(self._json)
         return result
 
 
 @dataclass(frozen=True, kw_only=True)
 class ResearchOutput:
+    """按名称组织指标、序列和表格。三类结果共用一组名称。"""
+
     metrics: Mapping[str, Metric] = field(default_factory=dict)
     series: Mapping[str, Series] = field(default_factory=dict)
     tables: Mapping[str, Table] = field(default_factory=dict)
@@ -137,10 +148,12 @@ class ResearchOutput:
         object.__setattr__(self, "_json", encode(payload))
 
     def to_dict(self) -> dict[str, Any]:
+        """将指标、序列和表格分别展开为字典，保留结果说明。"""
         result: dict[str, Any] = json.loads(self._json)
         return result
 
     def validate(self, sessions: Sequence[DateLike]) -> None:
+        """检查每条序列的时点和顺序是否与完整回测时间轴一致。"""
         for series in self.series.values():
             if tuple(series.sessions) != tuple(sessions):
                 raise ValueError("research series sessions must exactly match result sessions")

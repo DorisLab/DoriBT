@@ -1,4 +1,4 @@
-"""Moving-average price PnL; distributions and dividend tax remain separate."""
+"""按移动平均成本计算交易价差盈亏，现金分红与股息税单独列示。"""
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field

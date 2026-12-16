@@ -1,1 +1,1 @@
-"""DoriBT kernels implementation; public API is exported by doribt."""
+"""撮合与估值的数值内核。公共接口由 doribt 导出。"""

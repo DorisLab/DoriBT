@@ -1,4 +1,4 @@
-"""Run facts and hashes without collecting environment secrets or copying strategy code."""
+"""记录可复核运行的事实与摘要，避免采集环境密钥或复制策略源码。"""
 
 import hashlib
 import inspect
@@ -98,11 +98,12 @@ def _versions(backend: str) -> dict[str, str]:
 
 @dataclass(frozen=True)
 class RunInfo:
-    """Immutable canonical JSON; ``to_dict`` returns a fresh editable copy."""
+    """以不可变的规范 JSON 保存运行来源，可用 fingerprint 比较两次运行的记录。"""
 
     json: str
 
     def to_dict(self) -> dict[str, Any]:
+        """返回运行记录的独立可编辑副本。"""
         value: dict[str, Any] = json.loads(self.json)
         return value
 
@@ -130,11 +131,10 @@ def data_info(data: MarketData) -> dict[str, object]:
 
 
 def encode_run(payload: dict[str, object], fragments: dict[str, str]) -> str:
-    """Join canonical immutable JSON fragments without re-encoding every timestamp.
+    """拼接规范 JSON 片段，避免逐次编码同一批时间戳。
 
-    Only data/target snapshots are cached; code hashes, parameters and dependency
-    versions are still captured for each run. The result remains ordinary canonical
-    JSON, byte-identical to encode() on the complete object.
+    只缓存行情和目标快照。每次运行仍采集代码摘要、参数与依赖版本。
+    输出应与对完整对象调用 encode() 的字节一致。
     """
     entries = {key: encode(value) for key, value in payload.items()} | fragments
     return "{" + ", ".join(encode(key) + ": " + entries[key] for key in sorted(entries)) + "}"

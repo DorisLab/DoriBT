@@ -1,4 +1,4 @@
-"""Exact input conversion for the baseline engine."""
+"""校验输入的范围和精度，将价格、金额与比例换算为整数单位。"""
 
 from datetime import date, datetime
 from decimal import Decimal, DecimalException, localcontext

@@ -1,4 +1,4 @@
-"""Bar execution shares the formal account, corporate-action and result lifecycle."""
+"""逐 bar 执行沿用统一的账户结算、公司行动和结果生成流程。"""
 
 from collections.abc import Callable
 from dataclasses import replace

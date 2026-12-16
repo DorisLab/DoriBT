@@ -1,4 +1,4 @@
-"""Explicit Shanghai bar-end clock; settlement always uses trading-day ordinals."""
+"""按上海时区标记 bar 结束时刻，结算使用交易日序号。"""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ def timestamp(value: object) -> datetime:
 
 
 def time_points(values: Sequence[DateLike]) -> tuple[date, ...]:
-    """Strictly aligned daily dates or aware minute endpoints, never mixed."""
+    """校验严格递增的日线日期或带时区的分钟线结束时间，禁止混用两种频率。"""
 
     def parse(value: DateLike) -> date:
         if isinstance(value, datetime) or isinstance(value, str) and "T" in value:
@@ -37,12 +37,15 @@ def time_points(values: Sequence[DateLike]) -> tuple[date, ...]:
 
 @dataclass(frozen=True)
 class MinuteClock:
+    """上海时区的分钟线结束时刻，以及每根 bar 所属的交易日下标。"""
+
     frequency: str
     timestamps: tuple[datetime, ...]
     day_indices: tuple[int, ...]
 
     @classmethod
     def build(cls, sessions: tuple[date, ...], frequency: str) -> "MinuteClock":
+        """按给定交易日生成 1min 或 5min 网格，跳过午休。调用方须先排除休市日。"""
         if frequency not in {"1min", "5min"}:
             raise ValueError("minute frequency must be 1min or 5min")
         step = 1 if frequency == "1min" else 5

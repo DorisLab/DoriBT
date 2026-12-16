@@ -1,4 +1,4 @@
-"""Corporate-action facts. Execution and tax treatment belong to the account."""
+"""公司行动的原始事实。账户层负责应用这些事实并计算税费。"""
 
 from dataclasses import asdict, dataclass
 from decimal import Decimal
@@ -9,6 +9,8 @@ from doribt.validation import MAX_MONEY, DateLike, Number, day, integer
 
 @dataclass(frozen=True, kw_only=True)
 class CorporateAction:
+    """带来源和日期的公司行动事实，描述分配、配股、合并或退市等事件。"""
+
     action_id: str
     symbol: str
     kind: Literal["distribution", "rights_issue", "merger", "delisting"]
@@ -27,6 +29,7 @@ class CorporateAction:
     registration_date: DateLike | None = None
 
     def to_dict(self) -> dict[str, object]:
+        """导出公司行动字段，未指定继承证券时省略换股相关字段。"""
         payload = asdict(self)
         if self.successor is None:
             for field in ("successor", "exchange_ratio", "registration_date"):

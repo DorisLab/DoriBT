@@ -1,4 +1,4 @@
-"""Pending targets are distinct from their one-session child orders."""
+"""分别维护持续的持仓目标和仅在一个交易日内有效的子单。"""
 
 from collections.abc import Callable
 from dataclasses import dataclass, field

@@ -1,4 +1,4 @@
-"""End-of-session sampling with initial cash retained as the first return baseline."""
+"""抽取每日最后一根 bar，首日收益以初始资金为基准。"""
 
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta

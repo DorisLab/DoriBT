@@ -1,1 +1,1 @@
-"""DoriBT accounting implementation; public API is exported by doribt."""
+"""账户与结算实现。公共接口由 doribt 导出。"""

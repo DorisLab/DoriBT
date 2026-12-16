@@ -1,4 +1,4 @@
-"""Declarative strategy parameters, validated before any callback executes."""
+"""在首次策略回调前校验声明的参数并补全默认值。"""
 
 import keyword
 from collections.abc import Mapping
@@ -13,6 +13,8 @@ type Scalar = str | int | float | bool
 
 @dataclass(frozen=True, kw_only=True)
 class Parameter:
+    """声明单个策略参数的类型、默认值，以及可选的取值范围、步长和候选值。"""
+
     type: Literal["int", "float", "str", "bool"]
     default: Scalar
     label: str = ""
@@ -47,6 +49,7 @@ class Parameter:
             raise ValueError("step must be positive")
 
     def validate(self, value: object) -> Scalar:
+        """校验并返回传入值。类型、范围、步长或选项不符时抛出 ValueError。"""
         types = {"int": (int,), "float": (int, float), "str": (str,), "bool": (bool,)}
         if type(value) not in types[self.type]:
             raise ValueError(f"expected parameter type {self.type}")
@@ -70,6 +73,7 @@ class Parameter:
                 raise ValueError("parameter does not align with step from minimum (or zero)")
 
     def to_dict(self) -> dict[str, object]:
+        """导出此参数的类型、默认值、展示信息和取值约束。"""
         result: dict[str, object] = {
             "type": {"int": "integer", "float": "number", "str": "string", "bool": "boolean"}[
                 self.type
@@ -89,6 +93,8 @@ class Parameter:
 
 @dataclass(frozen=True)
 class ParameterSet:
+    """按名称组织参数声明。多个参数之间的约束由策略检查。"""
+
     parameters: Mapping[str, Parameter]
 
     def __post_init__(self) -> None:
@@ -100,6 +106,7 @@ class ParameterSet:
         object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
 
     def resolve(self, values: Mapping[str, object] | None = None) -> dict[str, object]:
+        """拒绝未知参数，对缺省项使用默认值，返回通过校验的完整参数字典。"""
         supplied = dict(values or {})
         if any(not isinstance(name, str) for name in supplied):
             raise ValueError("parameter names must be strings")
@@ -115,6 +122,7 @@ class ParameterSet:
         return result
 
     def to_dict(self) -> dict[str, object]:
+        """按参数名导出声明与约束。实际运行参数由 resolve 返回。"""
         return {
             "type": "object",
             "additionalProperties": False,

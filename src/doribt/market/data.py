@@ -1,4 +1,4 @@
-"""Immutable, identified market inputs for the baseline multi-asset engine."""
+"""按交易日历与历史规则校验多证券行情，冻结输入并计算指纹。"""
 
 import csv
 from collections.abc import Iterable, Mapping, Sequence
@@ -28,11 +28,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class MarketData:
-    """Date × security data; columns are securities sharing an account, not runs.
-
-    Use from_arrays, from_records or from_csv to validate the complete input before execution.
-    Calendar and historical rules must be supplied explicitly by the data provider.
-    """
+    """时间 × 证券的只读行情。各列证券共享账户，须显式提供交易日历和历史规则。"""
 
     sessions: tuple[date, ...]
     instruments: tuple[Instrument, ...]
@@ -202,6 +198,7 @@ class MarketData:
         return self.clock.timestamps if self.clock else self.sessions
 
     def day_index(self, bar_index: int) -> int:
+        """将从零开始的 bar 下标映射到交易日下标。同一天的分钟线返回相同下标。"""
         return self.clock.day_indices[bar_index] if self.clock else bar_index
 
     @classmethod
@@ -217,6 +214,7 @@ class MarketData:
         actions: Sequence[CorporateAction] = (),
         adjustments: Sequence[PriceAdjustment] = (),
     ) -> "MarketData":
+        """按 1min 或 5min 网格导入分钟线。每行须包含结束时间 timestamp 与交易阶段 phase。"""
         sessions = calendar_days(list(calendar))
         clock = MinuteClock.build(sessions, frequency)
         bars = []
@@ -261,7 +259,7 @@ class MarketData:
     ) -> "MarketData":
         """从交易日 × 证券的 NumPy 矩阵导入日线。价格用元，成交量用股或份。
 
-        列顺序严格跟随 instruments。status 传统一交易状态或逐格整数状态。
+        列顺序与 instruments 一致。status 可传全表共用的状态或逐格整数矩阵。
         未上市或已摘牌的 OHLC 用 NaN。无涨跌停价时两列同时给 None，
         部分日期没有限制时在对应两格填 NaN。不会推断交易日或填补缺失行情。
         """
@@ -291,6 +289,7 @@ class MarketData:
         actions: Sequence[CorporateAction] = (),
         adjustments: Sequence[PriceAdjustment] = (),
     ) -> "MarketData":
+        """从逐行字典导入日线，按给定日历、证券和规则校验覆盖情况与行情字段。"""
         return cls(
             calendar_days(list(calendar)),
             tuple(instruments),
@@ -349,6 +348,7 @@ class MarketData:
         actions: Sequence[CorporateAction] = (),
         adjustments: Sequence[PriceAdjustment] = (),
     ) -> "MarketData":
+        """读取带表头的 UTF-8 日线 CSV，允许字节序标记，按 from_records 校验。"""
         with Path(path).open(encoding="utf-8-sig", newline="") as stream:
             return cls.from_records(
                 csv.DictReader(stream),
@@ -363,7 +363,7 @@ class MarketData:
     def prices(
         self, field: str, *, adjustment: str = "raw", as_of: DateLike | None = None
     ) -> NDArray[np.float64]:
-        """Return a read-only yuan matrix ending at an optional explicit session."""
+        """返回只读价格矩阵（元），列顺序见 symbols。按时点复权时须指定 as_of。"""
         if field not in {"open", "high", "low", "close"}:
             raise ValueError("price field must be open, high, low or close")
         end = view_end(self, adjustment, as_of)

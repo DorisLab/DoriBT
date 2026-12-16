@@ -1,4 +1,4 @@
-"""Public close callback with a time-limited history and immutable account view."""
+"""为每根 bar 结束时的回调提供截至该时点的历史和只读账户视图。"""
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -33,6 +33,8 @@ class AccountView:
 
 
 class Context:
+    """策略在当前 bar 结束时可见的行情、账户和下单接口。"""
+
     def __init__(
         self,
         data: MarketData,
@@ -65,7 +67,7 @@ class Context:
         self._recorder: Recorder | None = None
 
     def record(self, **values: float | int | None) -> None:
-        """Record finite named values at this close; omitted bars remain null."""
+        """在当前时点记录具名的有限数值。同一项每根 bar 只能写一次，未记录处为 None。"""
         if not self._active or self._recorder is None:
             raise RuntimeError("record requires an active strategy callback")
         self._recorder.record(self._index, values)
@@ -88,12 +90,13 @@ class Context:
 
     @property
     def bar_index(self) -> int:
-        """Zero-based position in the supplied calendar, including suspended sessions."""
+        """当前 bar 在完整时间轴中的下标，从零开始，含停牌时点。"""
         return self._index
 
     def history(
         self, symbol: str, *, bars: int | None = None, field: str = "close", adjustment: str = "raw"
     ) -> NDArray[np.float64]:
+        """返回单只证券截至当前 bar 的价格窗口（元）。样本不足时只返回已有数据。"""
         column = self._column(symbol)
         start, end = self._window(bars, field, adjustment)
         values = self._history[field][start:end, column].copy()
@@ -133,7 +136,11 @@ class Context:
         limit_price: Number | None = None,
         max_spend: Number | None = None,
     ) -> int:
-        """固定股数委托；max_spend 是买单含费用的累计支出上限（元）。"""
+        """提交固定数量委托，正数买入、负数卖出。默认仅下一根 bar 有效。
+
+        使用 BarExecution 时返回订单 ID，可设置有效期、限价和买单含费支出上限
+        max_spend（元）。传统日线模式返回意图 ID，仅支持默认有效期的市价委托。
+        """
         self._ready(symbol)
         quantity = integer(quantity, 1, "quantity", -1_000_000_000, 1_000_000_000)
         if not quantity:
@@ -145,12 +152,13 @@ class Context:
         return self._book.place(self.session, symbol, "order", quantity)
 
     def cancel_order(self, order_id: int) -> None:
+        """在 BarExecution 回调中按订单 ID 撤销固定数量委托的未成交部分。"""
         if not self._active or self._cancel_order is None:
             raise RuntimeError("cancel_order requires an active BarExecution callback")
         self._cancel_order(order_id)
 
     def target_positions(self, quantities: Mapping[str, int]) -> tuple[int, ...]:
-        """Persistent target shares for the supplied securities; omitted ones are unchanged."""
+        """设置持续的目标总股数或份额，按输入顺序返回意图 ID。未列出的证券保留原目标。"""
         normalized = []
         for symbol, value in quantities.items():
             self._ready(symbol)
@@ -162,10 +170,11 @@ class Context:
     def target_weights(
         self, weights: Mapping[str, Number], *, rebalance: bool = False, sizing: str = "close"
     ) -> tuple[int, ...]:
-        """按收盘或下一 bar 开盘定量一次；相同权重和模式保留原股数。
+        """按全组合权重设置目标，省略证券的权重为零。返回按 symbols 排列的意图 ID。
 
-        sizing='execution' 使用成交前的开盘权益和原始开盘价，不扣预计费用。
-        rebalance=True 重新定量，省略证券为零；费用及交易约束可能减少成交。
+        默认按收盘价定量。使用 BarExecution 时，sizing='execution' 按下一根 bar
+        成交前的开盘权益和原始开盘价定量，不扣预计费用。权重和定量模式不变时保留原股数并返回空元组，
+        rebalance=True 可强制重新定量。费用及交易约束可能减少实际成交。
         """
         if not isinstance(rebalance, bool):
             raise ValueError("rebalance must be boolean")
@@ -201,6 +210,7 @@ class Context:
         return ids
 
     def cancel(self, intent_id: int) -> None:
+        """按意图 ID 取消持续目标。BarExecution 的固定数量委托使用 cancel_order。"""
         if not self._active:
             raise RuntimeError("orders can only be changed during their close callback")
         self._book.cancel(self.session, intent_id)
