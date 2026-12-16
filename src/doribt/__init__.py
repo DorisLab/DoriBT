@@ -78,4 +78,4 @@ __all__ = [
     "Reason",
 ]
 
-__version__ = "1.1.0"
+__version__ = "0.10.0"
