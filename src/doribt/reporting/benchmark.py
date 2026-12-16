@@ -1,4 +1,4 @@
-"""An explicitly dated comparison curve; no implicit price download or alignment."""
+"""使用调用方提供的带日期基准，显式校验时间轴。"""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -12,11 +12,7 @@ from doribt.validation import DateLike
 
 @dataclass(frozen=True, kw_only=True)
 class Benchmark:
-    """Positive price/index levels, rebased at the first supplied close.
-
-    Supply total-return levels if distributions should be included. DoriBT does
-    not infer whether an external index is a price or total-return index.
-    """
+    """与结果时间轴对齐的正价格或指数点位序列，nav 以第一期为 1。"""
 
     sessions: Sequence[DateLike]
     prices: ArrayLike
@@ -51,5 +47,6 @@ class Benchmark:
         return values / float(values[0])
 
     def validate(self, sessions: Sequence[DateLike]) -> None:
+        """检查基准与结果的所有时点及顺序是否完全一致。"""
         if tuple(sessions) != self.sessions:
             raise ValueError("benchmark sessions must exactly match result sessions")

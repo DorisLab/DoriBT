@@ -293,6 +293,8 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 | `ctx.target_positions` | 目标为非负绝对数量，省略的证券保留原目标 | 按输入映射顺序返回意图 ID 元组 |
 | `ctx.target_weights` | 全组合权重，省略证券为零，合计不超过 1 | 按 `ctx.symbols` 顺序返回意图 ID 元组。`rebalance=False` 且权重与定量模式均未改变时返回 `()` |
 
+日线回测若同时省略 `config` 和 `execution`，`ctx.order` 只支持默认有效期的市价委托，返回意图 ID，使用 `ctx.cancel(intent_id)` 撤销。需要按订单 ID 撤销余量时，请显式设置 `RunConfig` 或 `BarExecution`。
+
 取消持续目标要把**单个**意图 ID 传给 `ctx.cancel(intent_id)`。固定买单的 `max_spend` 以元限制含费用总支出，`limit_price` 限制每股或每份成交价。`valid_for` 默认 `"next_bar"`，日内有效可用 `"day"`。`ctx.record` 将命名数值记录在当前决策时点。详见[策略教程](guide/strategies.md)与[订单有效期](execution-model.md)。
 
 ```{eval-rst}

@@ -1,4 +1,4 @@
-"""Validated data compiled once to numeric daily inputs."""
+"""将已校验的行情一次性转换为可跨账户复用的数值输入。"""
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
@@ -58,7 +58,7 @@ class CompiledData:
 
 @dataclass(frozen=True)
 class PreparedData:
-    """Immutable market preparation reusable across independent accounts."""
+    """准备一次后可供多个独立账户复用的只读行情。"""
 
     data: MarketData
     compiled: CompiledData
@@ -77,7 +77,7 @@ class PreparedData:
 
     @cached_property
     def intrabar(self) -> IntArray:
-        """Low/high/auction flags, needed only by scheduled bar execution."""
+        """按需提供逐 bar 撮合的最低价、最高价和竞价标记。"""
         shape = (*self.compiled.closes.shape, 3)
         if isinstance(self.data.bars, DailyBars):
             f = self.data.bars.matrices()

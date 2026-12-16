@@ -95,6 +95,7 @@ class RiskWarningPeriod:
     source: str
 
     def override(self, profiles: Mapping[str, str]) -> RuleOverride:
+        """按证券所属市场生成风险警示期间的每日买入申报上限覆盖规则。"""
         supported = {
             "sse_main": (RULES_2026, 500_000, SSE_NEW),
             "szse_main": (RULES_2026, 500_000, SZSE_NEW),

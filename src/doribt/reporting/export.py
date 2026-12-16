@@ -1,4 +1,4 @@
-"""Standard tables and canonical metadata, staged before a no-replace publish."""
+"""在临时目录生成并校验表格和元数据，发布时拒绝覆盖已有目录。"""
 
 import csv
 import hashlib
@@ -226,7 +226,7 @@ def export(
     destination = destination.absolute()
     if os.path.lexists(destination):
         raise FileExistsError(f"export destination already exists: {destination}")
-    # Require an existing parent; exporting never implicitly creates an arbitrary directory tree.
+    # 父目录须已存在，导出只创建最后一级目录。
     parent = destination.parent.resolve(strict=True)
     destination = parent / destination.name
     with tempfile.TemporaryDirectory(prefix=f".{destination.name}-", dir=parent) as temporary:
@@ -249,7 +249,7 @@ def export(
         if include_plot:
             _plot(result, folder, benchmark, daily)
         _manifest(result, folder)
-        # Read back the manifest and verify every serialized byte before publication.
+        # 发布前回读清单，对照摘要逐个核验已写入的文件。
         manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         for name, entry in manifest["files"].items():
             if _file_info(folder / name) != entry:

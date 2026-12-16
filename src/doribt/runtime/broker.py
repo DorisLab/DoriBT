@@ -1,4 +1,4 @@
-"""Order lifetime, reservations and immutable fill records around the numeric matcher."""
+"""围绕数值撮合处理订单有效期、资金与份额冻结以及逐笔成交。"""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -251,7 +251,7 @@ class Broker:
         order = self._orders[item.order_id - 1]
         bar = self.data.bars[index * len(self.data.symbols) + column]
         if not item.buying:
-            # Newly settled shares may fund an order submitted at yesterday's final close.
+            # 前一交易日最后一根 bar 提交的卖单可以使用今天新解锁的份额。
             self._reservations(item, int(item.values[BUDGET]), 0)
             self._reserve(item)
         if bar.phase == "auction":
@@ -281,8 +281,8 @@ class Broker:
         quantity, price, commission, stamp, transfer, reason = map(int, row)
         order = self._orders[item.order_id - 1]
         cost = quantity * price + commission + stamp + transfer
-        # A sale can raise cash toward unpaid tax even when it cannot clear all tax at once.
-        # Existing buy reservations still cannot fund the sale's fees.
+        # 卖出所得可用于部分清偿欠税，无须一笔还清。
+        # 卖出费用仍不能占用已为买单冻结的资金。
         if quantity < 0 and self.account.cash - cost < self.frozen_cash:
             row[:] = (0, 0, 0, 0, 0, 7)
             quantity, cost, commission, stamp, transfer, reason = 0, 0, 0, 0, 0, 7

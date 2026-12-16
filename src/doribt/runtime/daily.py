@@ -162,7 +162,7 @@ class _Run:
             self.costs,
             self.rights.tax.payable,
         )
-        # Record in actual execution order so replay uses sale proceeds for later buys.
+        # 按实际成交顺序记账，让回放中的后续买单可以使用前面卖出的资金。
         columns = sorted(range(len(requests)), key=lambda column: (requests[column] > 0, column))
         for column in columns:
             if requests[column]:
@@ -204,7 +204,7 @@ class _Run:
     def _target_request(self, index: int, column: int, quantity: int) -> int:
         rule = self.compiled.market[index, column]
         maximum = int(rule[ORDER_MAXIMUM])
-        # Inactive rows have no rule; retain the request for an explicit market rejection.
+        # 非活跃行没有适用规则，保留请求以便明确记录拒单原因。
         if not maximum or abs(quantity) <= maximum:
             return quantity
         if quantity < 0:
@@ -214,7 +214,7 @@ class _Run:
         remainder = quantity - size
         if 0 < remainder < minimum:
             size -= (minimum - remainder + step - 1) // step * step
-        # Preserve the original invalid request if no legal first child fits.
+        # 首笔子单无法满足数量规则时保留原始请求，供后续拒单处理。
         return size if size >= minimum else quantity
 
     def _close(self, index: int) -> None:

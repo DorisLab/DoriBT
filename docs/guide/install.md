@@ -1,15 +1,15 @@
 # 安装
 
-当前版本为 **0.10.0 Beta**。安装指定版本可运行 `python -m pip install "doribt==0.10.0"`。如果已安装早期的 1.x 包，请在独立环境中显式指定此版本，保留原研究环境以便复核。
+当前版本为 **0.10.1 Beta**。安装指定版本可运行 `python -m pip install "doribt==0.10.1"`。如果已安装早期的 1.x 包，请在独立环境中显式指定此版本，保留原研究环境以便复核。
 
 DoriBT 支持 Windows 和 Linux 上的 CPython 3.13–3.15。按行情来源选择安装命令。
 
 | 用途 | 安装命令 |
 | --- | --- |
-| 读取免费日线，运行本手册的快速回测 | `python -m pip install "doribt[doridata]==0.10.0"` |
-| 使用已有 NumPy 矩阵、CSV 或 DataFrame | `python -m pip install "doribt==0.10.0"` |
-| 已有行情，使用 Numba 加速 | `python -m pip install "doribt[numba]==0.10.0"` |
-| 同时使用免费日线、Numba 加速与 Matplotlib 绘图 | `python -m pip install "doribt[doridata,numba,plot]==0.10.0"` |
+| 读取免费日线，运行本手册的快速回测 | `python -m pip install "doribt[doridata]==0.10.1"` |
+| 使用已有 NumPy 矩阵、CSV 或 DataFrame | `python -m pip install "doribt==0.10.1"` |
+| 已有行情，使用 Numba 加速 | `python -m pip install "doribt[numba]==0.10.1"` |
+| 同时使用免费日线、Numba 加速与 Matplotlib 绘图 | `python -m pip install "doribt[doridata,numba,plot]==0.10.1"` |
 
 基础包只依赖 NumPy。`doridata`、`numba` 与 `plot` 可以自由组合。使用 Numba 时在回测配置中指定 `RunConfig(backend="numba")`。首次运行需要编译，重复试参时可复用同一份行情。[后端与计时范围](../performance.md)
 
@@ -22,7 +22,7 @@ python -m venv .venv
 在 Windows PowerShell 中运行 `.venv\Scripts\Activate.ps1`，在 Linux 中运行 `source .venv/bin/activate`。激活后，在同一终端安装并检查版本。
 
 ```sh
-python -m pip install "doribt[doridata]==0.10.0"
+python -m pip install "doribt[doridata]==0.10.1"
 python -c "import doribt; print(doribt.__version__)"
 ```
 

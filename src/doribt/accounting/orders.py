@@ -1,4 +1,4 @@
-"""Immutable public order history. All money fields are integer 1/10,000 yuan."""
+"""不可变的订单与成交记录。金额字段以万分之一元存储，便捷属性以元返回。"""
 
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -6,6 +6,8 @@ from enum import StrEnum
 
 
 class Reason(StrEnum):
+    """记录拒绝委托或限制成交的原因。NONE 表示没有限制原因。"""
+
     NONE = "none"
     SUSPENDED = "suspended"
     INACTIVE = "inactive"
@@ -29,6 +31,8 @@ REASONS = tuple(Reason)
 
 @dataclass(frozen=True)
 class Order:
+    """一笔委托的状态、成交量和未成交原因。数量带方向，正数买入，负数卖出。"""
+
     order_id: int
     intent_id: int
     session: date
@@ -96,6 +100,8 @@ class Order:
 
 @dataclass(frozen=True)
 class Fill:
+    """一笔实际成交，可通过 order_id 关联原委托。price 和 fees 以元计。"""
+
     fill_id: int
     order_id: int
     intent_id: int
@@ -150,6 +156,7 @@ class Fill:
 
     @classmethod
     def from_order(cls, fill_id: int, order: Order) -> "Fill":
+        """用订单的累计成交量、成交价和各项费用构造一条成交记录。"""
         return cls(
             fill_id,
             order.order_id,
@@ -174,6 +181,8 @@ class TargetAdjustment:
 
 @dataclass(frozen=True)
 class IntentRecord:
+    """记录策略意图及其生效、定量和结束状态。等待开盘定量时 quantity 可为 None。"""
+
     intent_id: int
     created: date
     symbol: str

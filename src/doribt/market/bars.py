@@ -1,4 +1,4 @@
-"""Row parsing. Missing fields never imply an ordinary tradable session."""
+"""解析逐行行情。缺失字段不能作为正常交易的证据。"""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -14,7 +14,7 @@ from doribt.validation import MAX_PRICE, DateLike, day, integer
 
 @dataclass(frozen=True)
 class Bar:
-    """Validated storage row; price fields use integer 1/10,000 yuan units."""
+    """已校验的单行行情，价格以万分之一元的整数存放。"""
 
     session: date
     symbol: str

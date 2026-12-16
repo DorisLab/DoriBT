@@ -1,4 +1,4 @@
-"""Single shared-account output; securities are named columns, never parameter runs."""
+"""单个共享账户的回测结果，矩阵各列对应证券。"""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -28,6 +28,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class BacktestResult:
+    """一个账户的逐 bar 权益、持仓、委托、成交与运行来源。
+
+    交易时间轴见 sessions，证券列顺序见 symbols。cash 和 equity 以元计，
+    对应的 cash_units 和 equity_units 以万分之一元计。
+    """
+
     sessions: tuple[date, ...]
     symbols: tuple[str, ...]
     initial_cash: float
@@ -64,13 +70,14 @@ class BacktestResult:
         object.__setattr__(self, "outputs", MappingProxyType(dict(self.outputs)))
 
     def with_outputs(self, name: str, output: ResearchOutput) -> "BacktestResult":
-        """Return a new result; duplicate namespaces never silently replace earlier output."""
+        """在新命名空间附加已校验的研究结果，返回新对象。名称重复会报错。"""
         name_check(name)
         if name in self.outputs:
             raise ValueError(f"output namespace already exists: {name}")
         return replace(self, outputs=dict(self.outputs) | {name: output})
 
     def analyze(self, name: str, analyzer: Analyzer) -> "BacktestResult":
+        """将本结果传给分析函数，把返回的 ResearchOutput 附到新结果的指定名称下。"""
         name_check(name)
         if name in self.outputs:
             raise ValueError(f"output namespace already exists: {name}")
@@ -142,6 +149,7 @@ class BacktestResult:
         periods_per_year: float | None = None,
         risk_free_rate: float = 0.0,
     ) -> Statistics:
+        """按原始 bar 频率统计。默认不年化，需要年化时指定每年期数 periods_per_year。"""
         return statistics(
             self,
             benchmark=benchmark,
@@ -150,7 +158,7 @@ class BacktestResult:
         )
 
     def plot(self, *, benchmark: Benchmark | None = None) -> "Figure":
-        """Return a Matplotlib Figure without opening a GUI or changing its backend."""
+        """用可选的 plot 依赖创建 Matplotlib Figure。调用方自行显示或保存图形。"""
         from doribt.reporting.plotting import plot
 
         return plot(self, benchmark)
@@ -162,7 +170,7 @@ class BacktestResult:
         periods_per_year: float = 252,
         risk_free_rate: float = 0.0,
     ) -> "ResearchReport":
-        """Daily performance, trade price PnL and monthly returns; preserves raw stats()."""
+        """按日末汇总账户，计算月度收益和交易盈亏。默认每年 252 个交易日。"""
         from doribt.reporting.report import report
 
         return report(
@@ -182,7 +190,7 @@ class BacktestResult:
         plot: bool = False,
         daily: bool = False,
     ) -> Path:
-        """Publish JSON/CSV and optional PNG to a new directory; never overwrite."""
+        """向新目录导出 JSON、CSV 和可选的 PNG，返回目录路径。目标已存在时拒绝覆盖。"""
         from doribt.reporting.export import export
 
         return export(

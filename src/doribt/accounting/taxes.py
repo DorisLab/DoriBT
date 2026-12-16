@@ -1,8 +1,7 @@
-"""Daily net-share tax lots for the ordinary domestic individual policy.
+"""按每日持股净变化为境内个人投资者建立计税批次。
 
-Sources and modeling dates are documented in docs/corporate-actions.md.
-Transaction lots are intentionally not reused: credited bonus shares and sales
-can offset in the account's daily net change.
+同日到账的送股和卖出可能相互抵销，不能直接复用逐笔成交的持仓批次。
+规则来源和建模日期见 docs/corporate-actions.md。
 """
 
 from calendar import monthrange
@@ -49,6 +48,8 @@ class TaxLot:
 
 @dataclass(frozen=True)
 class TaxLotRecord:
+    """计税持仓批次，记录取得日、数量及关联的股息红利收入。"""
+
     lot_id: int
     symbol: str
     acquired: date
@@ -67,6 +68,8 @@ class Assessment:
 
 @dataclass(frozen=True)
 class TaxRecord:
+    """记录计税日期、应付和已付税额。金额以万分之一元计。"""
+
     action_id: str
     symbol: str
     assessed: date
@@ -76,6 +79,8 @@ class TaxRecord:
 
 @dataclass(frozen=True)
 class TaxPayment:
+    """某项公司行动的实际缴税日期和金额，amount_units 以万分之一元计。"""
+
     action_id: str
     symbol: str
     session: date
@@ -101,7 +106,7 @@ class TaxBook:
         return list(self._live_lots.values())
 
     def reconcile(self, session: date, holdings: Mapping[str, int]) -> None:
-        """Reconcile registered end-of-day shares, never individual trade fragments."""
+        """按日末登记持股的净变化核对计税批次，避免按逐笔成交重复计税。"""
         for symbol, current in holdings.items():
             previous = self._registered.get(symbol, 0)
             change = current - previous

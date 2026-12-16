@@ -66,11 +66,7 @@ class _Matrix:
 
 @dataclass(frozen=True, kw_only=True)
 class PositionTargets(_Matrix):
-    """Fixed shares at each close; only changes replace a security's active target.
-
-    Omitted securities are unchanged. Equal consecutive values retain the existing
-    intention, including corporate-action adjustments to that intention.
-    """
+    """按完整时间轴声明目标总股数或份额。首次设置后，仅更新数量变化的证券。"""
 
     sessions: Sequence[DateLike]
     quantities: Mapping[str, ArrayLike]
@@ -85,6 +81,7 @@ class PositionTargets(_Matrix):
         object.__setattr__(self, "quantities", MappingProxyType(normalized))
 
     def validate(self, data: MarketData) -> None:
+        """检查目标时点、证券代码和策略部件的行情来源是否与 data 一致。"""
         if tuple(self.sessions) != data.timeline:
             raise ValueError("target sessions must exactly match market sessions")
         if set(self.quantities) - set(data.symbols):
@@ -110,6 +107,8 @@ class PositionTargets(_Matrix):
 
 @dataclass(frozen=True, kw_only=True)
 class WeightTargets(_Matrix):
+    """按完整时间轴给出目标权重。默认仅在权重变化时重新定量，可指定强制调仓时点。"""
+
     sessions: Sequence[DateLike]
     weights: Mapping[str, ArrayLike]
     rebalance: bool = False
@@ -135,6 +134,7 @@ class WeightTargets(_Matrix):
         object.__setattr__(self, "weights", MappingProxyType(normalized))
 
     def validate(self, data: MarketData) -> None:
+        """检查时间轴、证券代码和策略部件的行情来源是否与 data 一致。"""
         if tuple(self.sessions) != data.timeline:
             raise ValueError("target sessions must exactly match market sessions")
         if set(self.weights) - set(data.symbols):

@@ -1,4 +1,4 @@
-"""Numeric partial-fill matcher. Python and Numba execute the identical equations."""
+"""处理部分成交的数值撮合，Python 与 Numba 使用相同公式。"""
 
 from collections.abc import Callable
 from functools import lru_cache
@@ -24,8 +24,8 @@ from doribt.kernels.execution import (
 from doribt.validation import MAX_MONEY
 
 CAPACITY, LIMIT_PRICE, AUCTION = 11, 12, 13
-# State: remaining quantity, cumulative notional, commission paid, cash budget,
-#        reserved sellable shares, limit price (0 means market).
+# 订单状态依次为剩余数量、累计成交额、已付佣金、现金预算、
+# 已冻结的可卖份额和限价（零表示市价）。
 LEFT, NOTIONAL, PAID, BUDGET, RESERVED, LIMIT = range(6)
 STRICT, CAP, COST = range(3)
 type Matcher = Callable[[IntArray, IntArray, IntArray, IntArray, int, int, int], IntArray]
@@ -41,11 +41,11 @@ def slip_price(rule: IntArray, config: IntArray, quantity: int, used: int, buyin
     ppm = int(config[2])
     if config[1] == 2:
         share = min(1.0, (used + quantity) / max(1, int(rule[VOLUME])))
-        # Impact is an explicit floating-point modelling assumption, money remains integer.
+        # 冲击模型用浮点数估算，账户金额仍按整数记账。
         impact = op * ppm / 1_000_000 * share * share
         ticks = int(np.ceil(impact / tick))
     else:
-        # Quotient/remainder avoids overflowing op * ppm.
+        # 分开计算商和余数，避免 op * ppm 直接相乘溢出。
         delta = op // 1_000_000 * ppm
         delta += (op % 1_000_000 * ppm + 999_999) // 1_000_000
         ticks = (delta + tick - 1) // tick

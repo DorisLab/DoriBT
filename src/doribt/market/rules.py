@@ -1,4 +1,4 @@
-"""Explicit historical trading rules, independent of strategy and execution policy."""
+"""按有效期管理证券交易规则，独立于策略参数与撮合假设。"""
 
 from bisect import bisect_right
 from collections.abc import Mapping, Sequence
@@ -15,6 +15,8 @@ from doribt.validation import MAX_PRICE, DateLike, Number, day, integer, ratio
 
 @dataclass(frozen=True, kw_only=True)
 class TradingRule:
+    """定义最小价位、申报数量、结算天数和税费等规则。price_tick 以元计。"""
+
     price_tick: Number
     buy_minimum: int
     buy_step: int
@@ -58,6 +60,8 @@ class TradingRule:
 
 @dataclass(frozen=True, kw_only=True)
 class RulePeriod:
+    """单只证券一段时间内生效的规则及其来源和版本，日期含首尾。"""
+
     symbol: str
     start: DateLike
     end: DateLike
@@ -66,6 +70,7 @@ class RulePeriod:
     version: str
 
     def to_dict(self) -> dict[str, object]:
+        """导出规则及其有效区间，未启用每日买入申报上限时省略 daily_buy_limit。"""
         payload = asdict(self)
         if not self.rule.daily_buy_limit:
             del payload["rule"]["daily_buy_limit"]
@@ -84,6 +89,8 @@ class RulePeriod:
 
 @dataclass(frozen=True)
 class RuleBook:
+    """按证券和生效区间索引历史交易规则，保留规则来源、版本与覆盖声明。"""
+
     periods: tuple[RulePeriod, ...]
     preset_version: str | None = None
     profiles: tuple[tuple[str, str], ...] = ()
@@ -140,6 +147,7 @@ class RuleBook:
         }
 
     def at(self, symbol: str, session: date) -> RulePeriod:
+        """返回指定证券在该交易日的 RulePeriod。日期须在已覆盖的区间内。"""
         position = bisect_right(self._starts.get(symbol, ()), session) - 1
         if position < 0:
             raise ValueError(f"missing historical rule for {symbol} on {session}")

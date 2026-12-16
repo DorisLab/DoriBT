@@ -1,4 +1,4 @@
-"""DoriBT: A-share backtesting with explicit data, rules and accounting."""
+"""DoriBT 提供 A 股与场内 ETF 回测，显式记录行情、交易规则和账户流水。"""
 
 from doribt.accounting.costs import Costs
 from doribt.accounting.orders import Fill, IntentRecord, Order, Reason
@@ -78,4 +78,4 @@ __all__ = [
     "Reason",
 ]
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"

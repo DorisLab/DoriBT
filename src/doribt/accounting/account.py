@@ -1,4 +1,4 @@
-"""FIFO acquisition lots and trading-session settlement state."""
+"""按先进先出管理取得批次，按照交易日推进可卖数量。"""
 
 from dataclasses import dataclass
 from datetime import date

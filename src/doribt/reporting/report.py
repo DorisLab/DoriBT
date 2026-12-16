@@ -1,4 +1,4 @@
-"""A daily research report with explicit definitions and composable outputs."""
+"""将日末账户、交易分析、收益和指标定义组合为研究报告。"""
 
 import json
 from collections.abc import Mapping
@@ -27,6 +27,8 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class ResearchReport:
+    """回测的每日账户、月度收益、交易分析、统计指标及其计算口径。"""
+
     stats: Mapping[str, float | int | None]
     daily: tuple[DailyAccount, ...]
     monthly: tuple[MonthlyReturn, ...]
@@ -34,6 +36,7 @@ class ResearchReport:
     definitions: Mapping[str, object]
 
     def to_dict(self) -> dict[str, Any]:
+        """将报告展开为嵌套字典，含统计口径和每日账户记录。"""
         payload = {
             "schema": "doribt.report/1",
             "stats": dict(self.stats),
