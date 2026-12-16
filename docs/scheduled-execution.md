@@ -34,7 +34,7 @@ python examples/minute.py --precomputed --backend numba
 
 `rebalance_on` 需要按时间递增的唯一时点，必须出现在目标时间轴上。分钟策略要传具体的分钟终点。
 不能同时开启 `rebalance=True`。两种选择均保留下一根 bar 执行和样本末尾的未成交记录。
-1.0 的股数目标还会把证券提交顺序写入 `strategy.inputs.symbol_order`，因此与旧版本的目标摘要可能不同。
+从 0.9.0 起，股数目标会把证券提交顺序写入 `strategy.inputs.symbol_order`，因此与旧版本的目标摘要可能不同。
 
 (batch)=
 ## 同一份行情的独立账户
@@ -92,12 +92,12 @@ print(plan["plan"], plan["actual_backend"], plan["fallback_reasons"])
 | --- | --- |
 | `requested_backend` / `actual_backend` | 请求和实际后端；JIT 关闭时实际使用 Python |
 | `jit_enabled` | 是否启用 Numba JIT |
-| `plan` | `compiled_targets` 完整目标编译；`scheduled_segments` 分段；`bar_callbacks` 回调 |
+| `plan` | `compiled_targets` 完整目标编译；`scheduled_segments` 分段；`bar_callbacks` 按 bar 处理 |
 | `compiled_scope` | `targets_and_matching` 目标与撮合；`matching` 撮合；`none` |
 | `fallback_reasons` | 路径选择原因；完整编译时为空 |
 
 原因码包括 `python_backend`、`jit_disabled`、`corporate_actions`、`daily_buy_limit`、`custom_target`、`callback`、`legacy_execution` 和 `unsupported_plan`。计划使用 `doribt.execution-plan/1` 格式，并随 `run.json` 导出。
 
-较早的 `execution_path` 字段标识预计算或回调这一执行族，精确编译范围以 `execution_plan` 为准。引擎及依赖版本记录在同一份运行信息的 `versions` 中。
+`bar_callbacks` 也可能对应预计算目标。例如，规则包含日买入申报额度时，必须逐根 bar 核对剩余额度，`fallback_reasons` 会列出 `daily_buy_limit`。函数指定 `decision_on` 时只有选定时点才调用策略，其余 bar 仍处理账户。较早的 `execution_path` 只区分执行方式的大类，实际调度和编译范围以 `execution_plan` 为准。引擎及依赖版本见同一份运行信息的 `versions`。
 
 重复实验时，复用同一 `MarketData` 和 `Backtest`，可复用只读行情准备与证券索引；每次 `run` 都创建独立账户。Numba 首次编译后可复用缓存，适合反复比较参数、费用和目标。具体速度见[性能](performance.md)。

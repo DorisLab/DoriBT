@@ -40,7 +40,7 @@
 | `ctx.target_weights({"DEMO": 0.8}, sizing="execution")` | 在下一 bar 开盘统一估值、定量一次 | 希望按执行时价格配置仓位 |
 | `ctx.order("DEMO", 1000, max_spend=10000)` | 买入最多 1000 份，整笔含费用支出不超过 10000 元 | 明确控制单笔金额上限 |
 
-固定订单返回订单 ID，用 `cancel_order` 撤单；持仓目标返回意图 ID，用 `cancel` 取消。两种 ID 不混用。
+使用 `RunConfig` 时，`ctx.order` 返回一个订单 ID，传给 `ctx.cancel_order(order_id)`。`ctx.target_positions` 和 `ctx.target_weights` 返回意图 ID 元组。撤销一个意图时，取出对应 ID 传给 `ctx.cancel(intent_id)`。相同权重和定量模式未要求重新定量时，`target_weights` 返回空元组 `()`。
 
 `target_positions` 中省略的证券保持原目标；`target_weights` 描述整个组合，省略的证券目标为零。权重总和不得超过 1。
 

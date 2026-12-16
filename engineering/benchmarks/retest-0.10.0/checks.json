@@ -1,0 +1,105 @@
+{
+  "shared": {
+    "single_digest": "ad8a4844ce55bd682644657c17efbc434be5221935b9fb8594931195b1e5ae48",
+    "single_fills": 3404,
+    "end_equity": 1011348,
+    "parameter_digests_sha256": "170e113315ac7d828e6d18b0c69c5a254fc23fac441ceded45c1f140f6fc54bc",
+    "parameter_accounts": 600
+  },
+  "manual_market_sha256": "35b84253d1a225f859f8aa0fbc495a810ed21f004e9dbf4e6335e2e9d489e508",
+  "twelve_accounts": {
+    "days": 252,
+    "assets": 30,
+    "fills": 3540,
+    "parallel_workers": 4,
+    "seconds": {
+      "sequential": [
+        0.085755142,
+        0.091725652,
+        0.117737696,
+        0.100622925,
+        0.082393263,
+        0.112244062,
+        0.080805176
+      ],
+      "batch": [
+        0.038451398,
+        0.040119986,
+        0.043877473,
+        0.038809219,
+        0.098979895,
+        0.040433638,
+        0.039067149
+      ],
+      "components": [
+        0.04305583,
+        0.045729966,
+        0.049372847,
+        0.046359207,
+        0.046646716,
+        0.046963034,
+        0.045178277
+      ],
+      "parallel": [
+        0.04340775,
+        0.04764585,
+        0.045514673,
+        0.045670355,
+        0.039368868,
+        0.048253338,
+        0.04488097
+      ]
+    },
+    "shares_ledger_sha256": "116b323a44e3897ad42c965ca7f9ac20a3514b349aaff9d15491b1335a085179"
+  },
+  "ordinary": {
+    "preparation": 0.06450691300000244,
+    "python_callback": {
+      "median": 0.08569432999996707,
+      "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+      "plan": "bar_callbacks"
+    },
+    "python_targets": {
+      "median": 0.0826527960000476,
+      "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+      "plan": "scheduled_segments"
+    },
+    "numba_callback": {
+      "median": 0.04477163800004291,
+      "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+      "plan": "bar_callbacks"
+    },
+    "numba_targets": {
+      "median": 0.011169633999998041,
+      "ledger": "b3beffa98095723ec2e7b41f223fb3a18d061ff1ff2785a56f91eb9fa63dd9a8",
+      "plan": "compiled_targets"
+    }
+  },
+  "quota": {
+    "ordinary": {
+      "seconds": 0.004808416000003035,
+      "plan": "compiled_targets",
+      "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+      "fills": 29
+    },
+    "restricted": {
+      "seconds": 0.0162201030000233,
+      "plan": "bar_callbacks",
+      "equity": "a0e8775068f6329b86f6e50b3286c91affe912a778da10ceb17c66af3f9ff0d9",
+      "fills": 29
+    }
+  },
+  "sma": {
+    "execution_seconds": 16.16363632399998,
+    "measured_repetitions": 1,
+    "verified": true,
+    "total_fills": 1393518,
+    "max_absolute_errors": {
+      "cash": 0.0,
+      "equity": 0.0,
+      "holdings": 0.0
+    },
+    "market_sha256": "a9e59e29dac2399aca30232f1a728d0c3ff14444aa504fff39e205567b5b8cfb",
+    "targets_sha256": "95b5993a434808944d6b1e14c2e291cd2b863292979a997cc19d260d890568eb"
+  }
+}

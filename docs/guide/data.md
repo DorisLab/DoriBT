@@ -28,9 +28,9 @@
 
 ## 从 NumPy 矩阵直接导入日线
 
-如果已有开、高、低、收和成交量的二维数组，用 `MarketData.from_arrays` 可以省去逐行构造字典的开销。每个矩阵的形状都是 `(交易日数, 证券数)`，行跟随严格递增的 `calendar`，列跟随 `instruments`。导入前请按这两个轴对齐数据。NumPy 数组没有证券标签，同形状的列顺序错位无法靠数值检查发现。
+如果已有开、高、低、收和成交量的二维数组，用 `MarketData.from_arrays` 可以省去逐行构造字典的开销。矩阵须为不带掩码的 `np.ndarray`，形状都是 `(交易日数, 证券数)`，行跟随严格递增的 `calendar`，列跟随 `instruments`。导入前请按这两个轴对齐数据。NumPy 数组没有证券标签，同形状的列顺序错位无法靠数值检查发现。
 
-{download}`下载三日双证券示例 <../../examples/daily_arrays.py>`，运行 `python daily_arrays.py`。安装了加速扩展时可加 `--backend numba`。示例第二天 B 停牌，第三天两只证券各持有 100 份。
+{download}`下载三日双证券示例 <../../examples/daily_arrays.py>`，运行 `python daily_arrays.py`。安装 `doribt[numba]` 后可加 `--backend numba`，无需 C 扩展。示例第二天 B 停牌，第三天两只证券各持有 100 份。
 
 ```{literalinclude} ../../examples/daily_arrays.py
 :language: python
@@ -42,11 +42,11 @@
 | --- | --- |
 | `open`、`high`、`low`、`close` | 价格单位为元，最多四位小数，须符合当日最小价位。建议使用 `float64`。多余小数会被拒绝，请按数据来源的报价精度准备。 |
 | `volume` | 非负整数股或份，最多 10¹²。停牌、未上市及摘牌时为零。 |
-| `status` | 状态相同时传 `TradingStatus.TRADING` 等枚举或相应字符串。逐格指定时传整数矩阵，0 正常、1 停牌、2 未上市、3 已摘牌。正常和停牌均须给出正的 OHLC 估值，未上市或摘牌的四个价位均填 `np.nan`。 |
+| `status` | 统一状态可传 `TradingStatus.TRADING` 或 `"trading"`，不接受单个整数 `0`。逐格指定时传整数矩阵，0 正常、1 停牌、2 未上市、3 已摘牌。正常和停牌均须给出正的 OHLC 估值，未上市或摘牌的四个价位均填 `np.nan`。 |
 | `upper_limit`、`lower_limit` | 两项都必填。全表无限制时均传 `None`。部分格子无限制时两矩阵的对应位置均填 `np.nan`。不能用零代替缺值。 |
 | `rules`、`actions`、`adjustments` | 与逐行日线传入相同的历史规则、公司行动和调整因子。不会自动推断交易资格。 |
 
-导入时独立保存整数快照，修改输入数组不会改变回测。相同的行情、来源、日历、证券、规则和公司行动会得到与逐行入口一致的 `data.fingerprint`。`data.bars` 是只读序列，矩阵导入时按需生成单行，读取整列价格用 `data.prices("close")`。多次试参应复用 `Backtest`，详见[批量回放](../scheduled-execution.md)。分钟数据继续使用 `MarketData.from_minutes`。
+导入时独立保存整数快照，修改输入数组不会改变回测。相同的行情、来源、日历、证券、规则、公司行动和调整因子会得到与逐行入口一致的 `data.fingerprint`。`data.bars` 是只读序列，矩阵导入时按需生成单行，读取整列价格用 `data.prices("close")`。多次试参应复用 `Backtest`，详见[批量回放](../scheduled-execution.md)。分钟数据继续使用 `MarketData.from_minutes`。
 
 ## 日线 CSV
 
@@ -85,6 +85,6 @@ session,symbol,status,open,high,low,close,volume,upper_limit,lower_limit
 
 {download}`下载跨换码日离线样例 <../../examples/bse_history.py>`。芭薇股份从 837023.BJ 切换为 920123.BJ，人工行情让 101 股跨日持仓的现金、可卖量和卖出款可以逐项核算。
 
-对 CSV 的 `csv.DictReader` 或字典行调用 `inspect_daily_records(rows, calendar=days, symbols=symbols, rules=rules)`，返回全部异常的证券、日期、字段和原因。独立取得停牌或上市事实后，可传 `known_status={(symbol, day): "suspended"}` 解释缺行。缺乏事实的日期标为 unknown。检查在导入阶段运行，回测和参数扫描复用已经构造的 MarketData。
+对 CSV 的 `csv.DictReader` 或字典行调用 `inspect_daily_records(rows, calendar=days, symbols=symbols, rules=rules)`，返回 `CoverageIssue` 元组，记录逐行解析或校验问题以及缺失的证券和日期。检查会消费迭代器，后续导入请重新打开文件或使用已物化的行。它不会补出缺行，也不能替代完整的 `MarketData` 校验。独立取得停牌或上市事实后，可传 `known_status={(symbol, day): "suspended"}` 解释缺行。缺乏事实的日期标为 unknown。检查在导入阶段运行，回测和参数扫描复用已经构造的 MarketData。
 
 北交所选 `bse_stock` 并显式选用有访问条件的来源。跨 2025-10-09 换码时，默认按当日代码取数；对使用新代码保存全段历史的来源，传入 `bj_code_mode="canonical"`。持仓始终使用传入的证券标识；同一只证券的新旧代码不得同时作为两个标的。独立确认的上市前或退市后日期可填 `SessionFacts.status` 与 `source`，有独立估值的停牌日期可填 `valuation` 与 `source`。其他缺失行情仍会阻止导入。[DoriData 来源说明](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md)

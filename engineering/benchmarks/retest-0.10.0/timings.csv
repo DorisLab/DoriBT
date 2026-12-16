@@ -1,0 +1,463 @@
+engine,case,sample,seconds
+DoriBT 0.10.0 / Numba 矩阵,warm,1,0.069125116
+DoriBT 0.10.0 / Numba 矩阵,warm,2,0.063193022
+DoriBT 0.10.0 / Numba 矩阵,warm,3,0.060815444
+DoriBT 0.10.0 / Numba 矩阵,warm,4,0.060527684
+DoriBT 0.10.0 / Numba 矩阵,warm,5,0.168757835
+DoriBT 0.10.0 / Numba 矩阵,warm,6,0.061694112
+DoriBT 0.10.0 / Numba 矩阵,warm,7,0.063059001
+DoriBT 0.10.0 / Numba 矩阵,warm,8,0.061123501
+DoriBT 0.10.0 / Numba 矩阵,warm,9,0.063721313
+DoriBT 0.10.0 / Numba 矩阵,warm,10,0.061037951
+DoriBT 0.10.0 / Numba 矩阵,warm,11,0.085049475
+DoriBT 0.10.0 / Numba 矩阵,warm,12,0.06024277
+DoriBT 0.10.0 / Numba 矩阵,warm,13,0.059929994
+DoriBT 0.10.0 / Numba 矩阵,warm,14,0.060875206
+DoriBT 0.10.0 / Numba 矩阵,warm,15,0.06280741
+DoriBT 0.10.0 / Numba 矩阵,warm,16,0.060703074
+DoriBT 0.10.0 / Numba 矩阵,warm,17,0.139494915
+DoriBT 0.10.0 / Numba 矩阵,warm,18,0.065318829
+DoriBT 0.10.0 / Numba 矩阵,warm,19,0.064627302
+DoriBT 0.10.0 / Numba 矩阵,warm,20,0.067134112
+DoriBT 0.10.0 / Numba 矩阵,warm,21,0.068917657
+DoriBT 0.10.0 / Numba 矩阵,warm,22,0.064973
+DoriBT 0.10.0 / Numba 矩阵,warm,23,0.069612399
+DoriBT 0.10.0 / Numba 矩阵,warm,24,0.064660564
+DoriBT 0.10.0 / Numba 矩阵,warm,25,0.066000887
+DoriBT 0.10.0 / Numba 矩阵,warm,26,0.07355708
+DoriBT 0.10.0 / Numba 矩阵,warm,27,0.070882671
+DoriBT 0.10.0 / Numba 矩阵,warm,28,0.069981912
+DoriBT 0.10.0 / Numba 矩阵,warm,29,0.14670777
+DoriBT 0.10.0 / Numba 矩阵,warm,30,0.068386906
+DoriBT 0.10.0 / Numba 矩阵,warm,31,0.069260289
+DoriBT 0.10.0 / Numba 矩阵,warm,32,0.068530951
+DoriBT 0.10.0 / Numba 矩阵,warm,33,0.074987498
+DoriBT 0.10.0 / Numba 矩阵,warm,34,0.071762183
+DoriBT 0.10.0 / Numba 矩阵,warm,35,0.063982292
+DoriBT 0.10.0 / Numba 矩阵,warm,36,0.069881421
+DoriBT 0.10.0 / Numba 矩阵,warm,37,0.070310137
+DoriBT 0.10.0 / Numba 矩阵,warm,38,0.067425679
+DoriBT 0.10.0 / Numba 矩阵,warm,39,0.112935684
+DoriBT 0.10.0 / Numba 矩阵,warm,40,0.072249174
+DoriBT 0.10.0 / Numba 矩阵,warm,41,0.154142841
+DoriBT 0.10.0 / Numba 矩阵,warm,42,0.075547699
+DoriBT 0.10.0 / Numba 矩阵,warm,43,0.074851931
+DoriBT 0.10.0 / Numba 矩阵,warm,44,0.062576676
+DoriBT 0.10.0 / Numba 矩阵,warm,45,0.069634862
+DoriBT 0.10.0 / Numba 矩阵,warm,46,0.064254482
+DoriBT 0.10.0 / Numba 矩阵,warm,47,0.063861836
+DoriBT 0.10.0 / Numba 矩阵,warm,48,0.078431195
+DoriBT 0.10.0 / Numba 矩阵,warm,49,0.066245306
+DoriBT 0.10.0 / Numba 矩阵,warm,50,0.075414248
+DoriBT 0.10.0 / Numba 矩阵,warm,51,0.084581438
+DoriBT 0.10.0 / Numba 矩阵,warm,52,0.062411126
+DoriBT 0.10.0 / Numba 矩阵,warm,53,0.136488287
+DoriBT 0.10.0 / Numba 矩阵,warm,54,0.064315747
+DoriBT 0.10.0 / Numba 矩阵,warm,55,0.067612649
+DoriBT 0.10.0 / Numba 矩阵,warm,56,0.061528053
+DoriBT 0.10.0 / Numba 矩阵,warm,57,0.063358202
+DoriBT 0.10.0 / Numba 矩阵,warm,58,0.060697943
+DoriBT 0.10.0 / Numba 矩阵,warm,59,0.061557886
+DoriBT 0.10.0 / Numba 矩阵,warm,60,0.068036295
+DoriBT 0.10.0 / Numba 矩阵,warm,61,0.065752502
+DoriBT 0.10.0 / Numba 矩阵,warm,62,0.061223789
+DoriBT 0.10.0 / Numba 矩阵,warm,63,0.061858047
+DoriBT 0.10.0 / Numba 矩阵,warm,64,0.062270042
+DoriBT 0.10.0 / Numba 矩阵,warm,65,0.14878277
+DoriBT 0.10.0 / Numba 矩阵,warm,66,0.061866646
+DoriBT 0.10.0 / Numba 矩阵,warm,67,0.066807349
+DoriBT 0.10.0 / Numba 矩阵,warm,68,0.066131201
+DoriBT 0.10.0 / Numba 矩阵,warm,69,0.063443151
+DoriBT 0.10.0 / Numba 矩阵,warm,70,0.070637681
+DoriBT 0.10.0 / Numba 矩阵,warm,71,0.063600516
+DoriBT 0.10.0 / Numba 矩阵,warm,72,0.063379522
+DoriBT 0.10.0 / Numba 矩阵,warm,73,0.064976977
+DoriBT 0.10.0 / Numba 矩阵,warm,74,0.07034846
+DoriBT 0.10.0 / Numba 矩阵,warm,75,0.076499964
+DoriBT 0.10.0 / Numba 矩阵,warm,76,0.072000758
+DoriBT 0.10.0 / Numba 矩阵,warm,77,0.14635338
+DoriBT 0.10.0 / Numba 矩阵,warm,78,0.06359742
+DoriBT 0.10.0 / Numba 矩阵,warm,79,0.063547306
+DoriBT 0.10.0 / Numba 矩阵,warm,80,0.063230673
+DoriBT 0.10.0 / Numba 矩阵,warm,81,0.063796464
+DoriBT 0.10.0 / Numba 矩阵,warm,82,0.06118145
+DoriBT 0.10.0 / Numba 矩阵,warm,83,0.063524965
+DoriBT 0.10.0 / Numba 矩阵,warm,84,0.061613199
+DoriBT 0.10.0 / Numba 矩阵,warm,85,0.069296237
+DoriBT 0.10.0 / Numba 矩阵,warm,86,0.067901239
+DoriBT 0.10.0 / Numba 矩阵,warm,87,0.071401786
+DoriBT 0.10.0 / Numba 矩阵,warm,88,0.073975722
+DoriBT 0.10.0 / Numba 矩阵,warm,89,0.150008273
+DoriBT 0.10.0 / Numba 矩阵,warm,90,0.06683883
+DoriBT 0.10.0 / Numba 矩阵,warm,91,0.066998388
+DoriBT 0.10.0 / Numba 矩阵,warm,92,0.076852636
+DoriBT 0.10.0 / Numba 矩阵,warm,93,0.064507628
+DoriBT 0.10.0 / Numba 矩阵,warm,94,0.066731207
+DoriBT 0.10.0 / Numba 矩阵,warm,95,0.064255465
+DoriBT 0.10.0 / Numba 矩阵,warm,96,0.072635478
+DoriBT 0.10.0 / Numba 矩阵,warm,97,0.066813402
+DoriBT 0.10.0 / Numba 矩阵,warm,98,0.069605205
+DoriBT 0.10.0 / Numba 矩阵,warm,99,0.067618941
+DoriBT 0.10.0 / Numba 矩阵,warm,100,0.068291633
+DoriBT 0.10.0 / Numba 矩阵,warm,101,0.145905034
+DoriBT 0.10.0 / Numba 矩阵,warm,102,0.074288777
+DoriBT 0.10.0 / Numba 矩阵,warm,103,0.07134622
+DoriBT 0.10.0 / Numba 矩阵,warm,104,0.072974971
+DoriBT 0.10.0 / Numba 矩阵,warm,105,0.066933286
+DoriBT 0.10.0 / Numba 矩阵,warm,106,0.069019678
+DoriBT 0.10.0 / Numba 矩阵,warm,107,0.066638764
+DoriBT 0.10.0 / Numba 矩阵,warm,108,0.067127229
+DoriBT 0.10.0 / Numba 矩阵,warm,109,0.065505328
+DoriBT 0.10.0 / Numba 矩阵,warm,110,0.067756539
+DoriBT 0.10.0 / Numba 矩阵,warm,111,0.066464146
+DoriBT 0.10.0 / Numba 矩阵,warm,112,0.065334198
+DoriBT 0.10.0 / Numba 矩阵,warm,113,0.139408352
+DoriBT 0.10.0 / Numba 矩阵,warm,114,0.066050059
+DoriBT 0.10.0 / Numba 矩阵,warm,115,0.06543679
+DoriBT 0.10.0 / Numba 矩阵,warm,116,0.067974087
+DoriBT 0.10.0 / Numba 矩阵,warm,117,0.063835817
+DoriBT 0.10.0 / Numba 矩阵,warm,118,0.064641448
+DoriBT 0.10.0 / Numba 矩阵,warm,119,0.083383586
+DoriBT 0.10.0 / Numba 矩阵,warm,120,0.064938214
+DoriBT 0.10.0 / Numba 矩阵,warm,121,0.065286018
+DoriBT 0.10.0 / Numba 矩阵,warm,122,0.064172529
+DoriBT 0.10.0 / Numba 矩阵,warm,123,0.064579451
+DoriBT 0.10.0 / Numba 矩阵,warm,124,0.065776497
+DoriBT 0.10.0 / Numba 矩阵,warm,125,0.130663405
+DoriBT 0.10.0 / Numba 矩阵,warm,126,0.064379628
+DoriBT 0.10.0 / Numba 矩阵,warm,127,0.065384572
+DoriBT 0.10.0 / Numba 矩阵,warm,128,0.065571412
+DoriBT 0.10.0 / Numba 矩阵,warm,129,0.063480221
+DoriBT 0.10.0 / Numba 矩阵,warm,130,0.061500128
+DoriBT 0.10.0 / Numba 矩阵,warm,131,0.065258756
+DoriBT 0.10.0 / Numba 矩阵,warm,132,0.063220534
+DoriBT 0.10.0 / Numba 矩阵,warm,133,0.063580148
+DoriBT 0.10.0 / Numba 矩阵,warm,134,0.065042345
+DoriBT 0.10.0 / Numba 矩阵,warm,135,0.066400567
+DoriBT 0.10.0 / Numba 矩阵,warm,136,0.06490356
+DoriBT 0.10.0 / Numba 矩阵,rebuild,1,0.485007287
+DoriBT 0.10.0 / Numba 矩阵,rebuild,2,0.408690515
+DoriBT 0.10.0 / Numba 矩阵,rebuild,3,0.311901432
+DoriBT 0.10.0 / Numba 矩阵,sweep,1,1.652093216
+DoriBT 0.10.0 / Numba 矩阵,sweep,2,1.651575325
+DoriBT 0.10.0 / Numba 矩阵,sweep,3,1.693093737
+DoriBT 0.10.0 / Python 矩阵,warm,1,0.580813209
+DoriBT 0.10.0 / Python 矩阵,warm,2,0.645226934
+DoriBT 0.10.0 / Python 矩阵,warm,3,0.57270837
+DoriBT 0.10.0 / Python 矩阵,warm,4,0.565076399
+DoriBT 0.10.0 / Python 矩阵,warm,5,0.565782754
+DoriBT 0.10.0 / Python 矩阵,warm,6,0.522158407
+DoriBT 0.10.0 / Python 矩阵,warm,7,0.530721493
+DoriBT 0.10.0 / Python 矩阵,warm,8,0.531823621
+DoriBT 0.10.0 / Python 矩阵,warm,9,0.532771449
+DoriBT 0.10.0 / Python 矩阵,warm,10,0.639534207
+DoriBT 0.10.0 / Python 矩阵,warm,11,0.62945542
+DoriBT 0.10.0 / Python 矩阵,warm,12,0.584682497
+DoriBT 0.10.0 / Python 矩阵,warm,13,0.695415589
+DoriBT 0.10.0 / Python 矩阵,warm,14,0.567799851
+DoriBT 0.10.0 / Python 矩阵,warm,15,0.555159799
+DoriBT 0.10.0 / Python 矩阵,warm,16,0.576405021
+DoriBT 0.10.0 / Python 矩阵,warm,17,0.631687629
+DoriBT 0.10.0 / Python 矩阵,warm,18,0.582732369
+DoriBT 0.10.0 / Python 矩阵,rebuild,1,0.830930817
+DoriBT 0.10.0 / Python 矩阵,rebuild,2,0.854119688
+DoriBT 0.10.0 / Python 矩阵,rebuild,3,0.799024338
+DoriBT 0.10.0 / Python 矩阵,sweep,1,11.634995899
+DoriBT 0.10.0 / Python 矩阵,sweep,2,11.738266002
+DoriBT 0.10.0 / Python 矩阵,sweep,3,11.357657367
+vectorbt 1.2.2 / Numba,warm,1,0.131310278
+vectorbt 1.2.2 / Numba,warm,2,0.143872668
+vectorbt 1.2.2 / Numba,warm,3,0.134495982
+vectorbt 1.2.2 / Numba,warm,4,0.118206037
+vectorbt 1.2.2 / Numba,warm,5,0.141714377
+vectorbt 1.2.2 / Numba,warm,6,0.140521791
+vectorbt 1.2.2 / Numba,warm,7,0.169162342
+vectorbt 1.2.2 / Numba,warm,8,0.134370146
+vectorbt 1.2.2 / Numba,warm,9,0.12850608
+vectorbt 1.2.2 / Numba,warm,10,0.124679385
+vectorbt 1.2.2 / Numba,warm,11,0.130636344
+vectorbt 1.2.2 / Numba,warm,12,0.117274831
+vectorbt 1.2.2 / Numba,warm,13,0.118655379
+vectorbt 1.2.2 / Numba,warm,14,0.115527123
+vectorbt 1.2.2 / Numba,warm,15,0.115628633
+vectorbt 1.2.2 / Numba,warm,16,0.130318278
+vectorbt 1.2.2 / Numba,warm,17,0.12813277
+vectorbt 1.2.2 / Numba,warm,18,0.126443613
+vectorbt 1.2.2 / Numba,warm,19,0.127031375
+vectorbt 1.2.2 / Numba,warm,20,0.129767415
+vectorbt 1.2.2 / Numba,warm,21,0.127720006
+vectorbt 1.2.2 / Numba,warm,22,0.123025934
+vectorbt 1.2.2 / Numba,warm,23,0.133650456
+vectorbt 1.2.2 / Numba,warm,24,0.141492308
+vectorbt 1.2.2 / Numba,warm,25,0.142867872
+vectorbt 1.2.2 / Numba,warm,26,0.127003062
+vectorbt 1.2.2 / Numba,warm,27,0.12911864
+vectorbt 1.2.2 / Numba,warm,28,0.133437917
+vectorbt 1.2.2 / Numba,warm,29,0.132847501
+vectorbt 1.2.2 / Numba,warm,30,0.13306582
+vectorbt 1.2.2 / Numba,warm,31,0.141187011
+vectorbt 1.2.2 / Numba,warm,32,0.130704091
+vectorbt 1.2.2 / Numba,warm,33,0.125221371
+vectorbt 1.2.2 / Numba,warm,34,0.137500656
+vectorbt 1.2.2 / Numba,warm,35,0.13325801
+vectorbt 1.2.2 / Numba,warm,36,0.135579995
+vectorbt 1.2.2 / Numba,warm,37,0.133748452
+vectorbt 1.2.2 / Numba,warm,38,0.126312637
+vectorbt 1.2.2 / Numba,warm,39,0.130998954
+vectorbt 1.2.2 / Numba,warm,40,0.113251747
+vectorbt 1.2.2 / Numba,warm,41,0.11168044
+vectorbt 1.2.2 / Numba,warm,42,0.113729673
+vectorbt 1.2.2 / Numba,warm,43,0.11342369
+vectorbt 1.2.2 / Numba,warm,44,0.113912014
+vectorbt 1.2.2 / Numba,warm,45,0.114073026
+vectorbt 1.2.2 / Numba,warm,46,0.128102573
+vectorbt 1.2.2 / Numba,warm,47,0.127070208
+vectorbt 1.2.2 / Numba,warm,48,0.124406573
+vectorbt 1.2.2 / Numba,warm,49,0.12393005
+vectorbt 1.2.2 / Numba,warm,50,0.117556919
+vectorbt 1.2.2 / Numba,warm,51,0.12318708
+vectorbt 1.2.2 / Numba,warm,52,0.117146079
+vectorbt 1.2.2 / Numba,warm,53,0.116444714
+vectorbt 1.2.2 / Numba,warm,54,0.115191645
+vectorbt 1.2.2 / Numba,warm,55,0.134082987
+vectorbt 1.2.2 / Numba,warm,56,0.188400778
+vectorbt 1.2.2 / Numba,warm,57,0.171882855
+vectorbt 1.2.2 / Numba,warm,58,0.123040952
+vectorbt 1.2.2 / Numba,warm,59,0.119390478
+vectorbt 1.2.2 / Numba,warm,60,0.120352873
+vectorbt 1.2.2 / Numba,warm,61,0.123473183
+vectorbt 1.2.2 / Numba,warm,62,0.124150233
+vectorbt 1.2.2 / Numba,warm,63,0.125979983
+vectorbt 1.2.2 / Numba,warm,64,0.126731021
+vectorbt 1.2.2 / Numba,warm,65,0.123916605
+vectorbt 1.2.2 / Numba,warm,66,0.121542272
+vectorbt 1.2.2 / Numba,warm,67,0.119178228
+vectorbt 1.2.2 / Numba,warm,68,0.121294158
+vectorbt 1.2.2 / Numba,warm,69,0.117942953
+vectorbt 1.2.2 / Numba,warm,70,0.126721474
+vectorbt 1.2.2 / Numba,warm,71,0.122591711
+vectorbt 1.2.2 / Numba,warm,72,0.115898529
+vectorbt 1.2.2 / Numba,warm,73,0.185026338
+vectorbt 1.2.2 / Numba,warm,74,0.183369149
+vectorbt 1.2.2 / Numba,warm,75,0.179377253
+vectorbt 1.2.2 / Numba,warm,76,0.142368836
+vectorbt 1.2.2 / Numba,warm,77,0.182729058
+vectorbt 1.2.2 / Numba,rebuild,1,0.171855268
+vectorbt 1.2.2 / Numba,rebuild,2,0.183510173
+vectorbt 1.2.2 / Numba,rebuild,3,0.14524011
+vectorbt 1.2.2 / Numba,sweep,1,2.514868929
+vectorbt 1.2.2 / Numba,sweep,2,2.492743344
+vectorbt 1.2.2 / Numba,sweep,3,2.567960505
+vectorbt 1.2.2 / Rust,warm,1,0.125001791
+vectorbt 1.2.2 / Rust,warm,2,0.17514395
+vectorbt 1.2.2 / Rust,warm,3,0.164275662
+vectorbt 1.2.2 / Rust,warm,4,0.165731532
+vectorbt 1.2.2 / Rust,warm,5,0.164546439
+vectorbt 1.2.2 / Rust,warm,6,0.164847664
+vectorbt 1.2.2 / Rust,warm,7,0.166224736
+vectorbt 1.2.2 / Rust,warm,8,0.149223958
+vectorbt 1.2.2 / Rust,warm,9,0.21690373
+vectorbt 1.2.2 / Rust,warm,10,0.115724042
+vectorbt 1.2.2 / Rust,warm,11,0.111559291
+vectorbt 1.2.2 / Rust,warm,12,0.110319468
+vectorbt 1.2.2 / Rust,warm,13,0.133302806
+vectorbt 1.2.2 / Rust,warm,14,0.160445702
+vectorbt 1.2.2 / Rust,warm,15,0.161946446
+vectorbt 1.2.2 / Rust,warm,16,0.163149644
+vectorbt 1.2.2 / Rust,warm,17,0.153152868
+vectorbt 1.2.2 / Rust,warm,18,0.167052311
+vectorbt 1.2.2 / Rust,warm,19,0.124711305
+vectorbt 1.2.2 / Rust,warm,20,0.147793687
+vectorbt 1.2.2 / Rust,warm,21,0.136913606
+vectorbt 1.2.2 / Rust,warm,22,0.111943433
+vectorbt 1.2.2 / Rust,warm,23,0.112551823
+vectorbt 1.2.2 / Rust,warm,24,0.111897536
+vectorbt 1.2.2 / Rust,warm,25,0.151892995
+vectorbt 1.2.2 / Rust,warm,26,0.114236393
+vectorbt 1.2.2 / Rust,warm,27,0.110046856
+vectorbt 1.2.2 / Rust,warm,28,0.113149123
+vectorbt 1.2.2 / Rust,warm,29,0.113480916
+vectorbt 1.2.2 / Rust,warm,30,0.110303297
+vectorbt 1.2.2 / Rust,warm,31,0.110390421
+vectorbt 1.2.2 / Rust,warm,32,0.110166191
+vectorbt 1.2.2 / Rust,warm,33,0.113631848
+vectorbt 1.2.2 / Rust,warm,34,0.15818316
+vectorbt 1.2.2 / Rust,warm,35,0.109546688
+vectorbt 1.2.2 / Rust,warm,36,0.111433326
+vectorbt 1.2.2 / Rust,warm,37,0.161705164
+vectorbt 1.2.2 / Rust,warm,38,0.131823526
+vectorbt 1.2.2 / Rust,warm,39,0.132293049
+vectorbt 1.2.2 / Rust,warm,40,0.121109711
+vectorbt 1.2.2 / Rust,warm,41,0.120798488
+vectorbt 1.2.2 / Rust,warm,42,0.117993729
+vectorbt 1.2.2 / Rust,warm,43,0.148297311
+vectorbt 1.2.2 / Rust,warm,44,0.110524902
+vectorbt 1.2.2 / Rust,warm,45,0.111499291
+vectorbt 1.2.2 / Rust,warm,46,0.112841557
+vectorbt 1.2.2 / Rust,warm,47,0.139018953
+vectorbt 1.2.2 / Rust,warm,48,0.11359467
+vectorbt 1.2.2 / Rust,warm,49,0.117571666
+vectorbt 1.2.2 / Rust,warm,50,0.125772012
+vectorbt 1.2.2 / Rust,warm,51,0.140975023
+vectorbt 1.2.2 / Rust,warm,52,0.157086393
+vectorbt 1.2.2 / Rust,warm,53,0.112935977
+vectorbt 1.2.2 / Rust,warm,54,0.117243484
+vectorbt 1.2.2 / Rust,warm,55,0.121946031
+vectorbt 1.2.2 / Rust,warm,56,0.118989167
+vectorbt 1.2.2 / Rust,warm,57,0.117755915
+vectorbt 1.2.2 / Rust,warm,58,0.116880854
+vectorbt 1.2.2 / Rust,warm,59,0.118080123
+vectorbt 1.2.2 / Rust,warm,60,0.145944188
+vectorbt 1.2.2 / Rust,warm,61,0.128618283
+vectorbt 1.2.2 / Rust,warm,62,0.112273595
+vectorbt 1.2.2 / Rust,warm,63,0.112799611
+vectorbt 1.2.2 / Rust,warm,64,0.11202557
+vectorbt 1.2.2 / Rust,warm,65,0.112714972
+vectorbt 1.2.2 / Rust,warm,66,0.116838405
+vectorbt 1.2.2 / Rust,warm,67,0.113972381
+vectorbt 1.2.2 / Rust,warm,68,0.113296622
+vectorbt 1.2.2 / Rust,warm,69,0.131631193
+vectorbt 1.2.2 / Rust,warm,70,0.147486303
+vectorbt 1.2.2 / Rust,warm,71,0.115924963
+vectorbt 1.2.2 / Rust,warm,72,0.112834488
+vectorbt 1.2.2 / Rust,warm,73,0.112718109
+vectorbt 1.2.2 / Rust,warm,74,0.118601733
+vectorbt 1.2.2 / Rust,warm,75,0.113483073
+vectorbt 1.2.2 / Rust,warm,76,0.114906823
+vectorbt 1.2.2 / Rust,warm,77,0.116184098
+vectorbt 1.2.2 / Rust,warm,78,0.132141049
+vectorbt 1.2.2 / Rust,rebuild,1,0.161978508
+vectorbt 1.2.2 / Rust,rebuild,2,0.114130548
+vectorbt 1.2.2 / Rust,rebuild,3,0.119038661
+vectorbt 1.2.2 / Rust,sweep,1,2.544248657
+vectorbt 1.2.2 / Rust,sweep,2,2.455200542
+vectorbt 1.2.2 / Rust,sweep,3,2.492379427
+Hikyuu 3.0.2 / TradeManager,warm,1,0.149595938
+Hikyuu 3.0.2 / TradeManager,warm,2,0.1893019
+Hikyuu 3.0.2 / TradeManager,warm,3,0.143371958
+Hikyuu 3.0.2 / TradeManager,warm,4,0.139720059
+Hikyuu 3.0.2 / TradeManager,warm,5,0.141649538
+Hikyuu 3.0.2 / TradeManager,warm,6,0.150397935
+Hikyuu 3.0.2 / TradeManager,warm,7,0.168718675
+Hikyuu 3.0.2 / TradeManager,warm,8,0.150746344
+Hikyuu 3.0.2 / TradeManager,warm,9,0.147894397
+Hikyuu 3.0.2 / TradeManager,warm,10,0.150465228
+Hikyuu 3.0.2 / TradeManager,warm,11,0.146463985
+Hikyuu 3.0.2 / TradeManager,warm,12,0.144972669
+Hikyuu 3.0.2 / TradeManager,warm,13,0.147815439
+Hikyuu 3.0.2 / TradeManager,warm,14,0.149684965
+Hikyuu 3.0.2 / TradeManager,warm,15,0.150890104
+Hikyuu 3.0.2 / TradeManager,warm,16,0.143056667
+Hikyuu 3.0.2 / TradeManager,warm,17,0.144513949
+Hikyuu 3.0.2 / TradeManager,warm,18,0.148201915
+Hikyuu 3.0.2 / TradeManager,warm,19,0.150904281
+Hikyuu 3.0.2 / TradeManager,warm,20,0.150155397
+Hikyuu 3.0.2 / TradeManager,warm,21,0.146489103
+Hikyuu 3.0.2 / TradeManager,warm,22,0.143909364
+Hikyuu 3.0.2 / TradeManager,warm,23,0.146986515
+Hikyuu 3.0.2 / TradeManager,warm,24,0.14525577
+Hikyuu 3.0.2 / TradeManager,warm,25,0.145628689
+Hikyuu 3.0.2 / TradeManager,warm,26,0.146328422
+Hikyuu 3.0.2 / TradeManager,warm,27,0.148656706
+Hikyuu 3.0.2 / TradeManager,warm,28,0.146228514
+Hikyuu 3.0.2 / TradeManager,warm,29,0.146318764
+Hikyuu 3.0.2 / TradeManager,warm,30,0.144006487
+Hikyuu 3.0.2 / TradeManager,warm,31,0.145907077
+Hikyuu 3.0.2 / TradeManager,warm,32,0.145099396
+Hikyuu 3.0.2 / TradeManager,warm,33,0.141318217
+Hikyuu 3.0.2 / TradeManager,warm,34,0.143941485
+Hikyuu 3.0.2 / TradeManager,warm,35,0.143916899
+Hikyuu 3.0.2 / TradeManager,warm,36,0.143849984
+Hikyuu 3.0.2 / TradeManager,warm,37,0.144337277
+Hikyuu 3.0.2 / TradeManager,warm,38,0.143809689
+Hikyuu 3.0.2 / TradeManager,warm,39,0.144337477
+Hikyuu 3.0.2 / TradeManager,warm,40,0.142998869
+Hikyuu 3.0.2 / TradeManager,warm,41,0.14409966
+Hikyuu 3.0.2 / TradeManager,warm,42,0.143345909
+Hikyuu 3.0.2 / TradeManager,warm,43,0.145840085
+Hikyuu 3.0.2 / TradeManager,warm,44,0.145188403
+Hikyuu 3.0.2 / TradeManager,warm,45,0.15774046
+Hikyuu 3.0.2 / TradeManager,warm,46,0.145915197
+Hikyuu 3.0.2 / TradeManager,warm,47,0.144997666
+Hikyuu 3.0.2 / TradeManager,warm,48,0.154410365
+Hikyuu 3.0.2 / TradeManager,warm,49,0.138605951
+Hikyuu 3.0.2 / TradeManager,warm,50,0.153242636
+Hikyuu 3.0.2 / TradeManager,warm,51,0.142204257
+Hikyuu 3.0.2 / TradeManager,warm,52,0.142992957
+Hikyuu 3.0.2 / TradeManager,warm,53,0.144692655
+Hikyuu 3.0.2 / TradeManager,warm,54,0.163481003
+Hikyuu 3.0.2 / TradeManager,warm,55,0.167968369
+Hikyuu 3.0.2 / TradeManager,warm,56,0.171183677
+Hikyuu 3.0.2 / TradeManager,warm,57,0.158800107
+Hikyuu 3.0.2 / TradeManager,warm,58,0.155385074
+Hikyuu 3.0.2 / TradeManager,warm,59,0.15822105
+Hikyuu 3.0.2 / TradeManager,warm,60,0.15696189
+Hikyuu 3.0.2 / TradeManager,warm,61,0.149683842
+Hikyuu 3.0.2 / TradeManager,warm,62,0.14635931
+Hikyuu 3.0.2 / TradeManager,warm,63,0.148891749
+Hikyuu 3.0.2 / TradeManager,warm,64,0.149681198
+Hikyuu 3.0.2 / TradeManager,warm,65,0.157508286
+Hikyuu 3.0.2 / TradeManager,warm,66,0.150094323
+Hikyuu 3.0.2 / TradeManager,warm,67,0.152389898
+Hikyuu 3.0.2 / TradeManager,warm,68,0.153849554
+Hikyuu 3.0.2 / TradeManager,rebuild,1,0.547587374
+Hikyuu 3.0.2 / TradeManager,rebuild,2,0.576427645
+Hikyuu 3.0.2 / TradeManager,rebuild,3,0.542344912
+Hikyuu 3.0.2 / TradeManager,sweep,1,3.193191905
+Hikyuu 3.0.2 / TradeManager,sweep,2,3.04300871
+Hikyuu 3.0.2 / TradeManager,sweep,3,3.109141121
+RQAlpha 6.5.0,warm,1,5.00557807
+RQAlpha 6.5.0,warm,2,5.03575418
+RQAlpha 6.5.0,warm,3,5.275149065
+RQAlpha 6.5.0,warm,4,5.193207131
+RQAlpha 6.5.0,warm,5,4.807868018
+RQAlpha 6.5.0,sweep,1,102.53186919
+RQAlpha 6.5.0,sweep,2,100.538446999
+RQAlpha 6.5.0,sweep,3,101.580662882
+AKQuant 0.4.8,warm,1,6.427134162
+AKQuant 0.4.8,warm,2,6.741260186
+AKQuant 0.4.8,warm,3,6.955428454
+AKQuant 0.4.8,warm,4,6.648981453
+AKQuant 0.4.8,warm,5,6.496836392
+AKQuant 0.4.8,rebuild,1,6.569699141
+AKQuant 0.4.8,rebuild,2,6.699413588
+AKQuant 0.4.8,rebuild,3,6.566452932
+AKQuant 0.4.8,sweep,1,135.384489946
+AKQuant 0.4.8,sweep,2,137.377709674
+AKQuant 0.4.8,sweep,3,134.817265986
+Backtrader 1.9.78.123,warm,1,6.227359039
+Backtrader 1.9.78.123,warm,2,6.260506396
+Backtrader 1.9.78.123,warm,3,6.383103066
+Backtrader 1.9.78.123,rebuild,1,6.589974038
+Backtrader 1.9.78.123,sweep,1,128.353531395
+Backtrader 1.9.78.123,sweep,2,128.797957096
+Backtrader 1.9.78.123,sweep,3,130.652717274
+Qlib 0.9.7,warm,1,4.329541557
+Qlib 0.9.7,warm,2,4.363912534
+Qlib 0.9.7,warm,3,4.274380774
+Qlib 0.9.7,sweep,1,86.743251356
+Qlib 0.9.7,sweep,2,87.53120851
+Qlib 0.9.7,sweep,3,89.707524209
+Zipline-reloaded 3.2.1,warm,1,5.024374447
+Zipline-reloaded 3.2.1,warm,2,4.997071813
+Zipline-reloaded 3.2.1,warm,3,5.071768582
+Zipline-reloaded 3.2.1,warm,4,4.908225418
+Zipline-reloaded 3.2.1,warm,5,5.009639381
+Zipline-reloaded 3.2.1,warm,6,5.360952644
+Zipline-reloaded 3.2.1,warm,7,5.194404945
+Zipline-reloaded 3.2.1,warm,8,5.692898333
+Zipline-reloaded 3.2.1,warm,9,5.185915916
+Zipline-reloaded 3.2.1,warm,10,5.273103627
+Zipline-reloaded 3.2.1,warm,11,5.254269212
+Zipline-reloaded 3.2.1,warm,12,5.212518329
+Zipline-reloaded 3.2.1,warm,13,5.24305756
+Zipline-reloaded 3.2.1,warm,14,5.287294666
+Zipline-reloaded 3.2.1,warm,15,5.387134571
+Zipline-reloaded 3.2.1,sweep,1,104.297438021
+Zipline-reloaded 3.2.1,sweep,2,107.941465086
+Zipline-reloaded 3.2.1,sweep,3,108.114159628
+backtesting.py 0.6.6 / 独立账户,warm,1,2.237588625
+backtesting.py 0.6.6 / 独立账户,warm,2,2.155235255
+backtesting.py 0.6.6 / 独立账户,warm,3,2.1677045
+backtesting.py 0.6.6 / 独立账户,warm,4,2.165824343
+backtesting.py 0.6.6 / 独立账户,warm,5,2.172776267

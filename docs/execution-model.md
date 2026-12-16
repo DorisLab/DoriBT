@@ -4,7 +4,7 @@
 
 ## 数据可见性与执行时点
 
-策略在 bar 完成、账户估值后调用，只能通过 `ctx.history` 读取已完成的历史。新订单最早下一根 bar 执行，参考开盘价、该 bar 成交量和配置滑点，成交在 bar 完成时可见。日线的下一根就是下一输入交易日。
+默认每根 bar 完成并估值后调用策略。设置 `decision_on` 可限定回调时点，其他 bar 仍处理交易与估值。`ctx.history` 读取单只证券，`ctx.history_matrix` 按 `ctx.symbols` 的顺序读取全部证券。两者只提供截至当前 bar 的已完成历史。新订单最早下一根 bar 执行，参考开盘价、该 bar 成交量和配置滑点，成交在 bar 完成时可见。日线的下一根就是下一输入交易日。
 
 行情使用原始价，研究窗口可选 `adjustment="asof"`。历史窗口不足时返回已有部分，不会自动跳过策略。`ctx.session` 为交易日，`ctx.now` 为当前时点，`ctx.bar_index` 为从零开始的 bar 位置，包含停牌 bar。
 
@@ -14,12 +14,12 @@
 
 | 调用 | 行为 |
 | --- | --- |
-| `order(symbol, quantity, valid_for="next_bar", limit_price=None, max_spend=None)` | 有符号固定股数，负数卖出；买单可设置含费用的支出上限（元），返回订单 ID |
+| `order(symbol, quantity, *, valid_for="next_bar", limit_price=None, max_spend=None)` | 有符号固定股数，负数卖出；买单可设置含费用的支出上限（元），返回订单 ID |
 | `target_positions({symbol: quantity})` | 持续尝试达到绝对股数，省略的证券保持原目标；返回意图 ID 元组 |
-| `target_weights(weights, rebalance=False, sizing="close")` | 全组合权重，省略证券为零；选择按收盘或下一 bar 开盘定量 |
+| `target_weights(weights, *, rebalance=False, sizing="close")` | 全组合权重，省略证券为零。按收盘或下一 bar 开盘定量，返回意图 ID 元组 |
 | `cancel_order(order_id)`／`cancel(intent_id)` | 分别撤销订单余量／持续意图，ID 不混用 |
 
-相同目标权重与定量模式延续原股数，不每天重新配比；`rebalance=True` 显式重算。新目标替换同证券的旧目标并撤销旧子单。
+按上述 `RunConfig` 路径，固定订单返回单个整数。股数目标按传入映射的迭代顺序返回 ID，权重目标按 `ctx.symbols` 顺序返回 ID。相同权重与定量模式延续原目标时，`target_weights` 返回 `()`。`rebalance=True` 会显式重算。新目标替换同证券的旧目标并撤销旧子单。
 
 ### 权重定量时点
 

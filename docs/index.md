@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: "DoriBT 中文手册。获取沪深股票与 ETF 免费日线，按历史规则回测组合策略，核对逐笔成交与账户权益。"
+    description: "DoriBT 中文手册。导入日线矩阵或下载行情，按沪深北历史规则回测组合，比较多组参数的成交与权益。"
 ---
 
 # DoriBT 用户手册
@@ -20,11 +20,11 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 
 | 研究任务 | 阅读入口 |
 | --- | --- |
-| 判断证券适用的交易规则 | [沪深市场规则与覆盖区间](china-market.md)、[分红送转与税务](corporate-actions.md) |
+| 判断证券适用的交易规则 | [沪深北市场规则与覆盖区间](china-market.md)、[分红送转与税务](corporate-actions.md) |
 | 写多标的策略或复用已有信号 | [策略函数](guide/strategies.md)、[组合策略部件](guide/components.md)、[预计算目标股数与权重](scheduled-execution.md) |
 | 研究 ETF 轮动或分钟做 T | [ETF 轮动与共享现金](tutorials/etf-rotation.md)、[分钟做 T 与可卖数量](tutorials/intraday-t.md) |
 | 解释成交与收益 | [交易账本](results.md)、[从行情到研究报告](tutorials/data-to-report.md) |
-| 估计反复试参的时间 | [单组回测、20 组参数搜索与长历史回放](performance.md) |
+| 估计反复试参的时间 | [单组回测与 20 组搜索](performance.md)、[以往版本和长历史回放](performance-history.md) |
 
 ```{toctree}
 :caption: 使用教程
@@ -58,6 +58,7 @@ ETF 轮动 <tutorials/etf-rotation>
 
 为什么选择 DoriBT <comparison>
 性能 <performance>
+历史基准 <performance-history>
 ```
 
 ```{toctree}
