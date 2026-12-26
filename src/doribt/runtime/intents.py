@@ -94,6 +94,13 @@ class IntentBook:
             intent.finish(session, "unexecuted", "end_of_data")
         self.pending.clear()
 
+    def exposed(self, symbol: str) -> bool:
+        intent = self.pending.get(symbol)
+        if intent is None:
+            return False
+        # 组合调仓会自动为未选中的证券生成零目标。实际持仓及登记权益另行检查。
+        return bool(intent.quantity if intent.sized else intent.weight_ppm)
+
     def adjust(self, symbol: str, action_id: str, session: date, bonus_ppm: int) -> None:
         intent = self.pending.get(symbol)
         if intent is None or intent.kind != "target" or not bonus_ppm or not intent.sized:

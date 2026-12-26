@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from doribt.reporting.analysis import Statistics, assumptions, finite
+from doribt.reporting.analysis import Statistics, assumptions, finite, returns, statistics
 from doribt.reporting.benchmark import Benchmark
 from doribt.reporting.daily import (
     DailyAccount,
@@ -58,14 +58,19 @@ def _duration(drawdown: np.ndarray[Any, np.dtype[np.float64]]) -> int:
 
 
 def _alpha(
-    daily: "BacktestResult", base: Benchmark, stats: Statistics, periods: float, rate: float
+    daily: "BacktestResult",
+    base: Benchmark,
+    stats: Statistics,
+    periods: float,
+    rate: float,
+    start: int,
 ) -> None:
     stats["alpha"] = None
     beta = stats["beta"]
-    changes = daily.returns[1:]
+    changes = daily.returns[start:]
     if beta is None or not np.all(np.isfinite(changes)):
         return
-    reference = np.diff(base.nav) / base.nav[:-1]
+    reference = returns(base.nav)[start:]
     threshold = expm1(log1p(rate) / periods)
     value = float(np.mean(changes - threshold) - beta * np.mean(reference - threshold)) * periods
     stats["alpha"] = finite(value)
@@ -81,8 +86,15 @@ def report(
     assumptions(periods_per_year, risk_free_rate)
     daily = daily_result(result)
     base = daily_benchmark(result, benchmark) if benchmark is not None else None
-    stats = daily.stats(
-        benchmark=base, periods_per_year=periods_per_year, risk_free_rate=risk_free_rate
+    # 账户首日仍从初始资金计费。日线基准首个点位只有收盘，没有前收收益。
+    # 完整分钟基准在首日可用第一根已完成 bar 至日末的区间。
+    start = 1 if benchmark is not None and len(benchmark.sessions) > len(daily.sessions) - 1 else 2
+    stats = statistics(
+        daily,
+        benchmark=base,
+        periods_per_year=periods_per_year,
+        risk_free_rate=risk_free_rate,
+        comparison_start=start,
     )
     trades = analyze_trades(result)
     stats.update(trades.stats())
@@ -98,7 +110,7 @@ def report(
     stats["turnover"] = turnover / mean_equity if mean_equity > 0 else None
     stats["max_drawdown_duration_days"] = _duration(daily.drawdown[1:])
     if base is not None:
-        _alpha(daily, base, stats, periods_per_year, risk_free_rate)
+        _alpha(daily, base, stats, periods_per_year, risk_free_rate, start)
     returns, drawdowns, equities, cash = daily.returns, daily.drawdown, daily.equity, daily.cash
     nav, base_nav = daily.nav, None if base is None else base.nav
     rows = tuple(
@@ -133,6 +145,7 @@ def report(
         "turnover": "cumulative_two_sided_notional_divided_by_mean_daily_equity",
         "alpha": "daily_CAPM_intercept_times_periods_per_year",
         "benchmark_baseline": "first_supplied_price; no assumed preceding close",
+        "benchmark_risk": "only paired observed intervals; no fabricated first daily return",
     }
     return ResearchReport(
         MappingProxyType(stats), rows, monthly_returns(rows), trades, MappingProxyType(definitions)

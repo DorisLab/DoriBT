@@ -32,17 +32,25 @@ def _parallel(
     items: tuple[Item, ...], prepared: PreparedData, backend: str, bar_execution: bool
 ) -> None:
     data = prepared.data
-    if not jit_enabled(backend) or not bar_execution or data.actions or data.rules.has_buy_limits:
+    if not jit_enabled(backend) or not bar_execution or data.actions:
         raise ValueError("workers > 1 requires fully compiled Numba targets")
     from doribt.kernels.scheduled_loop import compiled_schedule
     from doribt.kernels.target_loop import compiled_targets
 
     # 在调用线程完成运行时注册及只读数据准备，不让多个线程并发注册相同 JIT 函数。
-    if data.clock is None and any(type(t) is PositionTargets for _, t in items):
+    if (
+        not data.rules.has_buy_limits
+        and data.clock is None
+        and any(type(t) is PositionTargets for _, t in items)
+    ):
         compiled_targets()
-    if data.clock is not None or any(type(t) is WeightTargets for _, t in items):
+    if (
+        data.rules.has_buy_limits
+        or data.clock is not None
+        or any(type(t) is WeightTargets for _, t in items)
+    ):
         compiled_schedule()
-    _ = prepared.columns, prepared.provenance_json, prepared.intrabar
+    _ = prepared.columns, prepared.provenance_json, prepared.intrabar, prepared.daily_limits
 
 
 def _ordered(

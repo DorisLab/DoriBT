@@ -4,6 +4,7 @@ import numpy as np
 
 from doribt.kernels.execution import OPEN, IntArray
 from doribt.kernels.scheduled_orders import cancel_child
+from doribt.kernels.target_orders import ordered_intents
 from doribt.kernels.valuation import account_value
 
 WEIGHT, SIZING, SIZED_AT = 6, 7, 8
@@ -105,10 +106,10 @@ def resolve_weights(
     if not unsized:
         return
     equity = account_value(market[index, :, OPEN], positions, cash)
-    for column in np.argsort(active):
-        identifier = int(active[column])
-        if identifier < 0 or intents[identifier, SIZING] != 2 or intents[identifier, SIZED_AT] >= 0:
+    for identifier in ordered_intents(active):
+        if intents[identifier, SIZING] != 2 or intents[identifier, SIZED_AT] >= 0:
             continue
+        column = int(intents[identifier, 0])
         intents[identifier, 2] = weight_size(
             equity,
             int(intents[identifier, WEIGHT]),

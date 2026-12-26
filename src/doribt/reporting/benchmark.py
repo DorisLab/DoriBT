@@ -21,6 +21,8 @@ class Benchmark:
 
     def __post_init__(self) -> None:
         sessions = time_points(self.sessions)
+        if np.ma.isMaskedArray(self.prices):
+            raise ValueError("benchmark prices must be unmasked")
         prices = np.asarray(self.prices, dtype=np.float64)
         if prices.shape != (len(sessions),):
             raise ValueError("benchmark prices must match sessions")

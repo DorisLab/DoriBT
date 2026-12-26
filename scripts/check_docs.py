@@ -106,13 +106,33 @@ def check_search(site: Path) -> None:
     print(f"API 参考通过：{len(doribt.__all__)} 个顶层导出，共 {len(anchors)} 个对象和方法")
 
 
-def run_examples(python: str, backend: str) -> None:
+def example_downloads(site: Path) -> dict[str, Path]:
+    """从读者能点击的示例页取脚本，防止旧构建目录中的孤立副本掩盖漏链。"""
+    downloads = {}
+    for link in Page(site / "examples.html").links:
+        url = urlsplit(link)
+        if url.scheme or url.netloc or not url.path.endswith(".py"):
+            continue
+        path = (site / unquote(url.path)).resolve()
+        if not path.is_relative_to((site / "_downloads").resolve()):
+            raise RuntimeError(f"下载链接越出站点目录：{link}")
+        if path.read_bytes() != (ROOT / "examples" / path.name).read_bytes():
+            raise RuntimeError(f"下载的示例与源码不一致：{path.name}")
+        downloads[path.name] = path
+    missing = {p.name for p in (ROOT / "examples").glob("*.py")} - downloads.keys()
+    if missing:
+        raise RuntimeError(f"示例页缺少可下载脚本：{sorted(missing)}")
+    print(f"下载链接和内容通过：{len(downloads)} 个脚本")
+    return downloads
+
+
+def run_examples(python: str, backend: str, scripts: dict[str, Path]) -> None:
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", MPLBACKEND="Agg")
     with tempfile.TemporaryDirectory(prefix="doribt-tutorial-") as temporary:
         work = Path(temporary)
-        shutil.copytree(
-            ROOT / "examples", work / "examples", ignore=shutil.ignore_patterns("__pycache__")
-        )
+        (work / "examples").mkdir()
+        for name, path in scripts.items():
+            shutil.copyfile(path, work / "examples" / name)
         tutorial = (ROOT / "docs/guide/data.md").read_text(encoding="utf-8")
         csv = re.search(r"```text\n(session,.*?)\n```", tutorial, re.DOTALL)
         if csv is None:
@@ -135,6 +155,7 @@ def run_examples(python: str, backend: str) -> None:
                     "decision_schedule",
                     "dividends",
                     "historical_rules",
+                    "order_limits",
                     "minute",
                     "intraday_t",
                     "slippage",
@@ -201,7 +222,7 @@ def main() -> None:
     check_links(site.resolve())
     check_search(site)
     # Linux 虚拟环境的 Python 通常是软链接；解析真实路径会丢失环境。
-    run_examples(os.path.abspath(args.python), args.backend)
+    run_examples(os.path.abspath(args.python), args.backend, example_downloads(site))
     print("文档构建与教程验证通过")
 
 

@@ -76,6 +76,26 @@ class PreparedData:
         return encode(data_info(self.data))
 
     @cached_property
+    def daily_limits(self) -> IntArray:
+        """仅在有限额时按交易日存一份，不按分钟或参数账户复制。"""
+        data = self.data
+        if not data.rules.has_buy_limits:
+            return _freeze(np.empty((0, 0), dtype=np.int64))
+        result = np.zeros((len(data.sessions), len(data.symbols)), dtype=np.int64)
+        if type(data.rules) is RuleBook:
+            for left, right, column, rule in rule_windows(data.sessions, data.symbols, data.rules):
+                if rule.daily_buy_limit:
+                    result[left:right, column] = rule.daily_buy_limit
+        else:
+            for index, session in enumerate(data.sessions):
+                for column, symbol in enumerate(data.symbols):
+                    try:
+                        result[index, column] = data.rules.at(symbol, session).rule.daily_buy_limit
+                    except ValueError:
+                        continue  # 行情入口已核对所有活动行的生效规则。
+        return _freeze(result)
+
+    @cached_property
     def intrabar(self) -> IntArray:
         """按需提供逐 bar 撮合的最低价、最高价和竞价标记。"""
         shape = (*self.compiled.closes.shape, 3)

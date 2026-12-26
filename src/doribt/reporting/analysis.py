@@ -48,8 +48,10 @@ def finite(value: float) -> float | None:
 
 
 def _deviation(values: FloatArray) -> float:
-    # 常数序列的风险为零。浮点归约可能让标准差残留极小的舍入误差。
-    return 0.0 if np.all(values == values[0]) else float(np.std(values, ddof=1))
+    # 净值归一化、相邻比值再减一会留下几个浮点间距的噪声。
+    low, high = float(values.min()), float(values.max())
+    noise = 8 * np.finfo(np.float64).eps * max(1.0, abs(low), abs(high))
+    return 0.0 if high - low <= noise else float(np.std(values, ddof=1))
 
 
 def _cagr(total_return: float, count: int, periods: float) -> float | None:
@@ -85,7 +87,7 @@ def _risk(changes: FloatArray, periods: float | None, rate: float) -> Statistics
 
 
 def _comparison(
-    result: "BacktestResult", benchmark: Benchmark, periods: float | None
+    result: "BacktestResult", benchmark: Benchmark, periods: float | None, start: int
 ) -> Statistics:
     benchmark.validate(result.sessions)
     base = benchmark.nav
@@ -98,11 +100,13 @@ def _comparison(
         "annual_tracking_error": None,
         "information_ratio": None,
     }
-    left, right = result.returns[1:], returns(base)[1:]
+    left, right = result.returns[start:], returns(base)[start:]
+    stats["benchmark_return_periods"] = len(left)
     if len(left) < 2 or not np.all(np.isfinite(left)):
         return stats
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        variance = 0.0 if np.all(right == right[0]) else float(np.var(right, ddof=1))
+        deviation = _deviation(right)
+        variance = deviation * deviation
         if variance > 0:
             stats["beta"] = finite(float(np.cov(left, right, ddof=1)[0, 1]) / variance)
         if periods is not None:
@@ -122,6 +126,7 @@ def statistics(
     benchmark: Benchmark | None = None,
     periods_per_year: float | None = None,
     risk_free_rate: float = 0.0,
+    comparison_start: int = 1,
 ) -> Statistics:
     assumptions(periods_per_year, risk_free_rate)
     changes = result.returns[1:]
@@ -155,5 +160,5 @@ def statistics(
         stats["annual_return"] = _cagr(result.total_return, len(changes), periods_per_year)
     stats.update(_risk(changes, periods_per_year, risk_free_rate))
     if benchmark is not None:
-        stats.update(_comparison(result, benchmark, periods_per_year))
+        stats.update(_comparison(result, benchmark, periods_per_year, comparison_start))
     return stats

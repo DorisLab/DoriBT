@@ -22,6 +22,8 @@ _QUANTITY_LIMIT = 1_000_000_000
 
 
 def _scaled(values: ArrayLike, length: int, symbol: str, *, weight: bool) -> IntArray:
+    if np.ma.isMaskedArray(values):
+        raise ValueError(f"target must be unmasked: {symbol}")
     array = np.asarray(values)
     if array.shape != (length,):
         kind = "weight" if weight else "quantity"
@@ -155,8 +157,22 @@ class WeightTargets(_Matrix):
         )
         return np.frombuffer(mask.tobytes(), dtype=np.bool_)
 
+    @cached_property
+    def _symbols(self) -> tuple[str, ...]:
+        return tuple(self.weights)
+
     def __call__(self, context: Context) -> None:
         index = context._index
+        if (
+            type(self) is WeightTargets
+            and type(context) is Context
+            and self._symbols == context.symbols
+        ):
+            # 完整同序的权重已在构造时校验。回调不必逐格转回浮点再还原为百万分比。
+            context._check_weight_call(self.sizing)
+            values = tuple(self._values[index].tolist())
+            context._apply_weights(values, bool(self._forced[index]), self.sizing)
+            return
         weights = {
             symbol: cast(tuple[float, ...], values)[index]
             for symbol, values in self.weights.items()

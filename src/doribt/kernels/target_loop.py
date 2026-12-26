@@ -22,7 +22,10 @@ from doribt.kernels.target_orders import (
     REASON,
     attempt,
     child_quantity,
+    ordered_intents,
+    priority_ids,
     submission_code,
+    submission_rule,
     submit_children,
 )
 from doribt.kernels.valuation import account_value
@@ -52,6 +55,8 @@ def execute_children(
     frozen: int,
     fills: IntArray,
     fill_count: int,
+    active: IntArray,
+    intents: IntArray,
 ) -> tuple[int, int]:
     for buying in (False, True):
         for order_id in range(start, stop):
@@ -79,6 +84,10 @@ def execute_children(
                 frozen -= released
             settle_fill(index, column, filled, settlement, positions, available, releases)
             if filled:
+                intent = int(order[0])
+                if positions[column] == intents[intent, 2]:
+                    intents[intent, 3:6] = index, 1, 0
+                    active[column] = -1
                 fills[fill_count] = order_id
                 fill_count += 1
     return cash, fill_count
@@ -150,6 +159,8 @@ def simulate_targets(
                 frozen,
                 fills,
                 fill_count,
+                active,
+                intents,
             )
         lot_count = reconcile_lots(index, positions - previous, lots, heads, tails, lot_count)
         holdings[index], sellable[index] = positions, available
@@ -182,7 +193,10 @@ def compiled_targets() -> TargetKernel:
         reservation_cost,
         match,
         child_quantity,
+        priority_ids,
+        ordered_intents,
         submission_code,
+        submission_rule,
         submit_children,
         attempt,
         settle_fill,

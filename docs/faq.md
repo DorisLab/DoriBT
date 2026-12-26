@@ -32,7 +32,7 @@
 
 首次运行包含 JIT 编译。重复测量时可以先准备一次行情，再把信号计算、回测和结果提取分别计时。已有 NumPy 日线矩阵时，直接用 `MarketData.from_arrays` 导入。参见[分项计时](performance.md)。
 
-查看 `result.run_info.to_dict()["execution_plan"]` 中的 `plan`、`compiled_scope` 和 `fallback_reasons`。`compiled_targets` 表示目标推进与撮合一起编译，`scheduled_segments` 表示分段调度，`bar_callbacks` 表示按 bar 处理。带日买入额度的预计算目标也会走最后一种路径。需要并行跑账户时，先核对{ref}`批量执行条件 <batch>`。
+查看 `result.run_info.to_dict()["execution_plan"]` 中的 `plan`、`compiled_scope` 和 `fallback_reasons`。`compiled_targets` 表示目标推进与撮合一起编译，`scheduled_segments` 表示分段调度，`bar_callbacks` 表示按 bar 处理。带日买入额度的内置目标可以完整编译。普通回调仍以 Python 执行策略。需要并行跑账户时，先核对{ref}`批量执行条件 <batch>`。
 
 ## 如何选取回测时间和基准
 

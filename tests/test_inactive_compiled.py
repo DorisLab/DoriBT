@@ -1,6 +1,7 @@
 """C01—C12：完整记录、手算结果及 0.6.1 冻结证据共同约束编译扩展。"""
 
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -96,4 +97,13 @@ def test_frozen_061_ledgers(backend):
         result = Backtest(
             data, initial_cash=10_000, execution=BarExecution(participation=".17")
         ).run(target, backend=backend)
-        assert json.loads(encode(ledger(result))) == case["ledger"], case["inputs"]
+        expected = deepcopy(case["ledger"])
+        # 由旧版冻结成交及持仓独立推导达标日，保留原始证据和其余全部字段。
+        for fill in expected["executions"]:
+            intent = expected["intents"][fill["intent_id"] - 1]
+            row = expected["sessions"].index(fill["session"])
+            col = expected["symbols"].index(fill["symbol"])
+            if expected["holdings"][row][col] == intent["quantity"]:
+                assert intent["symbol"] == fill["symbol"]
+                intent.update(status="fulfilled", reason="", closed=fill["session"])
+        assert json.loads(encode(ledger(result))) == expected, case["inputs"]

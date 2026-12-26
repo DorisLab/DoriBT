@@ -17,9 +17,11 @@ from doribt.kernels.execution import (
     SELL_MINIMUM,
     SELL_STEP,
     TICK,
+    VOLUME,
     IntArray,
 )
 from doribt.kernels.reservation import reservation
+from doribt.kernels.target_orders import submission_rule
 from doribt.market.data import MarketData
 from doribt.runtime.matching import (
     BUDGET,
@@ -130,7 +132,13 @@ class Broker:
         if valid_for not in {"next_bar", "day"}:
             raise ValueError("valid_for must be next_bar or day")
         column, index = self._columns[symbol], self.index
-        rule = self.compiled.market[index if sizing_index is None else sizing_index, column]
+        next_index = min(index + 1, len(self.data.timeline) - 1)
+        rule = submission_rule(
+            self.compiled.market,
+            next_index,
+            column,
+            sizing_index is not None or next_index == index,
+        )
         limit = 0 if limit_price is None else amount(limit_price, "limit_price")
         if limit_price is not None and (limit <= 0 or not rule[TICK] or limit % rule[TICK]):
             raise ValueError("limit_price must be positive and on tick")
@@ -165,7 +173,6 @@ class Broker:
         )
         self._dirty_orders.add(order_id - 1)
         if state == "accepted":
-            next_index = min(index + 1, len(self.data.timeline) - 1)
             values = np.array([quantity, 0, 0, 0, 0, limit], dtype=np.int64)
             item = PendingOrder(
                 order_id,
@@ -177,7 +184,7 @@ class Broker:
                 quantity > 0,
             )
             self.active[order_id] = item
-            self._reserve(item, sizing_index)
+            self._reserve(item, rule, sizing_index is not None)
         return order_id
 
     def _submission_reason(
@@ -188,7 +195,7 @@ class Broker:
     def target_buy_size(self, symbol: str, index: int, requested: int) -> int:
         return requested
 
-    def _reserve(self, item: PendingOrder, sizing_index: int | None = None) -> None:
+    def _reserve(self, item: PendingOrder, rule: IntArray, at_open: bool = False) -> None:
         values, index, column = item.values, self.index, item.column
         if not item.buying:
             available = int(self.account.quantities(self.data.day_index(index))[column])
@@ -196,13 +203,14 @@ class Broker:
             self._reservations(item, int(values[BUDGET]), reserved)
         else:
             cost = self.reserve_cost(
-                self.compiled.market[index if sizing_index is None else sizing_index, column],
+                rule,
                 self.config,
                 self.costs,
                 int(values[LEFT]),
                 int(values[LIMIT]),
                 int(self.compiled.closes[index, column]),
-                sizing_index is not None,
+                at_open,
+                int(self.compiled.market[index, column, VOLUME]),
             )
             available = max(0, self.account.cash - self.tax - self.frozen_cash)
             self._reservations(item, min(available, cost, item.spend_left), int(values[RESERVED]))
@@ -253,7 +261,7 @@ class Broker:
         if not item.buying:
             # 前一交易日最后一根 bar 提交的卖单可以使用今天新解锁的份额。
             self._reservations(item, int(item.values[BUDGET]), 0)
-            self._reserve(item)
+            self._reserve(item, self.compiled.market[index, column])
         if bar.phase == "auction":
             row = np.array([0, 0, 0, 0, 0, 13], dtype=np.int64)
         else:

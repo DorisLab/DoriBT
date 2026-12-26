@@ -16,7 +16,9 @@
 
 ## 版本与发布状态
 
-0.10.1 已转为正式版，GitHub Release 设为 Latest。保留原有 `v0.10.1` 标签和安装包。PyPI 记录[首次上传的元数据](https://docs.pypi.org/api/json/)，该版本仍显示 `Development Status :: 4 - Beta`。主分支的后续正式构建使用 `Development Status :: 5 - Production/Stable`。不要为修改分类重复上传或移动已发布的标签。
+0.10.2 使用正式版分类。发行前复核 [Pillow 限期例外](../docs/quality.md)与非绘图依赖的独立审计，保留全量告警记录。
+
+0.10.1 此前已转为正式版。保留原有 `v0.10.1` 标签和安装包。PyPI 记录[首次上传的元数据](https://docs.pypi.org/api/json/)，该版本仍显示 `Development Status :: 4 - Beta`。主分支的后续正式构建使用 `Development Status :: 5 - Production/Stable`。不要为修改分类重复上传或移动已发布的标签。
 
 0.9.0 与 0.10.0 保持预览版。保留改号前的验收证据，后续发行避开原 1.0.0、1.1.0 的归档文件名和标签。
 

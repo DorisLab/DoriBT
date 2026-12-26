@@ -68,6 +68,10 @@ class Order:
 
     @property
     def events(self) -> tuple[str, ...]:
+        if self.state in ("accepted", "rejected"):
+            return ("created", self.state)
+        if self.state == "partially_filled":
+            return ("created", "accepted", self.state)
         if self.state:
             middle = ("partially_filled",) if self.filled and self.remaining else ()
             return ("created", "accepted", *middle, self.state)
@@ -85,7 +89,7 @@ class Order:
 
     @property
     def status(self) -> str:
-        return self.events[-1]
+        return self.state or self.events[-1]
 
     @property
     def remaining(self) -> int:
