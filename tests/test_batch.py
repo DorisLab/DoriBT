@@ -26,10 +26,13 @@ def test_source_digest_uses_posix_keys_and_reads_content_every_time(tmp_path):
         for path in ("root.py", "行情/子目录/模块.py", "kernels/x.c")
     }
     assert _code_hashes(tmp_path) == expected
+    # 同一进程内的等长改写也须重新读取。子目录和文件重命名都会反映到相对路径。
     (tmp_path / "root.py").write_bytes(b"next.py")
     expected["root.py"] = hashlib.sha256(b"next.py").hexdigest()
     (tmp_path / "kernels/x.c").unlink()
     del expected["kernels/x.c"]
+    (tmp_path / "行情").rename(tmp_path / "重命名")
+    expected["重命名/子目录/模块.py"] = expected.pop("行情/子目录/模块.py")
     assert _code_hashes(tmp_path) == expected
 
 

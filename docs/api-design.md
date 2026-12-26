@@ -11,6 +11,8 @@
 | `WeightTargets`／`PositionTargets` | 显式对齐的预计算目标 |
 | `Backtest` | 复用行情与交易规则，运行单账户或按名称分隔的独立参数账户 |
 | `BacktestResult` | 每根 bar 的账户、订单、成交、运行来源和扩展输出 |
+| `Factor`／`FactorAnalysis` | 分值算子与未来标签分开计算，在同一组成员上比较理论收益和实际成交 |
+| `AccountSummary`／`SearchStudy` | 单账户日频摘要、训练试验、重跑和留出期复核 |
 | `ResearchReport` | 日频统计、月收益和交易盈亏 |
 
 策略参数与运行配置分别表达；研究输出不会反向修改账户。参数批量使用独立账户，证券组合使用共享账户。市场事实、费用假设与指标年化约定分别保存。

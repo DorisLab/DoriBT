@@ -143,16 +143,18 @@ def encode_run(payload: dict[str, object], fragments: dict[str, str]) -> str:
 def _code_hashes(root: Path) -> dict[str, str]:
     # 每轮重新读取源码，跳过 JIT 和解释器缓存中的二进制文件。
     hashes = {}
+    offset = len(os.fspath(root))
     for directory, directories, files in os.walk(root):
         if "__pycache__" in directories:
             directories.remove("__pycache__")
-        # 同目录的模块共用相对前缀。仍对每个文件重读原始字节，避免复用过期源码。
-        folder = Path(directory)
-        parent = folder.relative_to(root).as_posix()
-        prefix = "" if parent == "." else parent + "/"
+        # os.walk 已给出目录名，逐文件打开时共用前缀，避免重复构造和解析路径对象。
+        parent = directory[offset:].lstrip(os.sep).replace(os.sep, "/")
+        prefix = parent + "/" if parent else ""
+        folder = os.path.join(directory, "")
         for name in files:
             if name.endswith((".py", ".c")):
-                hashes[prefix + name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+                with open(folder + name, "rb") as source:
+                    hashes[prefix + name] = hashlib.sha256(source.read()).hexdigest()
     return hashes
 
 

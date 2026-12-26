@@ -32,6 +32,7 @@ assert sys.flags.utf8_mode == 1, 'Isolated installation checks require explicit 
 assert 'numba' not in sys.modules, 'Importing DoriBT must not import Numba'
 assert 'matplotlib' not in sys.modules, 'Importing DoriBT must not import plotting dependencies'
 assert 'doridata' not in sys.modules, 'Importing DoriBT must not import its market data connector'
+assert not set(('pandas','polars','optuna','scipy','sklearn','sqlite3')).intersection(sys.modules)
 installed = distribution('doribt')
 assert doribt.__version__ == installed.version, 'Package and distribution versions must agree'
 assert Path(doribt.__file__).samefile(installed.locate_file('doribt/__init__.py'))
@@ -203,6 +204,17 @@ limits_scope['demo'](backend)
 daily = daily_scope['sample']()
 np.testing.assert_array_equal(daily.prices('close'), [[1.00, 2.00], [1.02, 2.00], [1.05, 2.01]])
 assert len(daily.fingerprint) == 64
+engine = Backtest(daily, config=doribt.RunConfig(backend=backend))
+x = doribt.StrategyInputs(engine)
+def choose(x, *, topk):
+    return x.close.rank().topk(topk).equal_weight(.5)
+a = choose(x, topk=1)
+assert len(list(engine.summarize_many({'one':a}))) == 1
+study = engine.search(choose, params={'topk':[1,2]}, batch_size=1, holdout_days=1)
+assert len(study.summary()) == 2 and study.holdout().trading_days == 1
+assert study.rerun().run_info.fingerprint == study.best().account.run_fingerprint
+report = x.close.returns().evaluate(horizons=[1], groups=2)
+assert report.rank_ic()[1][-1] is None and len(report.compare(engine)) == 2
 intraday_scope = {'__name__': 'installed_intraday'}
 exec(compile(sys.argv[4], 'intraday_t.py', 'exec'), intraday_scope)
 for mode, expected in [('t0', [1000,-1000,1000,-1000]), ('t1', [1000]),

@@ -1,6 +1,6 @@
 """单个共享账户的回测结果，矩阵各列对应证券。"""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
 from functools import cached_property
@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
     from doribt.reporting.report import ResearchReport
+    from doribt.research.summary import AccountSummary
 
 
 @dataclass(frozen=True)
@@ -156,6 +157,19 @@ class BacktestResult:
             periods_per_year=periods_per_year,
             risk_free_rate=risk_free_rate,
         )
+
+    def summary(
+        self,
+        *,
+        name: str = "account",
+        metrics: Sequence[str] | None = None,
+        periods_per_year: float = 252,
+        risk_free_rate: float = 0.0,
+    ) -> "AccountSummary":
+        """按日末提取一行账户指标及成交限制原因，保留策略参数与运行指纹。"""
+        from doribt.research.summary import summarize
+
+        return summarize(self, name, metrics, periods_per_year, risk_free_rate)
 
     def plot(self, *, benchmark: Benchmark | None = None) -> "Figure":
         """用可选的 plot 依赖创建 Matplotlib Figure。调用方自行显示或保存图形。"""

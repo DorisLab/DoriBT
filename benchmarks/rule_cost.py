@@ -199,10 +199,9 @@ def digest(results: dict[str, db.BacktestResult]) -> str:
         ):
             assert a is not None
             h.update(a.tobytes())
-        # 达标时点在版本间有意更正。其余意图字段、所有委托、成交、税务和权益记录仍要一致。
-        intents = tuple(replace(i, status="", reason="", closed=None) for i in result.intents)
+        # 自 0.10.2 起，完成时点、状态和原因也应逐笔一致。
         for rows in (
-            intents,
+            result.intents,
             result.orders,
             result.fills,
             result.entitlements,

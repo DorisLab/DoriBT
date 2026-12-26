@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 from test_general_runtime_review import CASES, canonical
 
+from doribt import provenance
 from doribt.accounting.orders import Fill, IntentRecord, Order, Reason
 from doribt.accounting.taxes import TaxLotRecord
 from doribt.kernels.broker_state import WIDTH
@@ -152,24 +153,23 @@ def test_native_review_errors_never_silently_fall_back(monkeypatch):
         native._create(Fill, [[1] for _ in native.NAMES[Fill]])
 
 
-def test_native_review_provenance_includes_c_source(monkeypatch):
+def test_native_review_provenance_includes_c_source(monkeypatch, tmp_path):
     monkeypatch.setenv("DORIBT_NATIVE_RECORDS", "off")
+    # 使用独立副本，直接检验文件内容变化，不依赖具体读取函数。
+    source = Path(provenance.__file__).with_name("_native_records.c")
+    shadow = tmp_path / source.name
+    original = source.read_bytes()
+    shadow.write_bytes(original)
+    monkeypatch.setattr(provenance, "__file__", str(tmp_path / "provenance.py"))
     expected, _ = CASES["final_unsized_weight"]("python")
-    original = Path.read_bytes
-
-    def changed(path):
-        content = original(path)
-        return (
-            content + b"\n/* review source identity */"
-            if path.name == "_native_records.c"
-            else content
-        )
-
-    monkeypatch.setattr(Path, "read_bytes", changed)
+    shadow.write_bytes(original + b"\n/* review source identity */")
     actual, _ = CASES["final_unsized_weight"]("python")
     assert (
         expected.run_info.to_dict()["engine_sha256"] != actual.run_info.to_dict()["engine_sha256"]
     )
+    shadow.write_bytes(original)
+    restored, _ = CASES["final_unsized_weight"]("python")
+    assert restored.run_info.fingerprint == expected.run_info.fingerprint
 
 
 @pytest.mark.parametrize("mode", ["auto", "required", "off"])

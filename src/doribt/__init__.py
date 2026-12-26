@@ -19,9 +19,15 @@ from doribt.reporting.report import ResearchReport
 from doribt.reporting.result import BacktestResult
 from doribt.research.components import Allocation, Selection, StrategyInputs
 from doribt.research.config import RunConfig
+from doribt.research.evaluation import FactorAnalysis
+from doribt.research.factors import Factor
+from doribt.research.group_accounts import GroupComparison
 from doribt.research.outputs import Metric, ResearchOutput, Series, Table
 from doribt.research.parameters import Parameter, ParameterSet
 from doribt.research.sizing import weight_quantity
+from doribt.research.study import SearchStudy, WalkForwardFold
+from doribt.research.summary import AccountSummary
+from doribt.research.trials import SearchTrial
 from doribt.runtime.context import Context
 from doribt.runtime.engine import Backtest
 from doribt.runtime.slippage import BarExecution, FixedBps, FixedTicks, VolumeImpact
@@ -29,6 +35,9 @@ from doribt.runtime.targets import PositionTargets, WeightTargets
 
 __all__ = [
     "StrategyInputs",
+    "Factor",
+    "FactorAnalysis",
+    "GroupComparison",
     "Selection",
     "Allocation",
     "weight_quantity",
@@ -41,6 +50,10 @@ __all__ = [
     "Table",
     "ResearchOutput",
     "ResearchReport",
+    "AccountSummary",
+    "SearchStudy",
+    "SearchTrial",
+    "WalkForwardFold",
     "Backtest",
     "BarExecution",
     "FixedBps",
@@ -78,4 +91,4 @@ __all__ = [
     "Reason",
 ]
 
-__version__ = "0.10.2"
+__version__ = "0.11.0"
