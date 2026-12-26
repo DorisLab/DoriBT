@@ -163,6 +163,8 @@ class Backtest:
             callback(context)
 
         execution = self.execution or (BarExecution() if self.data.clock else None)
+        if execution is None and self.data.rules.has_buy_limits:
+            raise ValueError("daily buy limits require RunConfig or BarExecution")
         if self.config is not None and execution is None:
             raise ValueError(
                 "RunConfig requires BarExecution; use a new Backtest for legacy execution"
@@ -175,10 +177,7 @@ class Backtest:
         else:
             from doribt.runtime.bar_runtime import BarRun
 
-            if (
-                type(strategy) in (PositionTargets, WeightTargets)
-                and not self.data.rules.has_buy_limits
-            ):
+            if type(strategy) in (PositionTargets, WeightTargets):
                 run = target_run(
                     prepared,
                     self._initial_cash,

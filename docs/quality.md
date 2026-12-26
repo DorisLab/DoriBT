@@ -38,9 +38,9 @@ uv run --no-sync python scripts/check.py --backend numba --audit
 
 覆盖率包含分支并列出遗漏位置，用于找缺失行为；当前不以一个百分比代替关键案例，也不为凑数字添加同义测试。生成式测试采用固定的可复现配置并由 Hypothesis 缩减失败输入；独立预期使用 Decimal，不能导入内核的计费或记账函数计算答案。
 
-引擎 CI 为 Windows／Linux × Python 3.13／3.14／3.15 × 基础安装／Numba 安装，共 12 个检查组合；另以两系统验证 Python 3.13＋NumPy 2.1.3／Numba 0.61.2 和 Python 3.14＋NumPy 2.3.5／Numba 0.63.1 四个旧依赖组合，并执行依赖审计与凭据扫描。`milestone/**`（排除 `milestone/docs/**`）直接运行；`v*` 由发布工作流复用同一套门禁，通过后构建并上传 PyPI。`milestone/docs/**` 与 GitHub Release（含预览版）的 published 事件仅触发文档构建、教程验证及 Pages 发布。引擎里程碑可手动触发；普通提交、分支 push 和 PR 更新均不触发。工作流固定 Action 提交，默认只读，仅部署 job 获得对应发布权限。
+引擎 CI 为 Windows／Linux × Python 3.13／3.14／3.15 × 基础安装／Numba 安装，共 12 个检查组合；另以两系统验证 Python 3.13＋NumPy 2.1.3／Numba 0.61.2 和 Python 3.14＋NumPy 2.3.5／Numba 0.63.1 四个旧依赖组合，均固定 DoriData 0.5.13 验证连接器下限。另行执行依赖审计与凭据扫描。`milestone/**`（排除 `milestone/docs/**`）直接运行；`v*` 由发布工作流复用同一套门禁，通过后构建并上传 PyPI。`milestone/docs/**` 与 GitHub Release（含预览版）的 published 事件仅触发文档构建、教程验证及 Pages 发布。引擎里程碑可手动触发；普通提交、分支 push 和 PR 更新均不触发。工作流固定 Action 提交，默认只读，仅部署 job 获得对应发布权限。
 
-文档入口：`uv sync --locked --group docs` 后运行 `uv run --no-sync python scripts/check_docs.py`。它严格构建 Sphinx，检查站内链接、锚点、静态资源和搜索索引，按 `doribt.__all__` 核对顶层对象及各类直接定义的公开方法，并在临时目录执行示例、教程和 API 页的代码片段。`--python <path>` 可用独立环境执行示例和代码片段。API 签名与锚点检查使用启动文档脚本的环境。`--backend numba` 验证可选后端。文档构建依赖不进入运行依赖。
+文档入口：`uv sync --locked --group docs` 后运行 `uv run --no-sync python scripts/check_docs.py`。它严格构建 Sphinx，检查站内链接、锚点、静态资源和搜索索引，按 `doribt.__all__` 核对顶层对象及各类直接定义的公开方法，从示例页逐个读取下载链接并比对源码，再用这些下载副本在临时目录执行离线示例、教程和 API 页的代码片段。`--python <path>` 可用独立环境执行示例和代码片段。API 签名与锚点检查使用启动文档脚本的环境。`--backend numba` 验证可选后端。文档构建依赖不进入运行依赖。
 
 ## 迭代与新增能力
 
@@ -62,9 +62,24 @@ uv run --no-sync python scripts/check.py --backend numba --audit
 
 性能比较先核对结果与输出相同，再分别记录首次运行、预热后耗时和内存。公开人工面板的复测使用 `benchmarks/strategy_runtime.py`，分别计时目标构造和回放，摘要覆盖每日账户与逐笔审计。普通路径在同一台机器上交替运行两版，暖态中位数退化超过 5% 时增加交替轮次，检查各对样本与执行计划，并保留首轮数据。这个复查标准用于定位性能变化，公共 CI 继续按财务结果与执行契约验收。
 
+可选的规则性能检查使用两个已安装各自 wheel 的独立 Python 环境，保持 Python、NumPy、Numba、llvmlite 和 psutil 版本相同。在新版环境运行下面的命令，替换前一版解释器路径，选择尚不存在的输出文件。可用 `--cpu` 指定同一可用逻辑处理器。使用全新的 `NUMBA_CACHE_DIR` 比较首次编译，随后在同一进程内分别预热并交替计时。
+
+```sh
+python benchmarks/rule_cost.py --previous /path/to/previous/python --repeat 48 --output rules.json
+python benchmarks/rule_first.py --previous /path/to/previous/python --repeat 12 --output first.json
+```
+
+脚本核对两版和两个后端的账户、委托、成交、税务及权益记录。旧版意图的完成状态、原因和日期另由回归样本独立推导。首次耗时与每轮结束时的进程驻留内存采样单列，不把后者当作全程峰值。
+
 `scripts/benchmark.py` 在两个独立进程、全新 Numba 缓存中运行单标的、参数网格和共享资金组合；逐项核对输出摘要后才发布报告。`psutil` 仅为开发依赖，采样包含 Windows 虚拟环境启动器的子进程。CI 运行小规模功能检查，不以速度排名决定通过；完整测量方法与结果见[性能基线](https://github.com/DorisLab/DoriBT/blob/main/engineering/history/performance.md)。
 
-失败不能通过删断言、提高账本误差容忍度或增加广泛忽略来解决。必要例外须说明原因、受影响范围、替代证据和复查期限；当前没有依赖漏洞或告警豁免。
+失败不能通过删断言、提高账本误差容忍度或增加广泛忽略来解决。必要例外须说明原因、受影响范围、替代证据和复查期限。
+
+### 绘图依赖审计例外
+
+2026-12-26 复核 [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)。锁定的 `plot` 经 Matplotlib 3.11.2 引入 Pillow 13.0.0。公告涉及对特定整数图像执行 ImageMath 运算时进程可能崩溃，复核时尚无已发布修复。DoriBT 绘制账户数列，无需用户提供图像。此结论仅覆盖项目的绘图调用，不覆盖同一环境中其他程序对 Pillow 的使用。
+
+`scripts/audit.py` 保留全量严格扫描并输出原始告警。仅在此精确依赖组合、公告编号及别名均一致、没有修复版本时，才复查 DoriBT 源码是否引用 PIL 或 ImageMath、锁定的 Matplotlib 源码是否引用 ImageMath，再独立审计不含绘图的基础包与其余扩展。该项只记为限期例外。额外告警、跳过检查、版本或调用变化均须处理。**从 2027-01-10 UTC 起此例外失效**，若上游提前提供修复则立即更新依赖、复跑绘图测试和审计。
 
 分钟新增门禁包括独立 Decimal 成交／账户重建、佣金累计、冻结／释放、T+1 与日内权益边界、缺分钟／时区错位失败、时间因果与导出。基础与 Numba wheel 安装检查都实际执行分钟多次成交。`benchmarks/` 同样纳入 400 行、复杂度、格式及 strict mypy；vectorbt 是隔离比较环境依赖，不进入 DoriBT 运行依赖。比较脚本中的浮点核对仅为 vectorbt 运算舍入容差，DoriBT 与 Decimal 仍逐单位精确相等。
 

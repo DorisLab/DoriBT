@@ -178,17 +178,25 @@ class Context:
         """
         if not isinstance(rebalance, bool):
             raise ValueError("rebalance must be boolean")
-        validate_sizing(sizing)
-        if sizing == "execution" and self._submit is None:
-            raise ValueError("execution sizing requires BarExecution")
-        if not self._active:
-            raise RuntimeError("orders can only be changed during their close callback")
+        self._check_weight_call(sizing)
         ordered = [0] * len(self.symbols)
         for symbol, value in weights.items():
             ordered[self._column(symbol)] = ratio(value, "weight")
         values = tuple(ordered)
         if sum(values) > 1_000_000:
             raise ValueError("long-only target weights must sum to at most one")
+        return self._apply_weights(values, rebalance, sizing)
+
+    def _check_weight_call(self, sizing: str) -> None:
+        validate_sizing(sizing)
+        if sizing == "execution" and self._submit is None:
+            raise ValueError("execution sizing requires BarExecution")
+        if not self._active:
+            raise RuntimeError("orders can only be changed during their close callback")
+
+    def _apply_weights(
+        self, values: tuple[int, ...], rebalance: bool, sizing: str
+    ) -> tuple[int, ...]:
         if not rebalance and (sizing, values) == self._book.last_weights:
             return ()
         quantities = {

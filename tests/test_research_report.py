@@ -147,8 +147,10 @@ def test_month_returns_daily_risk_and_alpha_are_hand_calculated():
     assert [row.month for row in report.monthly] == ["2025-01", "2025-02"]
     assert [row.return_rate for row in report.monthly] == pytest.approx([0, 0.08])
     assert report.stats["annual_return"] == pytest.approx(0.08)
-    assert report.stats["beta"] == pytest.approx(17 / 8)
-    assert report.stats["alpha"] == pytest.approx(-0.0625)
+    # 四段实际收盘收益。基准为 0、10%、0、0，策略为 0、20%、-25%、20%。
+    assert report.stats["benchmark_return_periods"] == 4
+    assert report.stats["beta"] == pytest.approx(13 / 6)
+    assert report.stats["alpha"] == pytest.approx(-1 / 12)
     assert report.stats["max_drawdown"] == pytest.approx(0.25)
     assert report.stats["max_drawdown_duration_days"] == 2
 

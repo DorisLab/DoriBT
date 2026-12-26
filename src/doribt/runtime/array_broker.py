@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from doribt.accounting.orders import Fill, Order
+from doribt.accounting.orders import REASONS, Fill, Order
 from doribt.kernels.broker_loop import compiled_queue
 from doribt.kernels.broker_state import (
     ACTIVATION,
@@ -98,7 +98,7 @@ class ArrayBroker(Broker):
             item.values = row[:6]
             row[ACTIVATION], row[SPEND] = item.activation_day, item.spend_left
         else:
-            row[STATE], row[REASON] = REJECTED, 6
+            row[STATE], row[REASON] = REJECTED, REASONS.index(order.reason)
             row[5] = order.limit_units
         self._row_count += 1
         return identifier

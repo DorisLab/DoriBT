@@ -94,7 +94,12 @@ def test_sequential_accounts_match_individual_ledger(backend, special):
     targets = cases(data)
     assert_batch(engine, targets, 1)
     assert_batch(engine, dict(reversed(targets.items())), 1)
-    if special in ("quota", "corporate") or backend == "python":
+    if special == "quota" and backend == "numba":
+        assert_batch(engine, targets, 2)
+        accounts = engine.run_many(targets, workers=2)
+        assert all(r.holdings[-1, 0] == 300 for k, r in accounts.items() if "仓位" in k)
+        assert all(max((f.quantity for f in r.fills), default=0) <= 100 for r in accounts.values())
+    elif special == "corporate" or backend == "python":
         with pytest.raises(ValueError, match="compiled"):
             engine.run_many(targets, workers=2)
 

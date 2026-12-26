@@ -17,7 +17,7 @@ from doribt.runtime.broker import Broker
 from doribt.runtime.context import Context
 from doribt.runtime.daily import _Run
 from doribt.runtime.matching import matcher
-from doribt.runtime.restricted_broker import RestrictedBroker
+from doribt.runtime.restricted_broker import RestrictedArrayBroker, RestrictedBroker
 from doribt.runtime.slippage import BarExecution
 
 
@@ -31,13 +31,11 @@ class BarRun(_Run):
         execution: BarExecution,
     ) -> None:
         super().__init__(prepared, initial_cash, costs, backend)
-        broker_type = (
-            RestrictedBroker
-            if self.data.rules.has_buy_limits
-            else ArrayBroker
-            if backend == "numba"
-            else Broker
-        )
+        broker_type: type[Broker]
+        if self.data.rules.has_buy_limits:
+            broker_type = RestrictedArrayBroker if backend == "numba" else RestrictedBroker
+        else:
+            broker_type = ArrayBroker if backend == "numba" else Broker
         self.broker = broker_type(
             self.data,
             self.compiled,
@@ -49,6 +47,8 @@ class BarRun(_Run):
         )
         if isinstance(self.broker, ArrayBroker):
             self.broker.initialize_arrays(prepared.intrabar)
+        if isinstance(self.broker, RestrictedBroker):
+            self.broker.limits = prepared.daily_limits
         self.targets = BarIntentBook(self.broker)
         self.book = self.targets
         self.reserved_cash = np.zeros_like(self.cash)
@@ -60,18 +60,23 @@ class BarRun(_Run):
         if index == 0 or self.data.day_index(index - 1) != day_index:
             self.rights.start(day_index, self.account, self.book)
         self.broker.tax = self.rights.tax.payable
-        if index:
-            pending = self.rights.pending_shares()
-            if any(not intent.sized for intent in self.book.pending.values()):
-                equity = self.account.value(
-                    self.compiled.market[index, :, OPEN],
-                    pending,
-                    self.rights.receivable,
-                    self.rights.tax.payable,
-                )
-                self.targets.resolve_weights(index, pending, equity)
-            self.targets.sync(index, pending)
+        if not index or not self.book.pending:
+            self.broker.advance(index)
+            return
+        pending = self.rights.pending_shares()
+        if any(not intent.sized for intent in self.book.pending.values()):
+            equity = self.account.value(
+                self.compiled.market[index, :, OPEN],
+                pending,
+                self.rights.receivable,
+                self.rights.tax.payable,
+            )
+            self.targets.resolve_weights(index, pending, equity)
+        self.targets.sync(index, pending)
+        before = self.broker.fill_count
         self.broker.advance(index)
+        if self.book.pending and self.broker.fill_count != before:
+            self.targets.settle_filled(index, pending)
 
     def _close(self, index: int) -> None:
         day_index = self.data.day_index(index)

@@ -15,6 +15,7 @@ from doribt import (
     MarketData,
     PositionTargets,
     PriceAdjustment,
+    RunConfig,
     TradingStatus,
     china_rules,
 )
@@ -171,3 +172,72 @@ def test_foreign_exchange_and_unordered_calendar_fail_before_fetch(request_args)
             )
         )
     assert not source.queries
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("833819", "920819"),
+        ("830799", "920799"),
+        ("831445", "920445"),
+        ("430489", "920489"),
+        ("839167", "920167"),
+        ("834682", "920682"),
+        ("837023", "920123"),
+    ],
+)
+@pytest.mark.parametrize("unified", [False, True])
+def test_bse_default_split_and_canonical_keep_one_position(backend, old, new, unified):
+    if new == "920123":
+        dates = "2025-09-29 2025-09-30 2025-10-09 2025-10-10"
+    else:
+        dates = "2025-04-29 2025-04-30 2025-05-06 2025-05-07"
+    days = tuple(map(date.fromisoformat, dates.split()))
+    old, new = old + ".BJ", new + ".BJ"
+    bars = [Bar.parse(d, 10, 10, 10, 10, 100000) for d in days]
+    source = QuoteSource("offline", {new: bars} if unified else {old: bars[:2], new: bars[2:]})
+    kwargs = {"bj_code_mode": "canonical"} if unified else {}
+    data = MarketData.from_doridata(
+        [SessionFacts(new, d, Decimal(13), Decimal(7), status="trading") for d in days],
+        calendar=days,
+        instruments=[Instrument(symbol=new, kind="stock")],
+        rules=china_rules({new: "bse_stock"}, start=days[0], end=days[-1]),
+        client=Client([source]),
+        policy=Policy(sources=("offline",)),
+        facts_source="离线换码",
+        **kwargs,
+    )
+    assert data.symbols == (new,)
+    expected = (
+        [(new, days[0], days[3])] if unified else [(old, days[0], days[1]), (new, days[2], days[3])]
+    )
+    assert [(q.symbol, q.start, q.end) for q in source.queries] == expected
+    result = Backtest(data, config=RunConfig(backend=backend)).run(
+        PositionTargets(sessions=days, quantities={new: [100, 100, 0, 0]})
+    )
+    assert result.holdings[:, 0].tolist() == [0, 100, 100, 0]
+    assert result.sellable[:, 0].tolist() == [0, 0, 100, 0]
+    assert [(f.symbol, f.quantity) for f in result.fills] == [(new, 100), (new, -100)]
+
+
+def test_older_manually_installed_connector_cannot_fetch_pilot_with_wrong_code(monkeypatch):
+    from doribt.market import doridata as connector
+
+    monkeypatch.setattr(connector, "__version__", "0.5.12")
+    pilot = "920799.BJ"
+    d = date(2025, 5, 6)
+    source = QuoteSource("offline", {pilot: [Bar.parse(d, 10, 10, 10, 10, 100000)]})
+    kwargs = dict(
+        calendar=[d],
+        instruments=[Instrument(symbol=pilot, kind="stock")],
+        facts=[SessionFacts(pilot, d, Decimal(13), Decimal(7), status="trading")],
+        rules=china_rules({pilot: "bse_stock"}, start=d, end=d),
+        client=Client([source]),
+        policy=Policy(sources=("offline",)),
+        facts_source="离线换码",
+    )
+    with pytest.raises(ImportError, match=r"0\.5\.13.*0\.5\.12"):
+        MarketData.from_doridata(**kwargs)
+    assert source.queries == []
+    assert MarketData.from_doridata(bj_code_mode="canonical", **kwargs).symbols == (pilot,)
+    assert [q.symbol for q in source.queries] == [pilot]

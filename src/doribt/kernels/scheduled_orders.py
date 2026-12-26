@@ -21,20 +21,26 @@ from doribt.kernels.broker_state import (
     UPDATED,
     VALID,
 )
-from doribt.kernels.execution import TICK, IntArray
+from doribt.kernels.execution import TICK, VOLUME, IntArray
 from doribt.kernels.reservation import reservation_cost
-from doribt.kernels.target_orders import child_quantity, submission_code
+from doribt.kernels.target_orders import (
+    child_quantity,
+    ordered_intents,
+    priority_ids,
+    submission_code,
+    submission_rule,
+)
 from doribt.validation import MAX_MONEY
 
 
 def active_ids(children: IntArray, orders: IntArray) -> IntArray:
-    values = np.zeros(len(children), dtype=np.int64)
+    values = np.empty_like(children)
     count = 0
     for child in children:
         if child >= 0 and orders[child, STATE] in (0, 2):
             values[count] = child + 1
             count += 1
-    return np.sort(values[:count])
+    return priority_ids(values[:count])
 
 
 def cancel_child(
@@ -56,6 +62,7 @@ def submit_target(
     quantity: int,
     rule: IntArray,
     close: int,
+    volume: int,
     execution_sizing: bool,
     days: IntArray,
     positions: IntArray,
@@ -75,7 +82,7 @@ def submit_target(
     if reason:
         order[STATE] = REJECTED
     elif quantity > 0:
-        cost = reservation_cost(rule, config, costs, quantity, 0, close, execution_sizing)
+        cost = reservation_cost(rule, config, costs, quantity, 0, close, execution_sizing, volume)
         budget = min(max(0, int(money[0] - money[1] - frozen[0])), cost)
         order[3] = budget
         frozen[0] += budget
@@ -103,11 +110,11 @@ def sync_targets(
     shares: IntArray,
     orders: IntArray,
     count: int,
+    limits: IntArray,
+    bought: IntArray,
 ) -> int:
-    for column in np.argsort(active):
-        intent = int(active[column])
-        if intent < 0:
-            continue
+    for intent in ordered_intents(active):
+        column = int(intents[intent, 0])
         difference = int(intents[intent, 2] - positions[column])
         child = int(children[column])
         if not difference:
@@ -135,6 +142,8 @@ def sync_targets(
                 shares,
                 orders,
                 count,
+                limits,
+                bought,
             )
     return count
 
@@ -167,10 +176,15 @@ def issue_target(
     shares: IntArray,
     orders: IntArray,
     count: int,
+    limits: IntArray,
+    bought: IntArray,
 ) -> int:
     execution_sizing = intents[intent, 7] == 2
-    rule = market[index if execution_sizing else index - 1, column]
-    quantity = child_quantity(difference, rule)
+    rule = submission_rule(market, index, column, execution_sizing)
+    # 同一证券至多一张活动子单。只有旧单已完成、到期或撤销后才会执行到这里。
+    limit = int(limits[days[index], column]) if limits.size else 0
+    remaining = limit - int(bought[column]) if limit else difference
+    quantity = child_quantity(difference, rule, remaining)
     if not quantity:
         if rule[TICK] and difference > 0:
             intents[intent, 5] = 1
@@ -182,6 +196,7 @@ def issue_target(
         quantity,
         rule,
         int(closes[index - 1, column]),
+        int(market[index - 1, column, VOLUME]),
         execution_sizing,
         days,
         positions,

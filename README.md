@@ -1,10 +1,12 @@
 [![DoriBT 飞镖横幅](https://raw.githubusercontent.com/DorisLab/DoriBT/main/docs/images/doribt-home-banner.png)](https://github.com/DorisLab/DoriBT/blob/main/docs/images/doribt-home-banner.svg)
 
-[![Stable 0.10.1](https://img.shields.io/badge/stable-0.10.1-brightgreen)](https://github.com/DorisLab/DoriBT/releases/tag/v0.10.1) [![v0.10.1 测试](https://img.shields.io/badge/tests%20v0.10.1-1415%20passed-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/49713796103/job/153140487815 "v0.10.1 · Linux x86_64 · Python 3.13 · 原生扩展与 Numba") [![v0.10.1 测试覆盖率](https://img.shields.io/badge/coverage%20v0.10.1-94%25-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/49713796103/job/153140487885 "v0.10.1 · Linux · Python 3.13 · Numba · 含分支覆盖率") [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
+[![Stable 0.10.2](https://img.shields.io/badge/stable-0.10.2-brightgreen)](https://github.com/DorisLab/DoriBT/releases/tag/v0.10.2) [![v0.10.1 测试](https://img.shields.io/badge/tests%20v0.10.1-1415%20passed-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/49713796103/job/153140487815 "v0.10.1 · Linux x86_64 · Python 3.13 · 原生扩展与 Numba") [![v0.10.1 测试覆盖率](https://img.shields.io/badge/coverage%20v0.10.1-94%25-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/49713796103/job/153140487885 "v0.10.1 · Linux · Python 3.13 · Numba · 含分支覆盖率") [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
 
 # DoriBT
 
-**0.10.1 正式版** · 需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
+**0.10.2 正式版** · 需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
+
+使用旧版做过多证券限额、跨规则生效日申报或科创板大额拆单时，请按[升级说明](https://dorislab.github.io/DoriBT/guide/install.html)复核历史结果。
 
 DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟策略。多只证券共用一个现金账户，引擎按历史交易规则撮合，处理费用和分红送转。回测结果包含逐笔委托与成交，以及每根 K 线结束时的现金、持仓和权益。
 
@@ -12,7 +14,7 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 
 ## 为什么选择 DoriBT
 
-- **内置沪深北历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，按成交日处理申报数量、可卖量、印花税和过户费。北交所普通股可从开市日起回测；有来源的风险警示区间可启用日累计买入限额。[市场规则与适用范围](https://dorislab.github.io/DoriBT/china-market.html)
+- **内置沪深北历史交易规则。** 用 `china_rules` 指定证券类别和回测区间，按首次可执行日校验申报，按成交日处理可卖量、印花税和过户费。北交所普通股可从开市日起回测；有来源的风险警示区间可启用日累计买入限额。[市场规则与适用范围](https://dorislab.github.io/DoriBT/china-market.html)
 - **反复试参可复用行情。** 同一份日线只需导入和校验一次。单次重建和反复回放的耗时分别列在[性能实测](#性能)。
 - **成交可追溯。** 一次调仓实际买入多少、花了多少费用、剩余数量为什么没成交，都可以从目标、委托和逐笔成交记录中查到。运行记录保留行情指纹、策略参数和执行假设，便于复核结果。[交易账本与运行记录](https://dorislab.github.io/DoriBT/results.html)
 - **策略接入灵活。** 可以组合选股、择时、资金分配和风险限制，也可以直接回测已有股数或权重矩阵。需要根据可用现金、持仓或委托状态决策时，可以按日历调用 Python 函数。[组合策略部件](https://dorislab.github.io/DoriBT/guide/components.html) · [策略回调](https://dorislab.github.io/DoriBT/guide/strategies.html)
@@ -23,10 +25,10 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 支持 Python 3.13–3.15，Windows 和 Linux。运行下面的免费行情示例时，安装 DoriData 可选依赖。
 
 ```sh
-python -m pip install "doribt[doridata]==0.10.1"
+python -m pip install "doribt[doridata]==0.10.2"
 ```
 
-使用已有行情时，`python -m pip install "doribt==0.10.1"` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]==0.10.1`。仅需矩阵与加速时，安装 `doribt[numba]==0.10.1`，运行时指定 `RunConfig(backend="numba")`。
+使用已有行情时，`python -m pip install "doribt==0.10.2"` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]==0.10.2`。仅需矩阵与加速时，安装 `doribt[numba]==0.10.2`，运行时指定 `RunConfig(backend="numba")`。
 
 ## 获取数据
 

@@ -87,4 +87,6 @@ session,symbol,status,open,high,low,close,volume,upper_limit,lower_limit
 
 对 CSV 的 `csv.DictReader` 或字典行调用 `inspect_daily_records(rows, calendar=days, symbols=symbols, rules=rules)`，返回 `CoverageIssue` 元组，记录逐行解析或校验问题以及缺失的证券和日期。检查会消费迭代器，后续导入请重新打开文件或使用已物化的行。它不会补出缺行，也不能替代完整的 `MarketData` 校验。独立取得停牌或上市事实后，可传 `known_status={(symbol, day): "suspended"}` 解释缺行。缺乏事实的日期标为 unknown。检查在导入阶段运行，回测和参数扫描复用已经构造的 MarketData。
 
-北交所选 `bse_stock` 并显式选用有访问条件的来源。跨 2025-10-09 换码时，默认按当日代码取数；对使用新代码保存全段历史的来源，传入 `bj_code_mode="canonical"`。持仓始终使用传入的证券标识；同一只证券的新旧代码不得同时作为两个标的。独立确认的上市前或退市后日期可填 `SessionFacts.status` 与 `source`，有独立估值的停牌日期可填 `valuation` 与 `source`。其他缺失行情仍会阻止导入。[DoriData 来源说明](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md)
+北交所选 `bse_stock` 并显式选用有访问条件的来源。安装 `doribt[doridata]` 时要求 `0.5.13 <= DoriData < 0.6`。默认 `bj_code_mode="trading"` 按证券和日期查询。若单独安装了不支持试点换码的旧版 DoriData，连接器会在请求北交所行情前提示升级。六只[试点股](https://www.bse.cn/important_news/200025487.html)从 [2025-05-06](https://www.bse.cn/important_news/200025603.html) 切换，例如艾融软件在此前用 `830799.BJ`，当天起用 `920799.BJ`。其余该批存量股从 [2025-10-09](https://www.bse.cn/important_news/200026735.html) 切换。只对使用新代码保存全段历史的来源传入 `bj_code_mode="canonical"`。
+
+持仓始终使用传入的证券标识；同一只证券的新旧代码不得同时作为两个标的。独立确认的上市前或退市后日期可填 `SessionFacts.status` 与 `source`，有独立估值的停牌日期可填 `valuation` 与 `source`。其他缺失行情仍会阻止导入。[DoriData 来源说明](https://github.com/DorisLab/DoriData/blob/main/docs/sources.md)

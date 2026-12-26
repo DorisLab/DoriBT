@@ -111,13 +111,15 @@ class RuleBook:
         grouped: dict[str, list[RulePeriod]] = {}
         for period in self.periods:
             grouped.setdefault(period.symbol, []).append(period)
-        for symbol, periods in grouped.items():
-            ordered = sorted(periods, key=lambda item: day(item.start))
+        for symbol, group in grouped.items():
+            ordered = sorted(group, key=lambda item: day(item.start))
             for previous, current in zip(ordered, ordered[1:], strict=False):
                 if day(current.start) <= day(previous.end):
                     raise ValueError(f"overlapping rule periods for {symbol}")
         index = {symbol: tuple(items) for symbol, items in grouped.items()}
-        object.__setattr__(self, "has_buy_limits", any(p.rule.daily_buy_limit for p in periods))
+        object.__setattr__(
+            self, "has_buy_limits", any(p.rule.daily_buy_limit for p in self.periods)
+        )
         starts = {
             symbol: tuple(day(item.start) for item in items) for symbol, items in index.items()
         }

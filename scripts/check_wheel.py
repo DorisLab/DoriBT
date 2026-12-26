@@ -196,6 +196,10 @@ if backend == 'python':
 exec(compile(sys.argv[3], 'quickstart.py', 'exec'), {})
 daily_scope = {'__name__': 'installed_daily'}
 exec(compile(sys.argv[5], 'daily_arrays.py', 'exec'), daily_scope)
+limits_scope = {'__name__': 'installed_limits'}
+limits_source = Path(sys.argv[6]).read_text(encoding="utf-8")
+exec(compile(limits_source, 'order_limits.py', 'exec'), limits_scope)
+limits_scope['demo'](backend)
 daily = daily_scope['sample']()
 np.testing.assert_array_equal(daily.prices('close'), [[1.00, 2.00], [1.02, 2.00], [1.05, 2.01]])
 assert len(daily.fingerprint) == 64
@@ -258,6 +262,7 @@ def check_wheel(wheel: Path, backend: str) -> None:
                 (ROOT / "examples" / "quickstart.py").read_text(encoding="utf-8"),
                 (ROOT / "examples" / "intraday_t.py").read_text(encoding="utf-8"),
                 (ROOT / "examples" / "daily_arrays.py").read_text(encoding="utf-8"),
+                str(ROOT / "examples" / "order_limits.py"),
             ],
             cwd=temporary,
             check=True,

@@ -70,13 +70,18 @@ result.export("new-report", benchmark=benchmark, periods_per_year=252, plot=True
 
 少于两个收益区间时样本风险指标为 `None`，无收益区间时年化收益也为 `None`。零标准差／零下行偏差对应比率为 `None`，前一日权益为零或负数时下一期收益不可定义，数组用 NaN，`undefined_return_periods` 计数，风险指标为 `None`。浮点计算超出可表示范围的指标也为 `None`。导出用 JSON `null` 或 CSV 空单元格，不写非标准 JSON NaN／Infinity。
 
+成交使经济持仓达标后，`intents` 在本轮收盘决策前记录 `fulfilled`。委托的 `events` 只记录一次当前状态。申报即被拒绝时，路径为 `created → rejected`。换股后平仓轮次的价差和持有日按[公司行动](corporate-actions.md)结转。
+
 ## 基准
+
+`Benchmark` 的点位、`PositionTargets` 的股数与 `WeightTargets` 的权重必须是明确数值。传入 NumPy 掩码数组会被拒绝，调用方需先决定缺失时是否维持原目标、清仓或跳过本次决策。
 
 `Benchmark(sessions=..., prices=..., name=..., source=...)` 接受正的、有限的价格或指数水平，复制输入并要求日期与回测结果逐项相同；不会自动重排、前填、下载或复权。第一收盘归一化为 1。纯价格指数与全收益指数由来源明确，DoriBT 不把价格指数当成包含分红的收益指数。
 
 - `benchmark_total_return`、`benchmark_max_drawdown` 使用同样的首日基准。
 - `excess_total_return` 是策略累计收益减基准累计收益，非相对财富比值。
-- `beta` 为策略与基准收益的样本协方差／基准样本方差；零方差时不可定义。
+- `benchmark_return_periods` 是用于风险比较的配对区间数。`stats()` 使用相邻 bar 收盘。`report()` 保留从初始资金开始的首日账户收益，日线基准从第二个收盘才有第一段收益。完整分钟基准还包括首日首根 bar 至当日收盘的一段。
+- `beta` 为策略与基准收益的样本协方差除以基准样本方差。配对区间少于两个，或基准收益极差不超过 8 倍双精度机器精度乘以 `max(1, 最大绝对收益)` 时，β 和日频 α 为 `None`。跟踪误差、信息比率同样只用已配对的区间。
 - `annual_tracking_error` 为每期策略减基准收益的样本标准差 × `sqrt(P)`。
 - `information_ratio` 为每期超额收益均值／样本标准差 × `sqrt(P)`；零跟踪误差时不可定义。
 

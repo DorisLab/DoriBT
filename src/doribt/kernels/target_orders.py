@@ -10,6 +10,7 @@ from doribt.kernels.execution import (
     SELL_MINIMUM,
     SELL_STEP,
     TICK,
+    VOLUME,
     IntArray,
 )
 from doribt.kernels.reservation import reservation_cost
@@ -34,22 +35,57 @@ from doribt.validation import MAX_MONEY
 REJECTED, FILLED_STATE, EXPIRED = range(3)
 
 
-def child_quantity(difference: int, rule: IntArray) -> int:
+def priority_ids(values: IntArray) -> IntArray:
+    """仅在新收集的编号乱序时原地排序，保持委托与冻结的先后顺序。"""
+    for offset in range(1, len(values)):
+        if values[offset] < values[offset - 1]:
+            values.sort()
+            break
+    return values
+
+
+def ordered_intents(active: IntArray) -> IntArray:
+    # 行情列可能远多于未完成的意图，直接按意图编号回查证券。
+    values = np.empty_like(active)
+    count = 0
+    for identifier in active:
+        if identifier >= 0:
+            values[count] = identifier
+            count += 1
+    return priority_ids(values[:count])
+
+
+def submission_rule(market: IntArray, index: int, column: int, at_open: bool) -> IntArray:
+    # 定量和申报是两个时点。前收决策保留当时的上市资格，不提前披露次日停牌或退市。
+    current: IntArray = market[index, column]
+    if at_open or index == 0:
+        return current
+    previous: IntArray = market[index - 1, column]
+    if not previous[TICK] or not current[TICK]:
+        return previous
+    return current
+
+
+def child_quantity(difference: int, rule: IntArray, remaining: int) -> int:
     if not rule[TICK]:
         return 0
     maximum = int(rule[ORDER_MAXIMUM])
-    if maximum and abs(difference) > maximum:
-        if difference < 0:
-            difference = -(maximum // int(rule[SELL_STEP]) * int(rule[SELL_STEP]))
-        else:
-            minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
-            difference = minimum + (maximum - minimum) // step * step
-    if difference > 0:
-        minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
-        if difference < minimum:
-            return 0
-        difference = minimum + (difference - minimum) // step * step
-    return difference
+    if difference < 0:
+        if -difference > maximum:
+            return -(maximum // int(rule[SELL_STEP]) * int(rule[SELL_STEP]))
+        return difference
+    minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
+    limit = min(maximum, remaining, difference)
+    if limit < minimum:
+        return 0
+    size = minimum + (limit - minimum) // step * step
+    # 例如科创板 100001 股可拆成 99801 + 200。仅在两张子单都可申报时预留余量。
+    tail = difference - size
+    if 0 < tail < minimum:
+        smaller = size - (minimum - tail + step - 1) // step * step
+        if smaller >= minimum and (difference - smaller - minimum) % step == 0:
+            size = smaller
+    return size
 
 
 def submission_code(quantity: int, position: int, rule: IntArray) -> int:
@@ -79,17 +115,15 @@ def submit_children(
     budgets: IntArray,
 ) -> tuple[int, int]:
     frozen = 0
-    for column in np.argsort(active):
-        intent = int(active[column])
-        if intent < 0:
-            continue
+    for intent in ordered_intents(active):
+        column = int(intents[intent, 0])
         difference = int(intents[intent, 2] - positions[column])
         if not difference:
             intents[intent, 3:6] = index, 1, 0
             active[column] = -1
             continue
-        rule = market[index - 1, column]
-        quantity = child_quantity(difference, rule)
+        rule = submission_rule(market, index, column, False)
+        quantity = child_quantity(difference, rule, difference)
         if not quantity:
             if rule[TICK] and difference > 0:
                 intents[intent, 5] = 1
@@ -99,7 +133,14 @@ def submit_children(
         orders[count, REASON] = reason
         if not reason and quantity > 0:
             cost = reservation_cost(
-                rule, config, costs, quantity, 0, int(closes[index - 1, column]), False
+                rule,
+                config,
+                costs,
+                quantity,
+                0,
+                int(closes[index - 1, column]),
+                False,
+                int(market[index - 1, column, VOLUME]),
             )
             budgets[column] = min(max(0, cash - frozen), cost)
             frozen += int(budgets[column])

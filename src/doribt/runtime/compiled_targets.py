@@ -27,7 +27,7 @@ def eligible(run: "TargetCandidate") -> bool:
         run.backend == "numba"
         and type(run.precomputed_targets) is PositionTargets
         and run.data.clock is None
-        and not run.data.actions
+        and not run.requires_actions
     )
 
 

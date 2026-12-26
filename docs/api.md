@@ -70,7 +70,7 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 | --- | --- |
 | `run_many(cases)` | 返回以账户名为键、`BacktestResult` 为值的字典，保留全部结果 |
 | `iter_many(cases)` | 按输入顺序产生 `(name, result)`。启动时检查全部目标，交付结果后可逐组释放 |
-| `workers>1` | 仅限启用 JIT 的 Numba 完整编译目标。须使用 bar 执行模型，行情不能包含公司行动或买入申报额度限制。条件不符会报错 |
+| `workers>1` | 仅限启用 JIT 的 Numba 完整编译目标。须使用 bar 执行模型，允许按日买入限额，行情不能包含公司行动。条件不符会报错 |
 
 两种批量方法默认 `workers=1`。同一账户中的证券共享现金，不同账户各自记账。批次信息保存在 `run_info.to_dict()["batch"]`。参见{ref}`批量回测 <batch>`。
 

@@ -26,11 +26,13 @@ if TYPE_CHECKING:
 
 
 def eligible(run: "TargetCandidate") -> bool:
-    if run.backend != "numba" or run.data.actions:
+    if run.backend != "numba" or run.requires_actions:
         return False
     if type(run.precomputed_targets) is WeightTargets:
         return True
-    return type(run.precomputed_targets) is PositionTargets and run.data.clock is not None
+    return type(run.precomputed_targets) is PositionTargets and (
+        run.data.clock is not None or run.data.rules.has_buy_limits
+    )
 
 
 def materialize_intents(rows: IntArray, run: "CompiledRun") -> tuple[IntentRecord, ...]:
@@ -91,6 +93,7 @@ def execute(run: "CompiledRun", info: RunInfo) -> BacktestResult:
             run.compiled.sizing_rules,
             run.initial_cash,
             options,
+            run.daily_limits,
         )
     except ValueError as error:
         restore_error(error, run)

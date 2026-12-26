@@ -1,9 +1,11 @@
 """为预计算目标跳过状态稳定的区间，沿用逐 bar 撮合和权益登记逻辑。"""
 
+from bisect import bisect_left
 from collections.abc import Callable, Mapping
 from typing import cast
 
 import numpy as np
+from numpy.typing import NDArray
 
 from doribt.accounting.costs import Costs
 from doribt.kernels.compiled import PreparedData
@@ -13,6 +15,7 @@ from doribt.runtime.bar_runtime import BarRun
 from doribt.runtime.context import Context
 from doribt.runtime.slippage import BarExecution
 from doribt.runtime.targets import PositionTargets, WeightTargets
+from doribt.validation import day
 
 
 class ScheduledRun(BarRun):
@@ -36,11 +39,10 @@ class ScheduledRun(BarRun):
         if isinstance(targets, WeightTargets):
             self.decisions |= targets._forced
         boundaries = self.decisions.copy()
-        days = (
-            np.asarray(self.data.clock.day_indices)
-            if self.data.clock
-            else np.arange(len(boundaries))
-        )
+        if self.data.clock is None:
+            self.boundaries = self._daily_boundaries(boundaries)
+            return
+        days = np.asarray(self.data.clock.day_indices)
         boundaries[1:] |= days[1:] != days[:-1]
         boundaries[:-1] |= days[1:] != days[:-1]
         # 非活跃行没有编译后的规则，提交委托时又会读取前一行。
@@ -51,6 +53,24 @@ class ScheduledRun(BarRun):
         boundaries[2:] |= transitions[:-1]
         boundaries[-1] = True
         self.boundaries = np.flatnonzero(boundaries)
+
+    def _daily_boundaries(self, boundaries: NDArray[np.bool_]) -> NDArray[np.intp]:
+        # 非交易日到账按下一输入日处理。登记、除权、登记证明、上市均须逐日进入账本。
+        for action in self.data.actions:
+            for when in (
+                action.record_date,
+                action.ex_date,
+                action.pay_date,
+                action.registration_date,
+                action.share_credit_date,
+                action.share_listing_date,
+            ):
+                if when is not None:
+                    index = bisect_left(self.data.sessions, day(when))
+                    if index < len(boundaries):
+                        boundaries[index] = True
+        boundaries[-1] = True
+        return np.flatnonzero(boundaries)
 
     def _drive(self, strategy: Callable[[Context], None]) -> None:
         index, count = 0, len(self.data.timeline)
@@ -84,6 +104,8 @@ class ScheduledRun(BarRun):
 
     def _can_scan(self, index: int) -> bool:
         """需要实现目标或提交子单的 bar 必须交给常规撮合处理。"""
+        if not self.book.pending:
+            return True
         quantities = self.holdings[index] + self.pending_shares[index]
         for symbol, intent in self.book.pending.items():
             column = self.columns[symbol]
@@ -106,11 +128,17 @@ class ScheduledRun(BarRun):
 
     def _skip(self, index: int) -> int:
         start = index + 1
+        if self.data.clock is None:
+            return self._skip_daily(index)
         if start == len(self.data.timeline) or not self._can_scan(index):
             return start
         stop = int(self.boundaries[np.searchsorted(self.boundaries, start)])
         if stop <= start:
             return start
+        if not self.broker.active:
+            # 日内没有待撮合的委托，交收和权益边界均已排除，只需更新估值。
+            self._copy_span(start, stop, index)
+            return stop
         active = tuple(self.broker.active.values())
         columns = np.array([item.column for item in active], dtype=np.int64)
         states = np.array(
@@ -130,10 +158,23 @@ class ScheduledRun(BarRun):
             # 即使没有成交，也要保留最终原因、时间戳和冻结量。
             self._open(end - 1)
             self._close(end - 1)
-            self._copy_span(start, end)
+            self._copy_span(start, end, end - 1)
         return end
 
-    def _copy_span(self, start: int, end: int) -> None:
+    def _skip_daily(self, index: int) -> int:
+        start = index + 1
+        if self.book.pending or self.broker.active or self.tax_payable[index]:
+            return start
+        if start >= len(self.data.timeline):
+            return start
+        stop = int(self.boundaries[np.searchsorted(self.boundaries, start)])
+        if stop - start < 4 or not np.array_equal(self.holdings[index], self.sellable[index]):
+            return start
+        # 没有未交收批次、待扣税或委托，事件前只有估值会变动。
+        self._copy_span(start, stop, index)
+        return stop
+
+    def _copy_span(self, start: int, end: int, source: int) -> None:
         for array in (
             self.cash,
             self.holdings,
@@ -144,9 +185,9 @@ class ScheduledRun(BarRun):
             self.reserved_cash,
             self.reserved_shares,
         ):
-            array[start:end] = array[end - 1]
+            array[start:end] = array[source]
         self.equity[start:end] = value_span(
             self.compiled.closes[start:end],
-            self.holdings[end - 1] + self.pending_shares[end - 1],
-            int(self.cash[end - 1] + self.receivable[end - 1] - self.tax_payable[end - 1]),
+            self.holdings[source] + self.pending_shares[source],
+            int(self.cash[source] + self.receivable[source] - self.tax_payable[source]),
         )

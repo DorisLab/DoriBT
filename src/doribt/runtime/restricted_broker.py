@@ -5,20 +5,20 @@ from datetime import date
 from functools import cached_property
 
 from doribt.accounting.orders import Reason
+from doribt.kernels.broker_state import COLUMN
 from doribt.kernels.execution import IntArray
+from doribt.runtime.array_broker import ArrayBroker
 from doribt.runtime.broker import Broker, PendingOrder, submission_reason
 from doribt.runtime.matching import LEFT
 
 
 class RestrictedBroker(Broker):
+    limits: IntArray
+
     def _remaining(self, symbol: str, index: int) -> int | None:
         activation_day = self.data.day_index(index)
         session = self.data.sessions[activation_day]
-        try:
-            limit = self.data.rules.at(symbol, session).rule.daily_buy_limit
-        except ValueError:
-            # 未上市、退市区间由行情状态阻止成交。
-            return None
+        limit = int(self.limits[activation_day, self._columns[symbol]])
         if not limit:
             return None
         pending = sum(
@@ -54,10 +54,27 @@ class RestrictedBroker(Broker):
         transfer: int,
     ) -> None:
         super()._fill(item, quantity, price, commission, stamp, transfer)
-        if quantity > 0:
+        if quantity > 0 and self.limits[self.data.day_index(self.index), item.column]:
             session = self.data.sessions[self.data.day_index(self.index)]
             self._bought[session, self.data.symbols[item.column]] += quantity
 
     @cached_property
     def _bought(self) -> defaultdict[tuple[date, str], int]:
         return defaultdict(int)
+
+
+class RestrictedArrayBroker(ArrayBroker, RestrictedBroker):
+    """数组队列一次撮合后只读取新增成交。未成交余量由共用的活动单表给出。"""
+
+    def advance(self, index: int) -> None:
+        before = self._fill_count
+        super().advance(index)
+        if self._fill_count == before:
+            return
+        day = self.data.day_index(index)
+        for i in range(before, self._fill_count):
+            identifier = int(self._fill_rows[i, 0])
+            column = int(self._rows[identifier - 1, COLUMN])
+            quantity = int(self._fill_rows[i, 2])
+            if quantity > 0 and self.limits[day, column]:
+                self._bought[self.data.sessions[day], self.data.symbols[column]] += quantity

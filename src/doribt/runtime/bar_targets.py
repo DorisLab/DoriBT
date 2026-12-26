@@ -2,15 +2,8 @@
 
 from datetime import date
 
-from doribt.kernels.execution import (
-    BUY_STEP,
-    MINIMUM,
-    OPEN,
-    ORDER_MAXIMUM,
-    SELL_STEP,
-    TICK,
-    IntArray,
-)
+from doribt.kernels.execution import OPEN, TICK, IntArray
+from doribt.kernels.target_orders import child_quantity, submission_rule
 from doribt.runtime.broker import Broker
 from doribt.runtime.intents import IntentBook
 from doribt.runtime.sizing import weight_quantity
@@ -35,6 +28,24 @@ class BarIntentBook(IntentBook):
     def cancel(self, session: date, intent_id: int) -> None:
         super().cancel(session, intent_id)
         self._cancel_child(intent_id)
+
+    def exposed(self, symbol: str) -> bool:
+        if super().exposed(symbol):
+            return True
+        column = self.broker._columns[symbol]
+        return any(item.column == column for item in self.broker.active.values())
+
+    def settle_filled(self, index: int, pending_shares: IntArray) -> None:
+        """成交后的持仓已达目标时，收盘决策应看到完成而非仍可撤销。"""
+        broker = self.broker
+        positions = broker.account.numeric_state().totals
+        session = broker.data.sessions[broker.data.day_index(index)]
+        for symbol, intent in tuple(self.pending.items()):
+            column = broker._columns[symbol]
+            if intent.quantity == positions[column] + pending_shares[column]:
+                self._cancel_child(intent.intent_id)
+                intent.finish(session, "fulfilled")
+                del self.pending[symbol]
 
     def resolve_weights(self, index: int, pending_shares: IntArray, equity: int) -> None:
         """同一开盘、成交前统一定量；后续部分成交沿用已确定的股数。"""
@@ -87,23 +98,17 @@ class BarIntentBook(IntentBook):
             ):
                 return
         execution_sizing = self.pending[broker.data.symbols[column]].sizing == "execution"
-        rule = broker.compiled.market[index if execution_sizing else index - 1, column]
+        rule = submission_rule(broker.compiled.market, index, column, execution_sizing)
         if not rule[TICK]:
             return  # 未上市／退市没有有效申报规则，保留意图，不生成子单。
-        maximum = int(rule[ORDER_MAXIMUM])
-        if maximum and abs(difference) > maximum:
-            if difference < 0:
-                difference = -(maximum // int(rule[SELL_STEP]) * int(rule[SELL_STEP]))
-            else:
-                minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
-                difference = minimum + (maximum - minimum) // step * step
-        if difference > 0:
-            difference = broker.target_buy_size(broker.data.symbols[column], index, difference)
-            minimum, step = int(rule[MINIMUM]), int(rule[BUY_STEP])
-            if difference < minimum:
-                self.pending[broker.data.symbols[column]].reason = "target_below_minimum"
-                return
-            difference = minimum + (difference - minimum) // step * step
+        symbol = broker.data.symbols[column]
+        available = (
+            broker.target_buy_size(symbol, index, difference) if difference > 0 else difference
+        )
+        difference = child_quantity(difference, rule, available)
+        if not difference:
+            self.pending[symbol].reason = "target_below_minimum"
+            return
         self.children[intent_id] = broker.submit(
             broker.data.symbols[column],
             difference,

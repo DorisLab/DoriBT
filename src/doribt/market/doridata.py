@@ -3,6 +3,7 @@
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from datetime import date
+from re import match
 from typing import Literal
 
 from doribt.market.instruments import Instrument
@@ -23,6 +24,18 @@ except ModuleNotFoundError as error:
     if error.name != "doridata":
         raise
     raise ImportError('读取 DoriData 行情需要安装：pip install "doribt[doridata]"') from error
+
+
+def _check_bse_version(instruments: Sequence[Instrument], mode: str) -> None:
+    # 独立安装两个包时，解析器不会执行可选依赖约束。换码表仍只由 DoriData 维护。
+    if mode != "trading" or not any(item.symbol.endswith(".BJ") for item in instruments):
+        return
+    release = match(r"^(\d+)\.(\d+)\.(\d+)(?:$|[.+])", __version__)
+    if release is None or tuple(map(int, release.groups())) < (0, 5, 13):
+        raise ImportError(
+            f"北交所按交易日换码需要 DoriData >= 0.5.13，当前为 {__version__}。"
+            '请安装 "doribt[doridata]"。'
+        )
 
 
 def _daily_query(item: Instrument, sessions: tuple[date, ...]) -> Query:
@@ -92,6 +105,7 @@ def fetch_daily_records(
     policy: Policy | None,
     bj_code_mode: Literal["trading", "canonical"],
 ) -> tuple[list[dict[str, object]], str]:
+    _check_bse_version(instruments, bj_code_mode)
     queries = [_daily_query(item, sessions) for item in instruments]
     grouped = _facts_by_symbol(queries, facts, sessions)
     client = Client() if client is None else client

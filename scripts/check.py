@@ -7,6 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from audit import audit
 from check_wheel import check_wheel
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +55,7 @@ def main() -> None:
     run(sys.executable, "examples/decision_schedule.py", "--backend", args.backend)
     run(sys.executable, "examples/dividends.py", "--backend", args.backend)
     run(sys.executable, "examples/historical_rules.py", "--backend", args.backend)
+    run(sys.executable, "examples/order_limits.py", "--backend", args.backend)
     run(sys.executable, "examples/research.py", "--backend", args.backend, "--plot")
     with tempfile.TemporaryDirectory(prefix="doribt-build-") as temporary:
         run("uv", "build", "--out-dir", temporary)
@@ -61,9 +63,8 @@ def main() -> None:
         if len(wheels) != 1:
             raise RuntimeError("Expected exactly one freshly built wheel")
         check_wheel(wheels[0], args.backend)
-    if args.audit:
-        run(sys.executable, "scripts/audit.py")
-    print(f"质量检查通过（{args.backend}）；依赖审计：{'已通过' if args.audit else '未运行'}")
+    audit_status = audit() if args.audit else "未运行"
+    print(f"后端检查通过（{args.backend}）。依赖审计{audit_status}")
 
 
 if __name__ == "__main__":

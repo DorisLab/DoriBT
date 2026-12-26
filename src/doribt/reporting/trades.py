@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from fractions import Fraction
+from math import fsum, isclose
 from typing import TYPE_CHECKING, Any
 
 from doribt.accounting.orders import Fill
@@ -159,12 +160,27 @@ def _exchanges(result: "BacktestResult") -> dict[date, list[tuple[str, str, int]
 def _carry_position(positions: dict[str, _Position], old: str, new: str, quantity: int) -> None:
     original = positions[old]
     target = positions[new]
+    if not target.quantity:
+        # 后继股此前已平仓时，旧轮次的开仓日和已实现盈亏不能随换股重用。
+        target = positions[new] = _Position()
     assert original.opened is not None
     target.opened = min(original.opened, target.opened or original.opened)
     target.quantity += quantity
     target.cost += original.cost
     target.realized += original.realized
     positions[old] = _Position()
+
+
+def _check_realized(
+    sales: list[Sale], closed: list[RoundTrip], opened: tuple[OpenPosition, ...]
+) -> None:
+    if not isclose(
+        fsum(row.price_pnl for row in sales),
+        fsum(t.price_pnl for t in closed) + fsum(p.realized_price_pnl for p in opened),
+        rel_tol=1e-10,
+        abs_tol=0.00001,
+    ):
+        raise ValueError("round trips and open positions do not reconcile to realized sale PnL")
 
 
 def analyze_trades(result: "BacktestResult") -> TradeAnalysis:
@@ -204,10 +220,12 @@ def analyze_trades(result: "BacktestResult") -> TradeAnalysis:
                     )
     dividends = sum(e.amount_units for e in result.corporate_events if e.kind == "accrued")
     taxes = sum(tax.amount_units for tax in result.taxes)
+    opened = _open_positions(result, positions)
+    _check_realized(sales, closed, opened)
     return TradeAnalysis(
         tuple(sales),
         tuple(closed),
-        _open_positions(result, positions),
+        opened,
         dividends / 10_000,
         taxes / 10_000,
     )

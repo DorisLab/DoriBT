@@ -13,6 +13,33 @@ from doribt.market import doridata as connector
 ROOT = Path(__file__).parents[1]
 
 
+def test_published_examples_must_be_reachable_and_match_sources(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("docs_gate", ROOT / "scripts" / "check_docs.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    source = tmp_path / "examples" / "demo.py"
+    site = tmp_path / "site"
+    local = site / "_downloads" / "id" / "demo.py"
+    source.parent.mkdir()
+    local.parent.mkdir(parents=True)
+    source.write_bytes(b"print(1)\n")
+    local.write_bytes(source.read_bytes())
+    page = site / "examples.html"
+    # 构建目录里有同名文件，页面只给外部链接时不能算作站内下载。
+    page.write_text('<a href="https://example.org/demo.py">example</a>', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="缺少可下载脚本"):
+        gate.example_downloads(site)
+    page.write_text('<a href="../examples/demo.py">example</a>', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="越出"):
+        gate.example_downloads(site)
+    page.write_text('<a href="_downloads/id/demo.py">example</a>', encoding="utf-8")
+    assert gate.example_downloads(site) == {"demo.py": local.resolve()}
+    local.write_bytes(b"print(2)\n")
+    with pytest.raises(RuntimeError, match="与源码不一致"):
+        gate.example_downloads(site)
+
+
 def test_sma_signal_uses_only_completed_sessions():
     path = Path(__file__).parents[1] / "examples" / "sma.py"
     spec = importlib.util.spec_from_file_location("sma_example", path)

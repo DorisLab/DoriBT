@@ -100,7 +100,7 @@ class RightsBook:
                     intents.cancel(session, intent.intent_id)
                 self._exchange(action, index, account)
                 continue
-            if action.kind != "distribution" and action.symbol in intents.pending:
+            if action.kind != "distribution" and intents.exposed(action.symbol):
                 raise UnsupportedCorporateAction(f"unsupported {action.kind}: {action.action_id}")
             self._ex_date(action, session, account)
             bonus = integer(action.bonus_per_share, 1_000_000, "bonus", 0, 100_000_000)

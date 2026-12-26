@@ -64,6 +64,18 @@ def value_span(closes: IntArray, quantities: IntArray, cash: int) -> IntArray:
     equity = np.full(len(closes), cash, dtype=np.int64)
     if np.any(quantities > 1_000_000_000):
         raise OverflowError("economic share quantity exceeds supported bounds")
+    columns = np.flatnonzero(quantities)
+    if len(columns) and len(closes) and len(columns) * len(closes) <= 262144:
+        # 限制临时矩阵大小。用最高价乘总持仓先证明整数乘加安全，否则逐列精确核验。
+        held = quantities[columns]
+        prices = closes[:, columns]
+        if (
+            cash >= 0
+            and prices.min() > 0
+            and int(prices.max()) <= (MAX_MONEY - cash) // int(held.sum())
+        ):
+            equity += prices @ held
+            return equity
     for column, quantity in enumerate(quantities):
         if not quantity:
             continue
