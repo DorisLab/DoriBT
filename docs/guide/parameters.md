@@ -50,6 +50,8 @@ config = RunConfig(
 
 ## 对比多个参数
 
+已有明确的候选范围时，用 [Backtest.search](search.md) 搜索网格、随机抽样或恢复断点。回调可指定 `kind="callback"`，目标工厂默认接收 `StrategyInputs`。
+
 - 函数策略逐组调用同一个 `Backtest` 的 `run`，每轮传入一组 `parameters`。每轮使用独立账户。有状态的策略请为每轮创建新实例。
 - 已有股数或权重目标时，用 `run_many` 或 `iter_many` {ref}`批量运行独立账户 <batch>`。多个参数共用筛选结果时，可先[组合策略部件](components.md)。
 - 比较不同费用、资金或执行模型时，用 `engine.with_config(new_config)` 复用行情和已准备的数据。

@@ -25,6 +25,10 @@ REQUIRED_SOURCE = (
     "src/doribt/__init__.py",
     "src/doribt/py.typed",
     "src/doribt/research/components.py",
+    "src/doribt/research/factors.py",
+    "src/doribt/research/evaluation.py",
+    "src/doribt/research/search.py",
+    "src/doribt/research/summary.py",
     "src/doribt/runtime/batch.py",
     "src/doribt/runtime/target_encoding.py",
     "src/doribt/_native_build.py",
@@ -56,6 +60,8 @@ def test_seeded_engineering_is_excluded_from_sdist_and_rebuilt_wheel(tmp_path):
         assert not any(name.split("/", 1)[0] in LOCAL_DIRECTORIES for name in archive.namelist())
         for name in ("__init__.py", "_native_build.py", "_native_records.c", "py.typed"):
             assert archive.read("doribt/" + name) == (ROOT / "src/doribt" / name).read_bytes()
+        for module in (ROOT / "src/doribt/research").glob("*.py"):
+            assert archive.read("doribt/research/" + module.name) == module.read_bytes()
 
 
 def test_actual_repository_sdist_keeps_engineering_outside_distribution(tmp_path):
@@ -67,6 +73,8 @@ def test_actual_repository_sdist_keeps_engineering_outside_distribution(tmp_path
     assert not any(name == "engineering" or name.startswith("engineering/") for name in names)
     assert not any(name.split("/", 1)[0] in LOCAL_DIRECTORIES for name in names)
     assert set(REQUIRED_SOURCE) <= names
+    assert {"examples/factor_research.py", "examples/parameter_search.py"} <= names
+    assert {"docs/guide/analysis.md", "docs/guide/search.md", "docs/guide/factors.md"} <= names
 
 
 def test_build_subprocess_preserves_utf8_error_and_nonzero_exit(tmp_path):

@@ -46,7 +46,11 @@ uv run --no-sync python scripts/check.py --backend numba --audit
 
 日常迭代先跑受影响用例，例如 `uv run --no-sync python -m pytest tests/test_minute_execution.py -m 'not numba'`；代码稳定后再跑完整入口。基础任务会明确排除标为 `numba` 的用例，对应 Numba CI 任务必须执行这些用例，不使用 `importorskip` 隐藏依赖问题。
 
-后续能力需要的最小验证包括：
+研究接口的回归覆盖日末账户与完整报告的逐项对账、因子滚动窗口与独立逐格计算、未来扰动、断点中断与恢复、并行顺序、回测失败后续组隔离、留出期一次性评估和分组账户。聚合统计要单独覆盖停牌、重复分值、缺失标签、常量截面和无持仓窗口。
+
+运行 `python benchmarks/research_workflow.py --repeat 3 --output study.json` 可对照 20 组参数全量保留账本和分批搜索的指标、成交限制与内存。每个场景独立预热，按实际工作进程的 PID 采样 RSS，记录起始值和观察到的最大值。该脚本用开发依赖 psutil 和可选 Numba，不改变基础包依赖。
+
+后续能力需要的最小验证包括
 
 - 订单和账户：成交重建现金与持仓，拒绝／部分完成／撤销／到期及目标替代路径。
 - 多标的：共享资金、卖出后买入、稳定排序、参数账户隔离，证券顺序变化的政策说明。
@@ -69,7 +73,7 @@ python benchmarks/rule_cost.py --previous /path/to/previous/python --repeat 48 -
 python benchmarks/rule_first.py --previous /path/to/previous/python --repeat 12 --output first.json
 ```
 
-脚本核对两版和两个后端的账户、委托、成交、税务及权益记录。旧版意图的完成状态、原因和日期另由回归样本独立推导。首次耗时与每轮结束时的进程驻留内存采样单列，不把后者当作全程峰值。
+以 0.10.2 或以后版本为对照，脚本核对两版和两个后端的账户、意图、委托、成交、税务及权益记录。完成状态、原因和日期也参与逐笔比较。首次耗时与每轮结束时的进程驻留内存采样单列，不把后者当作全程峰值。
 
 `scripts/benchmark.py` 在两个独立进程、全新 Numba 缓存中运行单标的、参数网格和共享资金组合；逐项核对输出摘要后才发布报告。`psutil` 仅为开发依赖，采样包含 Windows 虚拟环境启动器的子进程。CI 运行小规模功能检查，不以速度排名决定通过；完整测量方法与结果见[性能基线](https://github.com/DorisLab/DoriBT/blob/main/engineering/history/performance.md)。
 

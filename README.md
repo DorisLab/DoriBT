@@ -1,12 +1,12 @@
 [![DoriBT 飞镖横幅](https://raw.githubusercontent.com/DorisLab/DoriBT/main/docs/images/doribt-home-banner.png)](https://github.com/DorisLab/DoriBT/blob/main/docs/images/doribt-home-banner.svg)
 
-[![Stable 0.10.2](https://img.shields.io/badge/stable-0.10.2-brightgreen)](https://github.com/DorisLab/DoriBT/releases/tag/v0.10.2) [![v0.10.2 测试](https://img.shields.io/badge/tests%20v0.10.2-1571%20passed-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/52005384582/job/160795033843 "v0.10.2 · Linux x86_64 · Python 3.13 · 原生扩展与 Numba") [![v0.10.2 测试覆盖率](https://img.shields.io/badge/coverage%20v0.10.2-94%25-brightgreen)](https://github.com/DorisLab/DoriBT/actions/runs/52005384582/job/160795033949 "v0.10.2 · Linux · Python 3.13 · Numba · 含分支覆盖率") [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
+[![DoriBT 0.11.0](https://img.shields.io/badge/release-0.11.0-brightgreen)](https://github.com/DorisLab/DoriBT/releases/tag/v0.11.0) [![发行检查](https://github.com/DorisLab/DoriBT/actions/workflows/publish.yml/badge.svg?branch=v0.11.0)](https://github.com/DorisLab/DoriBT/actions/workflows/publish.yml) [![PyPI](https://img.shields.io/pypi/v/doribt)](https://pypi.org/project/doribt/) [![Python](https://img.shields.io/pypi/pyversions/doribt)](https://pypi.org/project/doribt/#metadata) [![中文文档](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-087b76)](https://dorislab.github.io/DoriBT/) [![Apache-2.0](https://img.shields.io/github/license/DorisLab/DoriBT)](https://github.com/DorisLab/DoriBT/blob/main/LICENSE)
 
 # DoriBT
 
-**0.10.2 正式版** · 需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
+**0.11.0** · 需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
 
-使用旧版做过多证券限额、跨规则生效日申报或科创板大额拆单时，请按[升级说明](https://dorislab.github.io/DoriBT/guide/install.html)复核历史结果。
+使用 0.10.1 或更早版本做过多证券限额、跨规则生效日申报或科创板大额拆单时，请按[升级说明](https://dorislab.github.io/DoriBT/guide/install.html)复核历史结果。
 
 DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟策略。多只证券共用一个现金账户，引擎按历史交易规则撮合，处理费用和分红送转。回测结果包含逐笔委托与成交，以及每根 K 线结束时的现金、持仓和权益。
 
@@ -20,15 +20,27 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 - **策略接入灵活。** 可以组合选股、择时、资金分配和风险限制，也可以直接回测已有股数或权重矩阵。需要根据可用现金、持仓或委托状态决策时，可以按日历调用 Python 函数。[组合策略部件](https://dorislab.github.io/DoriBT/guide/components.html) · [策略回调](https://dorislab.github.io/DoriBT/guide/strategies.html)
 - **分开核对各组账户。** 先算好共用的选股和择时结果，生成多组目标。`run_many` 一次返回各组独立账户，`iter_many` 可逐组分析。支持完整编译的目标还可并行回放。[批量回测](https://dorislab.github.io/DoriBT/scheduled-execution.html)
 
+## 从因子到组合
+
+已有行情时，`x = StrategyInputs(engine)` 取得与回测对齐的输入，`x.close.returns(20).topk(10).equal_weight(0.9)` 可以直接交给 `engine.run`。只安装基础包即可在本地完成以下研究。
+
+| 研究任务 | 接口与示例 |
+| --- | --- |
+| 计算滚动波动、截面排名，比较独立账户的收益、回撤和费用 | [数学算子与账户摘要](https://dorislab.github.io/DoriBT/guide/analysis.html) · [target_batch.py](https://github.com/DorisLab/DoriBT/blob/main/examples/target_batch.py) |
+| 小批搜索参数，检查邻域、费用变化、留出期与滚动表现 | [参数搜索](https://dorislab.github.io/DoriBT/guide/search.html) · [parameter_search.py](https://github.com/DorisLab/DoriBT/blob/main/examples/parameter_search.py) |
+| 检查分值覆盖、Rank IC 和衰减，再对照分组理论收益与实际成交 | [因子评价](https://dorislab.github.io/DoriBT/guide/factors.html) · [factor_research.py](https://github.com/DorisLab/DoriBT/blob/main/examples/factor_research.py) |
+
+在源码根目录执行 `python examples/factor_research.py` 和 `python examples/parameter_search.py`。也可[下载两个脚本](https://dorislab.github.io/DoriBT/examples.html)放到同一目录。二者共用离线人工行情。
+
 ## 安装
 
 支持 Python 3.13–3.15，Windows 和 Linux。运行下面的免费行情示例时，安装 DoriData 可选依赖。
 
 ```sh
-python -m pip install "doribt[doridata]==0.10.2"
+python -m pip install "doribt[doridata]==0.11.0"
 ```
 
-使用已有行情时，`python -m pip install "doribt==0.10.2"` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]==0.10.2`。仅需矩阵与加速时，安装 `doribt[numba]==0.10.2`，运行时指定 `RunConfig(backend="numba")`。
+使用已有行情时，`python -m pip install "doribt==0.11.0"` 只安装 DoriBT 和它的基础依赖 NumPy。免费行情、Numba 加速和绘图可组合安装为 `doribt[doridata,numba,plot]==0.11.0`。仅需矩阵与加速时，安装 `doribt[numba]==0.11.0`，运行时指定 `RunConfig(backend="numba")`。
 
 ## 获取数据
 
@@ -92,6 +104,12 @@ for fill in result.fills:
 7 月 17 日（周五）收盘价从 82.92 元跌至 77.06 元。7 月 20 日（周一）开盘以 77.19 元买入 200 股，21 日开盘以 78.30 元卖出，22 日开盘以 77.80 元再次买入 200 股。按示例行情和费用，期末权益为 100,544.41 元。[完整脚本](https://github.com/DorisLab/DoriBT/blob/main/examples/doridata_daily.py) · [ETF 轮动](https://dorislab.github.io/DoriBT/tutorials/etf-rotation.html) · [分钟做 T](https://dorislab.github.io/DoriBT/tutorials/intraday-t.html)
 
 ## 性能
+
+0.11.0 在 504 日 × 100 只 ETF 的合成行情上搜索 20 组参数。使用单线程 Numba，`search(batch_size=4)` 与持有全部账本的 `run_many` 相比，三轮中位耗时从 **2.535 秒降至 1.737 秒**，最高采样驻留内存从 **538.3 MiB 降至 166.6 MiB**。两者的账户摘要一致。内存约每 10 毫秒采样一次，可能低估瞬时峰值。
+
+另用 12 个场景对照 0.10.2，两后端各交替回放 48 轮，账本与逐笔记录一致。普通日线权重的 Numba 中位耗时为 17.25 → 16.22 毫秒，Python 为 73.59 → 73.40 毫秒。各场景中位耗时最大增加 3.1%。详见[测试条件与原始数据](https://github.com/DorisLab/DoriBT/tree/v0.11.0/engineering/benchmarks/research-0.11.0)。
+
+### 历史横评
 
 在 2,520 日 × 100 只证券的合成行情上，**复用行情**跑一组，DoriBT 0.10.0 的 Numba 后端用时 **0.066 秒**。每组都重算信号，搜索 20 组参数用时 **1.652 秒**。这两项在本次 10 条共享账户路径中耗时最短。**每次从数组重建行情**再跑一组时，DoriBT 用时 0.409 秒，vectorbt Rust 用时 0.119 秒。
 

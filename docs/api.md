@@ -6,6 +6,8 @@
 | --- | --- |
 | 导入已有日线矩阵 | {py:meth}`doribt.MarketData.from_arrays` · [矩阵字段与示例](guide/data.md) |
 | 下载未复权日线，或接入已有分钟行情 | {py:meth}`doribt.MarketData.from_doridata` · {py:meth}`doribt.MarketData.from_minutes` |
+| 计算因子并对照分组账户 | {py:class}`doribt.Factor` · {py:class}`doribt.FactorAnalysis` |
+| 搜索参数和滚动验证 | {py:meth}`doribt.Backtest.search` · {py:meth}`doribt.Backtest.walk_forward` |
 | 一次跑多个参数账户 | {py:meth}`doribt.Backtest.run_many` · {py:meth}`doribt.Backtest.iter_many` |
 | 复用选股与择时计算 | {py:class}`doribt.StrategyInputs` · [组合策略部件](guide/components.md) |
 | 按实际持仓决策 | {py:meth}`doribt.Backtest.run` · {py:meth}`doribt.Context.history_matrix` |
@@ -36,7 +38,7 @@ assert held.equity[-1] == 99_995 and results["空仓"].equity[-1] == 100_000
 print(held.run_info.to_dict()["execution_plan"]["plan"])
 ```
 
-每个账户初始资金均为 10 万元。第一组买入 A、B 各 100 份，第二组保持空仓。默认 Python 后端在这个例子中使用 `scheduled_segments`。试参时若只想保留摘要，可改成 `for name, result in engine.iter_many(cases): ...`。
+每个账户初始资金均为 10 万元。第一组买入 A、B 各 100 份，第二组保持空仓。默认 Python 后端在这个例子中使用 `scheduled_segments`。试参时若只想保留摘要，可直接使用 `list(engine.summarize_many(cases))`。
 
 ## 回测与配置
 
@@ -62,6 +64,8 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 .. automethod:: doribt.Backtest.run_many
 
 .. automethod:: doribt.Backtest.iter_many
+
+.. automethod:: doribt.Backtest.summarize_many
 ```
 
 `with_config` 返回共享原行情与已准备数据的新 `Backtest`，不继承持仓或订单。`cases` 是非空映射，键为非空账户名，值必须是内置 `PositionTargets` 或 `WeightTargets`。函数策略和自定义子类分别调用 `run`。
@@ -70,9 +74,10 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 | --- | --- |
 | `run_many(cases)` | 返回以账户名为键、`BacktestResult` 为值的字典，保留全部结果 |
 | `iter_many(cases)` | 按输入顺序产生 `(name, result)`。启动时检查全部目标，交付结果后可逐组释放 |
+| `summarize_many(cases)` | 逐账户产出 `AccountSummary`，可限定 `metrics` 和参数标签 |
 | `workers>1` | 仅限启用 JIT 的 Numba 完整编译目标。须使用 bar 执行模型，允许按日买入限额，行情不能包含公司行动。条件不符会报错 |
 
-两种批量方法默认 `workers=1`。同一账户中的证券共享现金，不同账户各自记账。批次信息保存在 `run_info.to_dict()["batch"]`。参见{ref}`批量回测 <batch>`。
+三种批量方法默认 `workers=1`。同一账户中的证券共享现金，不同账户各自记账。批次信息保存在 `run_info.to_dict()["batch"]`。参见{ref}`批量回测 <batch>`。
 
 ### 策略部件
 
@@ -80,6 +85,12 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 .. autoclass:: doribt.StrategyInputs
 
 .. automethod:: doribt.StrategyInputs.prices
+
+.. autoattribute:: doribt.StrategyInputs.close
+
+.. automethod:: doribt.StrategyInputs.price
+
+.. automethod:: doribt.StrategyInputs.factor
 
 .. automethod:: doribt.StrategyInputs.select
 
@@ -92,6 +103,8 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 
 ```{eval-rst}
 .. py:class:: doribt.Selection
+
+.. automethod:: doribt.Selection.equal_weight
 
 .. automethod:: doribt.Selection.allocate
 
@@ -117,6 +130,112 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 ```
 
 返回绝对目标股数。`equity_units` 和 `price_units` 以万分之一元计，`weight_ppm` 以百万分之一计，`current` 是现有数量，`rule` 是当日 `TradingRule`。实际委托、费用与成交仍以回测账本为准。
+
+### 数学算子与因子评价
+
+`x.close` 是原始收盘价因子。形状、窗口、复权和并列约定见[数学计算](guide/analysis.md)。`topk` 返回 `Selection`，`evaluate` 返回独立的日末报告。
+
+```{eval-rst}
+.. py:class:: doribt.Factor
+
+.. autoattribute:: doribt.Factor.values
+
+.. automethod:: doribt.Factor.lag
+
+.. automethod:: doribt.Factor.returns
+
+.. automethod:: doribt.Factor.rolling_sum
+
+.. automethod:: doribt.Factor.rolling_mean
+
+.. automethod:: doribt.Factor.rolling_std
+
+.. automethod:: doribt.Factor.rolling_corr
+
+.. automethod:: doribt.Factor.rank
+
+.. automethod:: doribt.Factor.zscore
+
+.. automethod:: doribt.Factor.winsorize
+
+.. automethod:: doribt.Factor.corr
+
+.. automethod:: doribt.Factor.where
+
+.. automethod:: doribt.Factor.topk
+
+.. automethod:: doribt.Factor.evaluate
+
+.. py:class:: doribt.FactorAnalysis
+
+.. autoattribute:: doribt.FactorAnalysis.membership
+
+.. autoattribute:: doribt.FactorAnalysis.horizons
+
+.. automethod:: doribt.FactorAnalysis.coverage
+
+.. automethod:: doribt.FactorAnalysis.ic
+
+.. automethod:: doribt.FactorAnalysis.rank_ic
+
+.. automethod:: doribt.FactorAnalysis.group_returns
+
+.. automethod:: doribt.FactorAnalysis.turnover
+
+.. automethod:: doribt.FactorAnalysis.decay
+
+.. automethod:: doribt.FactorAnalysis.compare
+
+.. automethod:: doribt.FactorAnalysis.backtest
+
+.. py:class:: doribt.GroupComparison
+
+.. autoattribute:: doribt.GroupComparison.net_return
+
+.. automethod:: doribt.GroupComparison.to_dict
+```
+
+`FactorAnalysis.sessions`、`membership` 与 `horizons` 给出交易日、分组矩阵和收益期限。`compare` 返回每组的 `GroupComparison`，可查看 `theoretical_return`、`net_return`、`missing_windows` 和 `account`。参见[分组回测](guide/factors.md)。
+
+### 账户摘要与参数搜索
+
+```{eval-rst}
+.. py:class:: doribt.AccountSummary
+
+.. autoattribute:: doribt.AccountSummary.parameters
+
+.. automethod:: doribt.AccountSummary.to_dict
+
+.. automethod:: doribt.Backtest.search
+
+.. automethod:: doribt.Backtest.walk_forward
+
+.. py:class:: doribt.SearchStudy
+
+.. automethod:: doribt.SearchStudy.summary
+
+.. automethod:: doribt.SearchStudy.best
+
+.. automethod:: doribt.SearchStudy.stability
+
+.. automethod:: doribt.SearchStudy.sensitivity
+
+.. automethod:: doribt.SearchStudy.rerun
+
+.. automethod:: doribt.SearchStudy.holdout
+
+.. py:class:: doribt.SearchTrial
+
+.. autoattribute:: doribt.SearchTrial.parameters
+
+.. autoattribute:: doribt.SearchTrial.stats
+
+.. automethod:: doribt.SearchTrial.to_dict
+
+.. py:class:: doribt.WalkForwardFold
+```
+
+`AccountSummary.stats` 为请求的指标，`parameters` 是参数副本，`order_reasons` 和 `intent_reasons` 区分成交限制与未完成目标。`SearchStudy.trials` 为按试验顺序排列的 `SearchTrial`。每组可查 `number`、`index`、`parameters`、`status`、`account`、`stats`、`error` 和 `target_sha256`。滚动验证按窗口返回 `WalkForwardFold`，包含训练入选试验 `winner`、样本外摘要 `test`、试验数 `trials`、失败与跳过数 `failed` 和 `skipped`。见[搜索与复跑示例](guide/search.md)。
 
 ### 运行配置
 
@@ -361,6 +480,8 @@ print(held.run_info.to_dict()["execution_plan"]["plan"])
 .. automethod:: doribt.Benchmark.validate
 
 .. automethod:: doribt.BacktestResult.stats
+
+.. automethod:: doribt.BacktestResult.summary
 
 .. automethod:: doribt.BacktestResult.report
 

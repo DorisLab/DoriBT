@@ -85,6 +85,16 @@ class DailyBars(Sequence[Bar]):
         buffers += (lower,)
         object.__setattr__(self, "_buffers", buffers)
 
+    def _window(self, start: int, stop: int) -> "DailyBars":
+        # 切完整交易日时保留整数精度，避免为矩阵的每个单元构造 Bar。
+        stride = len(self.symbols) * np.dtype(np.int64).itemsize
+        block = slice(start * stride, stop * stride)
+        view = object.__new__(DailyBars)
+        object.__setattr__(view, "sessions", self.sessions[start:stop])
+        object.__setattr__(view, "symbols", self.symbols)
+        object.__setattr__(view, "_buffers", tuple(raw[block] for raw in self._buffers))
+        return view
+
     def matrices(self) -> Fields:
         shape = len(self.sessions), len(self.symbols)
         return Fields(*(np.frombuffer(a, dtype=np.int64).reshape(shape) for a in self._buffers))

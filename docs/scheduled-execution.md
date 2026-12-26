@@ -57,7 +57,7 @@ for name, result in larger.iter_many(cases):
 `with_config` 只替换运行配置。改了成交容量、价格、公司行动或历史规则时，请使用新行情重新构建回测。
 
 - `run_many` 返回名称到完整结果的字典。`iter_many` 按输入顺序交付结果，可逐份分析后释放。
-  目标输入仍在内存中，大规模搜索可按批构造目标。
+  [summarize_many](guide/analysis.md) 按相同顺序只交付摘要。三者的目标输入仍在内存中，大规模[参数搜索](guide/search.md)可用 `search` 分批构造目标。
 - 批次在启动时核对所有名称、类型和时间轴，共用该次调用的引擎源码与依赖快照。
   `run_info.to_dict()["batch"]` 记录账户名、总数和请求的工作线程数。
   若某个账户失败，异常附带账户名，迭代停止。此前交付的独立账户结果仍然有效。

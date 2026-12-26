@@ -5,7 +5,7 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -15,7 +15,10 @@ from doribt.provenance import callable_info
 from doribt.runtime.engine import Backtest
 from doribt.runtime.targets import PositionTargets, WeightTargets
 from doribt.serialization import encode, parameters_copy
-from doribt.validation import DateLike
+from doribt.validation import DateLike, Number, ratio
+
+if TYPE_CHECKING:
+    from doribt.research.factors import Factor
 
 type Matrix = NDArray[np.generic]
 type Component = Callable[..., Matrix]
@@ -93,6 +96,23 @@ class StrategyInputs:
             raise ValueError("price field must be open, high, low or close")
         return self._prepared.history[field].view()
 
+    def factor(self, values: Matrix, *, name: str = "factor") -> "Factor":
+        """接入同轴数值矩阵，屏蔽非交易时点。外部计算的可知时间由调用者保证。"""
+        from doribt.research.factors import Factor
+
+        return Factor(self, values, name=name)
+
+    def price(self, field: str = "close", *, adjustment: str = "raw") -> "Factor":
+        """取原价因子，或用 chain 在除权日接续价格，要求当日已知单次因子。"""
+        from doribt.research.factors import price_factor
+
+        return price_factor(self, field, adjustment)
+
+    @property
+    def close(self) -> "Factor":
+        """当根原始收盘价因子，非交易状态为 NaN。"""
+        return self.price()
+
     def select(self, function: Component, **parameters: object) -> "Selection":
         """选股函数接收 StrategyInputs，返回布尔矩阵。"""
         return self._selection("select", function, parameters)
@@ -154,6 +174,11 @@ class _Plan:
         return self._attach(target, step)
 
 
+def _equal(mask: NDArray[np.bool_], *, ppm: int) -> NDArray[np.float64]:
+    count = np.maximum(1, mask.sum(axis=1, keepdims=True))
+    return mask * ((ppm // count) / 1_000_000)
+
+
 @dataclass(frozen=True, eq=False, repr=False)
 class Selection(_Plan):
     """选股或择时的布尔结果。以 & 取交集，同一结果可在多组参数间显式复用。"""
@@ -183,6 +208,18 @@ class Selection(_Plan):
             )
         )
         return Selection(self._inputs, (*self._steps, *other._steps, step), frozen)
+
+    def equal_weight(
+        self,
+        budget: Number = 1.0,
+        *,
+        sizing: str = "close",
+        rebalance: bool = False,
+        rebalance_on: Sequence[DateLike] = (),
+    ) -> WeightTargets:
+        """在入选证券间等分预算。每只向下取到百万分之一，余量及空选时保留现金。"""
+        allocation = self.allocate(_equal, ppm=ratio(budget, "budget"))
+        return allocation.weights(sizing=sizing, rebalance=rebalance, rebalance_on=rebalance_on)
 
     def allocate(self, function: Component, **parameters: object) -> "Allocation":
         """接收入选掩码，按同一时间轴和证券顺序给出每个目标的权重。"""

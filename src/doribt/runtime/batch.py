@@ -24,8 +24,13 @@ class Batch:
     count: int
     workers: int
 
+    search: dict[str, object] | None = None
+
     def describe(self) -> dict[str, object]:
-        return {"name": self.name, "count": self.count, "workers": self.workers}
+        info: dict[str, object] = {"name": self.name, "count": self.count, "workers": self.workers}
+        if self.search is not None:
+            info["search"] = self.search
+        return info
 
 
 def _parallel(
@@ -53,9 +58,7 @@ def _parallel(
     _ = prepared.columns, prepared.provenance_json, prepared.intrabar, prepared.daily_limits
 
 
-def _ordered(
-    items: tuple[Item, ...], evaluate: Callable[[Item], Outcome], workers: int
-) -> Iterator[Outcome]:
+def _ordered[T, R](items: tuple[T, ...], evaluate: Callable[[T], R], workers: int) -> Iterator[R]:
     if workers == 1:
         for item in items:
             yield evaluate(item)

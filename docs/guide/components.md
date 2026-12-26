@@ -2,6 +2,8 @@
 
 试验同一组 ETF 的不同资金分配方案时，可以先算一次候选名单与择时，再分成固定份额、不同仓位上限等多个账户。每个函数一次处理完整矩阵，行对齐 `timeline`，列对齐 `symbols`。以下代码使用{download}`strategies.py <../../examples/strategies.py>` 中两只人工证券，保存该文件后在同一目录运行。
 
+从价格到权重的内置路径见[账户摘要与数学计算](analysis.md)。`x.close.returns(20).topk(10)` 返回相同类型的 `Selection`，可以组合已有掩码或直接调用 `equal_weight(0.9)`。
+
 ## 先筛选，再择时
 
 ```python

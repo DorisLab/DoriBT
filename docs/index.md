@@ -6,7 +6,7 @@ myst:
 
 # DoriBT 用户手册
 
-**0.10.2 正式版** · 需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
+**0.11.0** · 需要复现研究结果时，请锁定版本并保存回测配置和逐笔账本。
 
 DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线、1 分钟和 5 分钟策略。多只证券共用一个现金账户，引擎按历史交易规则撮合，输出逐笔委托、成交和每根 K 线结束时的现金、持仓与权益。
 
@@ -22,6 +22,9 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 | --- | --- |
 | 判断证券适用的交易规则 | [沪深北市场规则与覆盖区间](china-market.md)、[分红送转与税务](corporate-actions.md) |
 | 写多标的策略或复用已有信号 | [策略函数](guide/strategies.md)、[组合策略部件](guide/components.md)、[预计算目标股数与权重](scheduled-execution.md) |
+| 计算滚动指标和截面排名，提取轻量摘要 | [账户摘要与数学计算](guide/analysis.md) |
+| 遍历多组参数，检查样本外表现 | [参数搜索、费用压力测试和滚动验证](guide/search.md) |
+| 对比理论收益与实际成交 | [因子评价与分组回测](guide/factors.md) |
 | 研究 ETF 轮动或分钟做 T | [ETF 轮动与共享现金](tutorials/etf-rotation.md)、[分钟做 T 与可卖数量](tutorials/intraday-t.md) |
 | 解释成交与收益 | [交易账本](results.md)、[从行情到研究报告](tutorials/data-to-report.md) |
 | 估计反复试参的时间 | [单组回测与 20 组搜索](performance.md)、[以往版本和长历史回放](performance-history.md) |
@@ -35,6 +38,9 @@ DoriBT 是面向 A 股和场内 ETF 的 Python 组合回测框架，支持日线
 快速回测示例 <guide/quickstart>
 编写策略 <guide/strategies>
 组合策略部件 <guide/components>
+账户与数学计算 <guide/analysis>
+参数搜索与样本外验证 <guide/search>
+因子评价与分组回测 <guide/factors>
 分钟回测 <guide/minutes>
 运行配置与参数 <guide/parameters>
 分析与导出报告 <guide/reports>

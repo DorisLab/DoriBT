@@ -1,0 +1,588 @@
+{
+  "median_ms": {
+    "previous": 11762.81425,
+    "current": 11868.6555
+  },
+  "rounds": {
+    "previous": [
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 12192.0963,
+            "first_cpu_ms": 12031.25,
+            "peak_wset": 319098880,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11446.3017,
+            "first_cpu_ms": 11359.375,
+            "peak_wset": 319451136,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11125.1405,
+            "first_cpu_ms": 10953.125,
+            "peak_wset": 318205952,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11127.5794,
+            "first_cpu_ms": 11015.625,
+            "peak_wset": 318074880,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11300.8856,
+            "first_cpu_ms": 11187.5,
+            "peak_wset": 318816256,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 12196.0785,
+            "first_cpu_ms": 11968.75,
+            "peak_wset": 319123456,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 12180.4792,
+            "first_cpu_ms": 12093.75,
+            "peak_wset": 318300160,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 15084.9853,
+            "first_cpu_ms": 14875.0,
+            "peak_wset": 319905792,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 14824.0845,
+            "first_cpu_ms": 14546.875,
+            "peak_wset": 318439424,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11567.4244,
+            "first_cpu_ms": 11406.25,
+            "peak_wset": 319627264,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11457.1336,
+            "first_cpu_ms": 11375.0,
+            "peak_wset": 318709760,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.10.2",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11958.2041,
+            "first_cpu_ms": 11750.0,
+            "peak_wset": 318332928,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      }
+    ],
+    "current": [
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11576.593,
+            "first_cpu_ms": 11468.75,
+            "peak_wset": 319406080,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11016.2886,
+            "first_cpu_ms": 10890.625,
+            "peak_wset": 319614976,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11955.0028,
+            "first_cpu_ms": 11812.5,
+            "peak_wset": 318943232,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 12494.1773,
+            "first_cpu_ms": 12359.375,
+            "peak_wset": 319553536,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11046.3113,
+            "first_cpu_ms": 10843.75,
+            "peak_wset": 319881216,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11837.741,
+            "first_cpu_ms": 11656.25,
+            "peak_wset": 318828544,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11425.9598,
+            "first_cpu_ms": 11234.375,
+            "peak_wset": 318550016,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11613.8558,
+            "first_cpu_ms": 11421.875,
+            "peak_wset": 319320064,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 14882.1992,
+            "first_cpu_ms": 14578.125,
+            "peak_wset": 318717952,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11899.57,
+            "first_cpu_ms": 11671.875,
+            "peak_wset": 319012864,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 12052.58,
+            "first_cpu_ms": 11890.625,
+            "peak_wset": 319860736,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      },
+      {
+        "versions": {
+          "doribt": "0.11.0",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "llvmlite": "0.50.0",
+          "psutil": "7.2.2"
+        },
+        "python": "3.13.16",
+        "affinity": [
+          14
+        ],
+        "cases": {
+          "ordinary": {
+            "first_ms": 11938.7676,
+            "first_cpu_ms": 11828.125,
+            "peak_wset": 319119360,
+            "digest": "70b39e6d3849df5205084aa4a9405021f2f2e36c5411767cb270728cd78d0600",
+            "fills": 920,
+            "plan": "compiled_targets",
+            "samples_ms": []
+          }
+        }
+      }
+    ]
+  }
+}

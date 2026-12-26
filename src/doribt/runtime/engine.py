@@ -3,7 +3,7 @@
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from copy import copy
 from dataclasses import replace
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from doribt.accounting.costs import Costs
 from doribt.kernels.compiled import PreparedData, prepare
@@ -22,6 +22,14 @@ from doribt.runtime.execution_plan import RunDriver, target_run
 from doribt.runtime.slippage import BarExecution
 from doribt.runtime.targets import PositionTargets, WeightTargets
 from doribt.validation import DateLike, Number, amount
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from doribt.research.search import Constraint, Strategy
+    from doribt.research.study import SearchStudy, WalkForwardFold
+    from doribt.research.summary import AccountSummary
+    from doribt.research.trials import Axes
 
 
 def _schedule(
@@ -117,6 +125,140 @@ class Backtest:
 
         bar_execution = self.execution is not None or self.data.clock is not None
         return batch_results(cases, prepared, selected, workers, bar_execution, run)
+
+    def summarize_many(
+        self,
+        cases: Mapping[str, Target],
+        *,
+        parameters: Mapping[str, Mapping[str, object]] | None = None,
+        metrics: Sequence[str] | None = None,
+        periods_per_year: float = 252,
+        risk_free_rate: float = 0.0,
+        backend: str | None = None,
+        workers: int = 1,
+    ) -> Iterator["AccountSummary"]:
+        """逐个交付日频摘要。parameters 为已生成目标的参数标签，须与账户同名。"""
+        from doribt.research.summary import annualization, iter_summaries, metric_names
+
+        annualization(periods_per_year, risk_free_rate)
+        names = metric_names(metrics)
+        if parameters is not None and set(parameters) != set(cases):
+            raise ValueError("parameter labels must match case names")
+        labels = {k: parameters_copy(v) for k, v in (parameters or {}).items()}
+        results = self.iter_many(cases, backend=backend, workers=workers)
+        return iter_summaries(results, labels, names, periods_per_year, risk_free_rate)
+
+    def search(
+        self,
+        strategy: "Strategy",
+        *,
+        params: "Axes",
+        metrics: Sequence[str] | None = None,
+        objective: str | None = None,
+        maximize: bool | None = None,
+        kind: str = "targets",
+        method: str = "grid",
+        n_trials: int | None = None,
+        seed: int | None = None,
+        constraint: "Constraint | None" = None,
+        batch_size: int = 4,
+        workers: int = 1,
+        periods_per_year: float = 252,
+        risk_free_rate: float = 0.0,
+        holdout_days: int = 0,
+        checkpoint: "str | Path | None" = None,
+        resume: bool = False,
+        study_key: str | None = None,
+    ) -> "SearchStudy":
+        """分批评估目标工厂 strategy(inputs, **params)，也可显式选 kind="callback"。
+
+        params 按参数名给出候选序列。网格按输入顺序展开，随机抽样须指定 seed 和
+        n_trials。失败或不满足约束的试验保留记录。holdout_days 预留末尾完整交易日。
+        """
+        from doribt.research.search import search
+
+        return search(
+            self,
+            strategy,
+            params,
+            metrics,
+            kind,
+            method,
+            n_trials,
+            seed,
+            constraint,
+            objective,
+            maximize,
+            holdout_days,
+            batch_size,
+            workers,
+            periods_per_year,
+            risk_free_rate,
+            checkpoint,
+            resume,
+            study_key,
+        )
+
+    def walk_forward(
+        self,
+        strategy: "Strategy",
+        *,
+        params: "Axes",
+        train_days: int,
+        test_days: int,
+        metrics: Sequence[str] | None = None,
+        objective: str | None = None,
+        maximize: bool | None = None,
+        kind: str = "targets",
+        method: str = "grid",
+        n_trials: int | None = None,
+        seed: int | None = None,
+        constraint: "Constraint | None" = None,
+        batch_size: int = 4,
+        workers: int = 1,
+        periods_per_year: float = 252,
+        risk_free_rate: float = 0.0,
+    ) -> tuple["WalkForwardFold", ...]:
+        """以 test_days 为步长向前滚动。仅取完整窗口，每个测试段独立从初始现金开始。"""
+        from doribt.research.math_ops import positive
+        from doribt.research.study import WalkForwardFold
+        from doribt.research.windows import window
+
+        width = positive(train_days, "train_days") + positive(test_days, "test_days")
+        days = len(self.data.sessions)
+        if width > days:
+            raise ValueError("not enough trading days for one complete window")
+        folds = []
+        for first in range(0, days - width + 1, test_days):
+            study = window(self, first, first + width).search(
+                strategy,
+                params=params,
+                metrics=metrics,
+                objective=objective,
+                maximize=maximize,
+                kind=kind,
+                method=method,
+                n_trials=n_trials,
+                seed=seed,
+                constraint=constraint,
+                batch_size=batch_size,
+                workers=workers,
+                periods_per_year=periods_per_year,
+                risk_free_rate=risk_free_rate,
+                holdout_days=test_days,
+            )
+            folds.append(
+                WalkForwardFold(
+                    study.best(),
+                    study.holdout(),
+                    len(study.trials),
+                    sum(t.status == "failed" for t in study.trials),
+                    sum(t.status == "skipped" for t in study.trials),
+                    study.fingerprint,
+                )
+            )
+            del study
+        return tuple(folds)
 
     def _backend(self, backend: str | None) -> str:
         if backend is None:

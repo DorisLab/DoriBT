@@ -21,6 +21,9 @@ def main() -> None:
     config = RunConfig(initial_cash=100_000, backend=args.backend)
     engine = Backtest(data, config=config)
     larger = engine.with_config(replace(config, initial_cash=200_000))
+    # 仅比较各组指标时无需保留全部账户账本。
+    for row in engine.summarize_many(cases, workers=args.workers):
+        print(row.name, row.stats["total_return"], row.stats["total_fees"], row.order_reasons)
     for account in (engine, larger):
         for name, result in account.iter_many(cases, workers=args.workers):
             plan = result.run_info.to_dict()["execution_plan"]

@@ -56,6 +56,17 @@ def check_links(site: Path) -> None:
     print(f"站内链接、锚点与静态资源通过：{len(pages)} 个页面")
 
 
+def check_release_labels() -> None:
+    version = doribt.__version__
+    for name in ("README.md", "docs/index.md", "docs/guide/install.md", "docs/llms.txt"):
+        source = (ROOT / name).read_text(encoding="utf-8")
+        if version not in source or "正式版" in source:
+            raise RuntimeError(f"{name} 应直接显示当前版本号 {version}")
+    notes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    if next(line for line in notes.splitlines() if line.startswith("## ")) != f"## {version}":
+        raise RuntimeError(f"首条版本记录应为 {version}")
+
+
 def public_api_anchors() -> set[str]:
     """核对顶层导出和各类自己定义的公开方法，保留返回类型的入口。"""
     anchors = set()
@@ -91,6 +102,8 @@ def check_search(site: Path) -> None:
             "部件",
             "批量",
             "StrategyInputs",
+            "因子",
+            "SearchStudy",
             "RunConfig",
             "RuleOverride",
         )
@@ -150,6 +163,8 @@ def run_examples(python: str, backend: str, scripts: dict[str, Path]) -> None:
                     "sma",
                     "strategies",
                     "target_batch",
+                    "factor_research",
+                    "parameter_search",
                     "components",
                     "daily_arrays",
                     "decision_schedule",
@@ -185,6 +200,7 @@ def check_snippets(python: str, work: Path, env: dict[str, str]) -> None:
         (ROOT / f"docs/guide/{name}.md", preamble)
         for name in ("minutes", "parameters", "reports", "extensions", "components")
     ]
+    sources += [(ROOT / f"docs/guide/{name}.md", "") for name in ("analysis", "search", "factors")]
     sources.append((ROOT / "docs/api.md", ""))
     sources += [(path, "") for path in sorted((ROOT / "docs/tutorials").glob("*.md"))]
     for path, setup in sources:
@@ -201,6 +217,7 @@ def main() -> None:
     parser.add_argument("--python", default=sys.executable, help="验证示例所用的已安装包解释器")
     parser.add_argument("--backend", choices=["python", "numba"], default="python")
     args = parser.parse_args()
+    check_release_labels()
     site = ROOT / ".quality/docs-site"
     subprocess.run(
         [

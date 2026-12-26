@@ -13,6 +13,8 @@
 | 换股 | `python examples/share_exchange.py` | 原持仓、待换股份与继受证券的估值和可卖日期 | {download}`下载 <../examples/share_exchange.py>` |
 | CSV 行情 | `python examples/csv_backtest.py` | 先按[数据教程](guide/data.md)准备工作目录的 bars.csv | {download}`下载 <../examples/csv_backtest.py>` |
 | 预计算均线 | `python examples/sma.py` | 不含未来信息的窗口、WeightTargets | {download}`下载 <../examples/sma.py>` |
+| [动量与因子分组](guide/factors.md) | `python examples/factor_research.py` | 20 只合成股票、动量与波动、Rank IC、分组账本 | {download}`下载 <../examples/factor_research.py>` |
+| [参数搜索](guide/search.md) | `python examples/parameter_search.py` | 15 组网格、费用压力测试、留出集、断点恢复，需同目录的 factor_research.py | {download}`下载 <../examples/parameter_search.py>` |
 | [组合策略部件](guide/components.md) | `python examples/components.py` | 复用选股与择时，对照固定份额与风险上限，依赖同目录 strategies.py | {download}`下载 <../examples/components.py>` |
 | [定期决策](guide/strategies.md) | `python examples/decision_schedule.py` | 每五个交易日读取全市场窗口，使用实际持仓，依赖同目录 strategies.py | {download}`下载 <../examples/decision_schedule.py>` |
 | {ref}`独立账户 <batch>` | `python examples/target_batch.py` | 指定再平衡日，换资金复用行情，依赖同目录 strategies.py | {download}`下载 <../examples/target_batch.py>` |
